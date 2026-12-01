@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import Sidenav from '../../components/Sidenav';
 
 // Compress and downscale uploaded images client-side before storing
@@ -306,6 +307,8 @@ function SignaturePad({ value, onChange, placeholder = 'เซ็นลายม
 function RepairProposalFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { data: session, status: sessionStatus } = useSession();
+  const isSessionAdmin = session?.user?.role === 'admin';
   const editRefNo = searchParams.get('refNo') || searchParams.get('edit');
   const initialView = (searchParams.get('view') === 'document' || (searchParams.get('refNo') && !searchParams.get('edit'))) ? 'document' : 'wizard';
 
@@ -316,6 +319,7 @@ function RepairProposalFormInner() {
   // Admin Settings State
   const [adminSettings, setAdminSettings] = useState(defaultAdminSettings);
   const [isAdminAuth, setIsAdminAuth] = useState(false);
+  const canAdminAct = isAdminAuth || isSessionAdmin;
   const [showPinModal, setShowPinModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -330,6 +334,7 @@ function RepairProposalFormInner() {
   const [refNo, setRefNo] = useState('');
   const [fmRefNo, setFmRefNo] = useState('');
   const [docDate, setDocDate] = useState('');
+  const [docDateISO, setDocDateISO] = useState('');
   const [priority, setPriority] = useState('high'); // 'high' | 'normal'
   const [inspectorName, setInspectorName] = useState('');
   const [inspectorRole, setInspectorRole] = useState('วิศวกรระบบไฟฟ้าและบำรุงรักษา');
@@ -353,8 +358,16 @@ function RepairProposalFormInner() {
 
   // Step 4 & Status: Justification, Approval Status & Signatures
   const [justification, setJustification] = useState('');
-  const [proposalStatus, setProposalStatus] = useState('pending_approval'); // 'pending_approval' | 'approved'
+  const [proposalStatus, setProposalStatus] = useState('pending_approval'); // 'pending_approval' | 'approved' | 'po_issued'
   const [approvalDecision, setApprovalDecision] = useState('pending'); // 'pending' | 'approved' | 'rejected'
+  const [poNumber, setPoNumber] = useState('');
+  const [poNote, setPoNote] = useState('');
+  const [poIssuedAt, setPoIssuedAt] = useState('');
+  const [poIssuedBy, setPoIssuedBy] = useState('');
+  const [poModalOpen, setPoModalOpen] = useState(false);
+  const [poModalNumber, setPoModalNumber] = useState('');
+  const [poModalNote, setPoModalNote] = useState('');
+  const [poModalSubmitting, setPoModalSubmitting] = useState(false);
   const [approverName, setApproverName] = useState('นายตวงเพชร ชัยยานนท์');
   const [approverRole, setApproverRole] = useState('วศ.4 หบท-ธ.');
 
@@ -553,6 +566,7 @@ function RepairProposalFormInner() {
             setFmRefNo(data.fmRefNo || '');
             setJobTitle(data.jobTitle || '');
             setDocDate(data.docDate || data.docDateISO || getTodayThaiDate());
+            setDocDateISO(data.docDateISO || '');
             setPriority(data.priority || 'high');
             if (data.inspector) {
               setInspectorName(data.inspector.name || '');
@@ -578,9 +592,14 @@ function RepairProposalFormInner() {
             }
             if (data.substitutionSpecs) setSubstitutionSpecs(data.substitutionSpecs);
             if (data.justification) setJustification(data.justification);
-            const isApproved = data.status === 'approved' || data.signatures?.approver?.decision === 'approved' || (data.signatures?.approver?.signed && Boolean(data.signatures?.approver?.image));
-            setProposalStatus(isApproved ? 'approved' : 'pending_approval');
+            const isPoIssued = data.status === 'po_issued';
+            const isApproved = isPoIssued || data.status === 'approved' || data.signatures?.approver?.decision === 'approved' || (data.signatures?.approver?.signed && Boolean(data.signatures?.approver?.image));
+            setProposalStatus(isPoIssued ? 'po_issued' : (isApproved ? 'approved' : 'pending_approval'));
             setApprovalDecision(isApproved ? 'approved' : (data.signatures?.approver?.decision || 'pending'));
+            setPoNumber(data.poNumber || '');
+            setPoNote(data.poNote || '');
+            setPoIssuedAt(data.poIssuedAt || '');
+            setPoIssuedBy(data.poIssuedBy || '');
             if (data.signatures?.approver?.name) setApproverName(data.signatures.approver.name);
             if (data.signatures?.approver?.role) setApproverRole(data.signatures.approver.role);
             if (isApproved && data.signatures?.approver?.image) {
@@ -614,6 +633,7 @@ function RepairProposalFormInner() {
     setJobTitle('');
     setFmRefNo('');
     setDocDate(getTodayThaiDate());
+    setDocDateISO('');
     setPriority(adminSettings.defaults?.priority || 'high');
     setInspectorName('');
     setInspectorRole(adminSettings.defaults?.inspectorRole || 'วิศวกรระบบไฟฟ้าและบำรุงรักษา');
@@ -634,6 +654,10 @@ function RepairProposalFormInner() {
     setSig2Image(null);
     setProposalStatus('pending_approval');
     setApprovalDecision('pending');
+    setPoNumber('');
+    setPoNote('');
+    setPoIssuedAt('');
+    setPoIssuedBy('');
     setCurrentStep(0);
     setActiveView('wizard');
 
@@ -649,6 +673,7 @@ function RepairProposalFormInner() {
     setRefNo('TP019-69');
     setFmRefNo('FM-69-0412');
     setDocDate('10 พฤศจิกายน 2569');
+    setDocDateISO('');
     setPriority('high');
     setInspectorName('นายวิศวกร ช่างสำรวจ (วิศวกรไฟฟ้า)');
     setInspectorRole('วิศวกรระบบไฟฟ้าและบำรุงรักษา');
@@ -664,6 +689,10 @@ function RepairProposalFormInner() {
     setSig2Image('/assets/shared/signature-approver.png');
     setProposalStatus('approved');
     setApprovalDecision('approved');
+    setPoNumber('');
+    setPoNote('');
+    setPoIssuedAt('');
+    setPoIssuedBy('');
     setCurrentStep(0);
   };
 
@@ -902,14 +931,21 @@ function RepairProposalFormInner() {
       return;
     }
     setSaving(true);
+    const isCertified = proposalStatus === 'approved' || proposalStatus === 'po_issued';
     const payload = {
       refNo: refNo.trim(),
       fmRefNo: (fmRefNo || '').trim(),
       jobTitle: jobTitle.trim(),
       docDate,
-      docDateISO: new Date().toISOString().slice(0, 10),
+      docDateISO: docDateISO || new Date().toISOString().slice(0, 10),
       priority,
-      status: proposalStatus === 'approved' ? 'approved' : 'pending_approval',
+      status: proposalStatus,
+      ...(proposalStatus === 'po_issued' ? {
+        poNumber: (poNumber || '').trim(),
+        poNote: (poNote || '').trim(),
+        poIssuedAt: poIssuedAt || new Date().toISOString(),
+        poIssuedBy: poIssuedBy || 'Admin'
+      } : {}),
       inspector: {
         name: inspectorName,
         role: inspectorRole,
@@ -935,7 +971,7 @@ function RepairProposalFormInner() {
       justification,
       signatures: {
         surveyor: { name: inspectorName, role: inspectorRole, signed: !!sig1Image, image: sig1Image },
-        approver: proposalStatus === 'approved'
+        approver: isCertified
           ? { name: approverName, role: approverRole, signed: true, decision: 'approved', image: sig2Image }
           : { name: approverName || '', role: approverRole || '', signed: false, decision: 'pending', image: null }
       }
@@ -949,7 +985,10 @@ function RepairProposalFormInner() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
-        alert(`บันทึกใบเสนอแจ้งซ่อม ${refNo} ลงระบบออนไลน์เรียบร้อยแล้ว!\n(สถานะ: ${proposalStatus === 'approved' ? 'อนุมัติรับรองแล้ว' : 'รอการตรวจสอบและรับรอง'})`);
+        const statusLabel = proposalStatus === 'po_issued'
+          ? 'ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)'
+          : (proposalStatus === 'approved' ? 'อนุมัติรับรองแล้ว' : 'รอการตรวจสอบและรับรอง');
+        alert(`บันทึกใบเสนอแจ้งซ่อม ${refNo} ลงระบบออนไลน์เรียบร้อยแล้ว!\n(สถานะ: ${statusLabel})`);
         router.push('/repair-proposal');
       } else {
         alert(`บันทึกไม่สำเร็จ: ${data.error || `HTTP ${res.status} ${res.statusText}` || 'กรุณาลองใหม่อีกครั้ง'}`);
@@ -961,8 +1000,10 @@ function RepairProposalFormInner() {
     }
   };
 
-  // Certify or Revert Proposal as Approver (Admin only)
-  const handleCertifyDocument = async (targetRefNo, approverProfile, action = 'approve') => {
+  // Certify, Issue PO, or Revert Proposal as Approver (Admin only)
+  const handleCertifyDocument = async (targetRefNo, approverProfile, action = 'approve', extra = {}) => {
+    const isIssuePo = action === 'issue_po';
+    const isRevertPo = action === 'revert_po';
     const isApprove = action === 'approve';
     const profile = approverProfile || adminSettings.approver || defaultAdminSettings.approver;
     const refToUse = (targetRefNo || refNo || '').trim();
@@ -972,20 +1013,11 @@ function RepairProposalFormInner() {
       return false;
     }
 
-    // Update active component state if certifying the currently open proposal
-    if (refToUse === refNo.trim()) {
-      if (isApprove) {
-        setProposalStatus('approved');
-        setApprovalDecision('approved');
-        setApproverName(profile.name);
-        setApproverRole(profile.role);
-        setSig2Image(profile.signatureUrl);
-      } else {
-        setProposalStatus('pending_approval');
-        setApprovalDecision('pending');
-        setSig2Image(null);
-      }
-    }
+    const nextStatus = isIssuePo
+      ? 'po_issued'
+      : ((isApprove || isRevertPo) ? 'approved' : 'pending_approval');
+    const nowIso = new Date().toISOString();
+    const adminActorName = session?.user?.name || profile.name || 'Admin';
 
     try {
       let targetDoc = null;
@@ -999,7 +1031,7 @@ function RepairProposalFormInner() {
           fmRefNo: (fmRefNo || '').trim(),
           jobTitle: jobTitle.trim(),
           docDate,
-          docDateISO: new Date().toISOString().slice(0, 10),
+          docDateISO: docDateISO || new Date().toISOString().slice(0, 10),
           priority,
           inspector: { name: inspectorName, role: inspectorRole, department },
           header: {
@@ -1018,29 +1050,47 @@ function RepairProposalFormInner() {
       }
 
       if (targetDoc) {
-        const updatedPayload = {
-          ...targetDoc,
-          status: isApprove ? 'approved' : 'pending_approval',
-          signatures: {
-            ...(targetDoc.signatures || {}),
-            surveyor: targetDoc.signatures?.surveyor || { name: inspectorName, role: inspectorRole, signed: !!sig1Image, image: sig1Image },
-            approver: isApprove ? {
+        const willBeCertified = nextStatus === 'approved' || nextStatus === 'po_issued';
+        const existingApprover = targetDoc.signatures?.approver;
+        const keepOrStampApprover = (isIssuePo || isRevertPo) && existingApprover?.signed
+          ? existingApprover
+          : (willBeCertified ? {
               name: profile.name,
               role: profile.role,
               signed: true,
               decision: 'approved',
               image: profile.signatureUrl,
-              approvedAt: new Date().toISOString()
+              approvedAt: nowIso
             } : {
               name: profile.name,
               role: profile.role,
               signed: false,
               decision: 'pending',
               image: null,
-              unapprovedAt: new Date().toISOString()
-            }
+              unapprovedAt: nowIso
+            });
+
+        const updatedPayload = {
+          ...targetDoc,
+          status: nextStatus,
+          signatures: {
+            ...(targetDoc.signatures || {}),
+            surveyor: targetDoc.signatures?.surveyor || { name: inspectorName, role: inspectorRole, signed: !!sig1Image, image: sig1Image },
+            approver: keepOrStampApprover
           }
         };
+
+        if (isIssuePo) {
+          updatedPayload.poNumber = typeof extra.poNumber === 'string' ? extra.poNumber.trim() : (targetDoc.poNumber || '');
+          updatedPayload.poNote = typeof extra.poNote === 'string' ? extra.poNote.trim() : (targetDoc.poNote || '');
+          updatedPayload.poIssuedAt = nowIso;
+          updatedPayload.poIssuedBy = adminActorName;
+        } else {
+          delete updatedPayload.poNumber;
+          delete updatedPayload.poNote;
+          delete updatedPayload.poIssuedAt;
+          delete updatedPayload.poIssuedBy;
+        }
 
         const res = await fetch('/api/repair-proposals', {
           method: 'POST',
@@ -1049,13 +1099,41 @@ function RepairProposalFormInner() {
         });
         const resData = await res.json().catch(() => ({}));
         if (res.ok && resData.ok) {
-          alert(isApprove
-            ? `✅ ยืนยันการตรวจสอบและลงนามรับรองเอกสาร ${refToUse} เรียบร้อยแล้ว!\nผู้รับรอง: ${profile.name} (${profile.role})`
-            : `ℹ️ ยกเลิกการรับรองเอกสาร ${refToUse} เรียบร้อยแล้ว (สถานะ: รอการตรวจสอบและรับรอง)`
-          );
+          if (refToUse === refNo.trim()) {
+            setProposalStatus(nextStatus);
+            setApprovalDecision(willBeCertified ? 'approved' : 'pending');
+            if (willBeCertified) {
+              setApproverName(keepOrStampApprover.name || profile.name);
+              setApproverRole(keepOrStampApprover.role || profile.role);
+              setSig2Image(keepOrStampApprover.image || profile.signatureUrl);
+            } else {
+              setSig2Image(null);
+            }
+            if (isIssuePo) {
+              setPoNumber(updatedPayload.poNumber || '');
+              setPoNote(updatedPayload.poNote || '');
+              setPoIssuedAt(updatedPayload.poIssuedAt || '');
+              setPoIssuedBy(updatedPayload.poIssuedBy || '');
+            } else {
+              setPoNumber('');
+              setPoNote('');
+              setPoIssuedAt('');
+              setPoIssuedBy('');
+            }
+          }
+
+          if (isIssuePo) {
+            alert(`📦 ยืนยันสถานะ "ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)" สำหรับ ${refToUse} เรียบร้อยแล้ว!`);
+          } else if (isRevertPo) {
+            alert(`↩️ ยกเลิกสถานะออก PO ของ ${refToUse} เรียบร้อยแล้ว (สถานะ: อนุมัติแล้ว)`);
+          } else if (isApprove) {
+            alert(`✅ ยืนยันการตรวจสอบและลงนามรับรองเอกสาร ${refToUse} เรียบร้อยแล้ว!\nผู้รับรอง: ${profile.name} (${profile.role})`);
+          } else {
+            alert(`ℹ️ ยกเลิกการรับรองเอกสาร ${refToUse} เรียบร้อยแล้ว (สถานะ: รอการตรวจสอบและรับรอง)`);
+          }
           return true;
         } else {
-          alert(`⚠️ ไม่สามารถบันทึกการรับรองได้: ${resData?.error || 'เกิดข้อผิดพลาด'}`);
+          alert(`⚠️ ไม่สามารถอัปเดตสถานะได้: ${resData?.error || 'เกิดข้อผิดพลาด'}`);
           return false;
         }
       }
@@ -1080,7 +1158,7 @@ function RepairProposalFormInner() {
   };
 
   const openAdminPanel = () => {
-    if (isAdminAuth) {
+    if (isAdminAuth || isSessionAdmin) {
       setShowSettingsModal(true);
     } else {
       setPinInput('');
@@ -1090,10 +1168,17 @@ function RepairProposalFormInner() {
   };
 
   useEffect(() => {
-    if (searchParams.get('admin') === '1') {
-      openAdminPanel();
+    if (searchParams.get('admin') === '1' && sessionStatus !== 'loading') {
+      if (isAdminAuth || isSessionAdmin) {
+        setShowPinModal(false);
+        setShowSettingsModal(true);
+      } else {
+        setPinInput('');
+        setPinError('');
+        setShowPinModal(true);
+      }
     }
-  }, [searchParams]);
+  }, [searchParams, sessionStatus, isAdminAuth, isSessionAdmin]);
 
   // Save Admin Settings
   const handleSaveAdminSettings = async (newSettings) => {
@@ -1118,7 +1203,7 @@ function RepairProposalFormInner() {
     // 1. Update approver immediately in active form
     if (customized.approver?.name) setApproverName(customized.approver.name);
     if (customized.approver?.role) setApproverRole(customized.approver.role);
-    if (proposalStatus === 'approved' && customized.approver?.signatureUrl) {
+    if ((proposalStatus === 'approved' || proposalStatus === 'po_issued') && customized.approver?.signatureUrl) {
       setSig2Image(customized.approver.signatureUrl);
       setApproverSigMode('image');
     }
@@ -2776,7 +2861,54 @@ function RepairProposalFormInner() {
 
             {/* Document Approval Status Notification Banner (Screen only, excluded from print) */}
             <div className="no-print" style={{ marginBottom: 16 }}>
-              {proposalStatus !== 'approved' ? (
+              {proposalStatus === 'po_issued' ? (
+                <div style={{
+                  background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.18) 0%, rgba(109, 40, 217, 0.14) 100%)',
+                  border: '1.5px solid #8b5cf6',
+                  borderRadius: 10,
+                  padding: '12px 18px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 12,
+                  boxShadow: '0 4px 16px rgba(139, 92, 246, 0.15)'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <span style={{ fontSize: 26 }}>📦</span>
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: 13.5, color: '#ddd6fe' }}>
+                        สถานะ: ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)
+                        {poNumber && (
+                          <span style={{ marginLeft: 8, background: 'rgba(139, 92, 246, 0.35)', padding: '2px 8px', borderRadius: 6, fontSize: 12 }}>
+                            PO: {poNumber}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 12, color: '#e2e8f0', marginTop: 2 }}>
+                        ผู้ตรวจสอบและรับรอง: <strong style={{ color: '#ffffff' }}>{approverName}</strong> ({approverRole})
+                        {poIssuedBy ? ` • ยืนยันออก PO โดย: ${poIssuedBy}` : ''}
+                        {poNote ? ` • หมายเหตุ: ${poNote}` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openAdminPanel}
+                    style={{
+                      background: 'rgba(139, 92, 246, 0.25)',
+                      border: '1px solid #a78bfa',
+                      color: '#ddd6fe',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      padding: '7px 14px',
+                      borderRadius: 6,
+                      cursor: 'pointer'
+                    }}>
+                    ⚙️ จัดการสถานะ (Admin)
+                  </button>
+                </div>
+              ) : proposalStatus !== 'approved' ? (
                 <div style={{
                   background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(217, 119, 6, 0.12) 100%)',
                   border: '1.5px solid #f59e0b',
@@ -2802,13 +2934,7 @@ function RepairProposalFormInner() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (isAdminAuth) {
-                        setShowSettingsModal(true);
-                      } else {
-                        setShowPinModal(true);
-                      }
-                    }}
+                    onClick={openAdminPanel}
                     style={{
                       background: '#f59e0b',
                       border: 'none',
@@ -2849,27 +2975,45 @@ function RepairProposalFormInner() {
                       </div>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isAdminAuth) {
-                        setShowSettingsModal(true);
-                      } else {
-                        setShowPinModal(true);
-                      }
-                    }}
-                    style={{
-                      background: 'rgba(34, 197, 94, 0.2)',
-                      border: '1px solid #22c55e',
-                      color: '#4ade80',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      padding: '6px 14px',
-                      borderRadius: 6,
-                      cursor: 'pointer'
-                    }}>
-                    ⚙️ จัดการผู้รับรองใน Admin
-                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {canAdminAct && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPoModalNumber(poNumber || '');
+                          setPoModalNote(poNote || '');
+                          setPoModalOpen(true);
+                        }}
+                        style={{
+                          background: '#7c3aed',
+                          border: 'none',
+                          color: '#ffffff',
+                          fontSize: 12.5,
+                          fontWeight: 700,
+                          padding: '7px 14px',
+                          borderRadius: 6,
+                          cursor: 'pointer',
+                          boxShadow: '0 2px 8px rgba(124, 58, 237, 0.35)'
+                        }}>
+                        📦 ยืนยันดำเนินการเรียบร้อย (ออก PO แล้ว)
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={openAdminPanel}
+                      style={{
+                        background: 'rgba(34, 197, 94, 0.2)',
+                        border: '1px solid #22c55e',
+                        color: '#4ade80',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        padding: '6px 14px',
+                        borderRadius: 6,
+                        cursor: 'pointer'
+                      }}>
+                      ⚙️ จัดการผู้รับรองใน Admin
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -3178,7 +3322,7 @@ function RepairProposalFormInner() {
                 <div style={{ border: '2px solid #334155', borderRadius: 6, padding: '12px 14px', textAlign: 'center', minHeight: 145, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#ffffff' }}>
                   <div style={{ fontWeight: 800, color: '#0f2e5a', marginBottom: 2, fontSize: 12.5 }}>ผู้ตรวจสอบและรับรอง</div>
                   <div style={{ height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {proposalStatus === 'approved' ? (
+                    {(proposalStatus === 'approved' || proposalStatus === 'po_issued') ? (
                       <span style={{ fontSize: 11, color: '#15803d', fontWeight: 800, background: '#dcfce7', padding: '1px 8px', borderRadius: 4, border: '1px solid #86efac' }}>
                         ⦿ ตรวจสอบและรับรองความถูกต้อง
                       </span>
@@ -3189,17 +3333,17 @@ function RepairProposalFormInner() {
                     )}
                   </div>
                   <div style={{ height: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {proposalStatus === 'approved' && sig2Image ? (
+                    {(proposalStatus === 'approved' || proposalStatus === 'po_issued') && sig2Image ? (
                       <img src={sig2Image} alt="Approver Signature" style={{ maxHeight: 48, maxWidth: '90%', objectFit: 'contain' }} />
                     ) : (
                       <span style={{ color: '#94a3b8', fontWeight: 700, fontSize: 12 }}>....................................................</span>
                     )}
                   </div>
                   <div style={{ borderTop: '1.5px solid #334155', paddingTop: 6, fontSize: 11.5, fontWeight: 700, color: '#0f172a' }}>
-                    {proposalStatus === 'approved' ? `(${approverName || 'ผู้ตรวจสอบและรับรอง'})` : '(....................................................)'}
+                    {(proposalStatus === 'approved' || proposalStatus === 'po_issued') ? `(${approverName || 'ผู้ตรวจสอบและรับรอง'})` : '(....................................................)'}
                   </div>
                   <div style={{ fontSize: 11, color: '#1e293b', fontWeight: 600 }}>
-                    {proposalStatus === 'approved' ? (approverRole || 'วศ.4 หบท-ธ.') : '(รอผู้ตรวจสอบและรับรองลงนาม)'}
+                    {(proposalStatus === 'approved' || proposalStatus === 'po_issued') ? (approverRole || 'วศ.4 หบท-ธ.') : '(รอผู้ตรวจสอบและรับรองลงนาม)'}
                   </div>
                 </div>
               </div>
@@ -3465,8 +3609,8 @@ function RepairProposalFormInner() {
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div>ผู้ตรวจสอบรับรอง: <strong>{approverName || '-'}</strong> ({approverRole || 'วศ.4 หบท-ธ.'})</div>
-                      <div style={{ fontSize: 9.5, color: proposalStatus === 'approved' ? '#166534' : '#b45309', fontWeight: 700, marginTop: 1 }}>
-                        {proposalStatus === 'approved' ? '✓ ลงนามรับรองความถูกต้องแล้ว' : '(รอลงนามรับรอง)'}
+                      <div style={{ fontSize: 9.5, color: (proposalStatus === 'approved' || proposalStatus === 'po_issued') ? '#166534' : '#b45309', fontWeight: 700, marginTop: 1 }}>
+                        {(proposalStatus === 'approved' || proposalStatus === 'po_issued') ? '✓ ลงนามรับรองความถูกต้องแล้ว' : '(รอลงนามรับรอง)'}
                       </div>
                     </div>
                   </div>
@@ -3820,6 +3964,121 @@ function RepairProposalFormInner() {
           </div>
         )}
 
+        {/* PO Confirmation Modal (Quick Action from Document Preview) */}
+        {poModalOpen && (
+          <div
+            onClick={() => !poModalSubmitting && setPoModalOpen(false)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(2, 6, 23, 0.78)',
+              backdropFilter: 'blur(4px)',
+              zIndex: 9999,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 16
+            }}>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: 450,
+                background: 'var(--bg-surface, #111d32)',
+                border: '1.5px solid rgba(167, 139, 250, 0.5)',
+                borderRadius: 14,
+                padding: 22,
+                boxShadow: '0 20px 50px rgba(0,0,0,0.6)',
+                color: 'var(--ink-primary, #eef2ff)'
+              }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                <span style={{ fontSize: 26 }}>📦</span>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 800 }}>
+                    ยืนยันดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)
+                  </h3>
+                  <div style={{ fontSize: 12, color: '#c4b5fd', marginTop: 2 }}>
+                    เอกสาร: {refNo}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 18 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--ink-secondary, #94a3c4)', marginBottom: 5 }}>
+                    เลขที่ใบสั่งซื้อ (PO No.) <span style={{ fontWeight: 400 }}>(ไม่บังคับ)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="เช่น PO-69-00123"
+                    value={poModalNumber}
+                    onChange={(e) => setPoModalNumber(e.target.value)}
+                    className="wizard-dark-input"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: 8, fontSize: 13, boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--ink-secondary, #94a3c4)', marginBottom: 5 }}>
+                    หมายเหตุเพิ่มเติม <span style={{ fontWeight: 400 }}>(ไม่บังคับ)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="เช่น ส่งมอบงาน/สั่งซื้อกับผู้ขายเรียบร้อย"
+                    value={poModalNote}
+                    onChange={(e) => setPoModalNote(e.target.value)}
+                    className="wizard-dark-input"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: 8, fontSize: 13, boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button
+                  type="button"
+                  disabled={poModalSubmitting}
+                  onClick={() => setPoModalOpen(false)}
+                  style={{
+                    padding: '9px 16px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border-strong, #2d3f5e)',
+                    background: 'var(--bg-surface-raised, #172340)',
+                    color: 'var(--ink-secondary, #cbd5e1)',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}>
+                  ยกเลิก
+                </button>
+                <button
+                  type="button"
+                  disabled={poModalSubmitting}
+                  onClick={async () => {
+                    setPoModalSubmitting(true);
+                    const ok = await handleCertifyDocument(refNo, null, 'issue_po', {
+                      poNumber: poModalNumber,
+                      poNote: poModalNote
+                    });
+                    setPoModalSubmitting(false);
+                    if (ok) setPoModalOpen(false);
+                  }}
+                  style={{
+                    padding: '9px 18px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: '#7c3aed',
+                    color: '#ffffff',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: poModalSubmitting ? 'wait' : 'pointer',
+                    boxShadow: '0 4px 14px rgba(124, 58, 237, 0.4)'
+                  }}>
+                  {poModalSubmitting ? 'กำลังบันทึก...' : '✅ ยืนยัน (ออก PO แล้ว)'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Admin Settings Modal */}
         {showSettingsModal && (
           <AdminSettingsModal 
@@ -3831,11 +4090,15 @@ function RepairProposalFormInner() {
               inspectorName,
               inspectorRole,
               status: proposalStatus,
+              poNumber,
+              poNote,
+              poIssuedAt,
+              poIssuedBy,
               surveyPoints,
               itemsRequested,
               signatures: {
                 surveyor: { name: inspectorName, role: inspectorRole, signed: !!sig1Image, image: sig1Image },
-                approver: { name: approverName, role: approverRole, signed: proposalStatus === 'approved', image: sig2Image }
+                approver: { name: approverName, role: approverRole, signed: proposalStatus === 'approved' || proposalStatus === 'po_issued', image: sig2Image }
               }
             }}
             onCertifyCurrent={handleCertifyDocument}
@@ -3935,26 +4198,61 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
     fetchProposalsList();
   }, []);
 
-  // Certify proposal item from modal
-  const handleCertifyProposalItem = async (targetRefNo, action = 'approve') => {
+  const [poDraftTarget, setPoDraftTarget] = useState(null);
+  const [poDraftNumber, setPoDraftNumber] = useState('');
+  const [poDraftNote, setPoDraftNote] = useState('');
+  const [poDraftSubmitting, setPoDraftSubmitting] = useState(false);
+
+  // Certify or Issue PO for proposal item from modal
+  const handleCertifyProposalItem = async (targetRefNo, action = 'approve', extra = {}) => {
     const approverObj = form.approvers?.find(a => a.id === selectedApproverId) || form.approver || defaultAdminSettings.approver;
     if (currentProposal && currentProposal.refNo === targetRefNo && onCertifyCurrent) {
-      const success = await onCertifyCurrent(targetRefNo, approverObj, action);
+      const success = await onCertifyCurrent(targetRefNo, approverObj, action, extra);
       if (success) {
         fetchProposalsList();
       }
-      return;
+      return success;
     }
 
     try {
+      const isIssuePo = action === 'issue_po';
+      const isRevertPo = action === 'revert_po';
+      const isApprove = action === 'approve';
+
+      if (isIssuePo || isRevertPo) {
+        const resPatch = await fetch('/api/repair-proposals', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            refNo: targetRefNo,
+            status: isIssuePo ? 'po_issued' : 'approved',
+            poNumber: extra.poNumber || '',
+            poNote: extra.poNote || '',
+            pin: '8888',
+            approverProfile: approverObj
+          })
+        });
+        const dataPatch = await resPatch.json().catch(() => ({}));
+        if (resPatch.ok && dataPatch.ok) {
+          alert(isIssuePo
+            ? `📦 ยืนยันสถานะ "ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)" สำหรับ ${targetRefNo} สำเร็จแล้ว!`
+            : `↩️ ยกเลิกสถานะออก PO ของ ${targetRefNo} เรียบร้อยแล้ว (สถานะ: อนุมัติแล้ว)`
+          );
+          fetchProposalsList();
+          return true;
+        } else {
+          alert('ไม่สามารถอัปเดตสถานะได้: ' + (dataPatch?.error || 'เกิดข้อผิดพลาด'));
+          return false;
+        }
+      }
+
       const resGet = await fetch(`/api/repair-proposals?refNo=${encodeURIComponent(targetRefNo)}`);
       const targetDoc = await resGet.json();
       if (!targetDoc || !targetDoc.refNo) {
         alert('ไม่พบเอกสาร');
-        return;
+        return false;
       }
 
-      const isApprove = action === 'approve';
       const updated = {
         ...targetDoc,
         status: isApprove ? 'approved' : 'pending_approval',
@@ -3977,6 +4275,10 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
           }
         }
       };
+      delete updated.poNumber;
+      delete updated.poNote;
+      delete updated.poIssuedAt;
+      delete updated.poIssuedBy;
 
       const resPost = await fetch('/api/repair-proposals', {
         method: 'POST',
@@ -3990,11 +4292,14 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
           : `ℹ️ ยกเลิกการรับรอง ${targetRefNo} เรียบร้อยแล้ว (สถานะ: รอการตรวจสอบและรับรอง)`
         );
         fetchProposalsList();
+        return true;
       } else {
         alert('ไม่สามารถอัปเดตสถานะได้: ' + (dataPost?.error || 'เกิดข้อผิดพลาด'));
+        return false;
       }
     } catch (err) {
       alert('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message);
+      return false;
     }
   };
 
@@ -4486,11 +4791,99 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                 </div>
               </div>
 
-              {/* Current Proposal Quick Certify Card (if modal opened from open proposal) */}
-              {currentProposal && currentProposal.refNo && (
+              {/* Inline PO Confirmation Prompt inside Admin Modal */}
+              {poDraftTarget && (
                 <div style={{
-                  background: currentProposal.status === 'approved' ? 'rgba(34, 197, 94, 0.12)' : 'rgba(245, 158, 11, 0.12)',
-                  border: currentProposal.status === 'approved' ? '1.5px solid #22c55e' : '1.5px solid #f59e0b',
+                  background: 'rgba(139, 92, 246, 0.16)',
+                  border: '1.5px solid #8b5cf6',
+                  borderRadius: 10,
+                  padding: 16
+                }}>
+                  <div style={{ fontWeight: 800, fontSize: 13.5, color: '#ddd6fe', marginBottom: 4 }}>
+                    📦 ยืนยันสถานะ "ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)" : {poDraftTarget.refNo}
+                  </div>
+                  <div style={{ fontSize: 12, color: '#cbd5e1', marginBottom: 10 }}>
+                    {poDraftTarget.jobTitle || '-'}
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: 12 }}>
+                    <input
+                      type="text"
+                      placeholder="เลขที่ใบสั่งซื้อ PO No. (ไม่บังคับ)"
+                      value={poDraftNumber}
+                      onChange={(e) => setPoDraftNumber(e.target.value)}
+                      className="wizard-dark-input"
+                      style={{ padding: '8px 10px', borderRadius: 6, fontSize: 12.5, width: '100%', boxSizing: 'border-box' }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="หมายเหตุเพิ่มเติม (ไม่บังคับ)"
+                      value={poDraftNote}
+                      onChange={(e) => setPoDraftNote(e.target.value)}
+                      className="wizard-dark-input"
+                      style={{ padding: '8px 10px', borderRadius: 6, fontSize: 12.5, width: '100%', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                    <button
+                      type="button"
+                      disabled={poDraftSubmitting}
+                      onClick={() => setPoDraftTarget(null)}
+                      style={{
+                        background: 'var(--bg-surface-raised, #172340)',
+                        border: '1px solid var(--border-strong, #2d3f5e)',
+                        color: '#cbd5e1',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        padding: '7px 14px',
+                        borderRadius: 6,
+                        cursor: 'pointer'
+                      }}>
+                      ยกเลิก
+                    </button>
+                    <button
+                      type="button"
+                      disabled={poDraftSubmitting}
+                      onClick={async () => {
+                        setPoDraftSubmitting(true);
+                        const ok = await handleCertifyProposalItem(poDraftTarget.refNo, 'issue_po', {
+                          poNumber: poDraftNumber,
+                          poNote: poDraftNote
+                        });
+                        setPoDraftSubmitting(false);
+                        if (ok) {
+                          setPoDraftTarget(null);
+                          setPoDraftNumber('');
+                          setPoDraftNote('');
+                        }
+                      }}
+                      style={{
+                        background: '#7c3aed',
+                        border: 'none',
+                        color: '#ffffff',
+                        fontSize: 12.5,
+                        fontWeight: 700,
+                        padding: '7px 16px',
+                        borderRadius: 6,
+                        cursor: poDraftSubmitting ? 'wait' : 'pointer'
+                      }}>
+                      {poDraftSubmitting ? 'กำลังบันทึก...' : '✅ ยืนยัน (ออก PO แล้ว)'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Current Proposal Quick Certify Card (if modal opened from open proposal) */}
+              {currentProposal && currentProposal.refNo && (() => {
+                const curIsPo = currentProposal.status === 'po_issued';
+                const curIsAppr = currentProposal.status === 'approved';
+                return (
+                <div style={{
+                  background: curIsPo
+                    ? 'rgba(139, 92, 246, 0.14)'
+                    : (curIsAppr ? 'rgba(34, 197, 94, 0.12)' : 'rgba(245, 158, 11, 0.12)'),
+                  border: curIsPo
+                    ? '1.5px solid #8b5cf6'
+                    : (curIsAppr ? '1.5px solid #22c55e' : '1.5px solid #f59e0b'),
                   borderRadius: 10,
                   padding: 16
                 }}>
@@ -4506,12 +4899,21 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                           fontWeight: 700,
                           padding: '2px 8px',
                           borderRadius: 12,
-                          background: currentProposal.status === 'approved' ? 'rgba(34, 197, 94, 0.25)' : 'rgba(245, 158, 11, 0.25)',
-                          color: currentProposal.status === 'approved' ? '#4ade80' : '#fbbf24',
-                          border: `1px solid ${currentProposal.status === 'approved' ? '#22c55e' : '#f59e0b'}`
+                          background: curIsPo
+                            ? 'rgba(139, 92, 246, 0.28)'
+                            : (curIsAppr ? 'rgba(34, 197, 94, 0.25)' : 'rgba(245, 158, 11, 0.25)'),
+                          color: curIsPo ? '#ddd6fe' : (curIsAppr ? '#4ade80' : '#fbbf24'),
+                          border: `1px solid ${curIsPo ? '#8b5cf6' : (curIsAppr ? '#22c55e' : '#f59e0b')}`
                         }}>
-                          {currentProposal.status === 'approved' ? '✅ รับรองเรียบร้อยแล้ว' : '⏳ รอการตรวจสอบและรับรอง'}
+                          {curIsPo
+                            ? '📦 ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)'
+                            : (curIsAppr ? '✅ รับรองเรียบร้อยแล้ว' : '⏳ รอการตรวจสอบและรับรอง')}
                         </span>
+                        {curIsPo && currentProposal.poNumber && (
+                          <span style={{ fontSize: 11, fontWeight: 700, color: '#ddd6fe', background: 'rgba(139, 92, 246, 0.25)', padding: '2px 7px', borderRadius: 6 }}>
+                            PO: {currentProposal.poNumber}
+                          </span>
+                        )}
                       </div>
                       <div style={{ fontSize: 12.5, color: '#e2e8f0', marginTop: 4 }}>
                         {currentProposal.jobTitle || 'ใบเสนอแจ้งซ่อม'} • วันที่: {currentProposal.docDate || '-'}
@@ -4521,8 +4923,8 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      {currentProposal.status !== 'approved' ? (
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      {!curIsAppr && !curIsPo && (
                         <button
                           type="button"
                           onClick={() => handleCertifyProposalItem(currentProposal.refNo, 'approve')}
@@ -4542,7 +4944,35 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                           }}>
                           <span>✓</span> ยืนยันลงนามรับรองเอกสารนี้ทันที
                         </button>
-                      ) : (
+                      )}
+
+                      {!curIsPo && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPoDraftNumber(currentProposal.poNumber || '');
+                            setPoDraftNote(currentProposal.poNote || '');
+                            setPoDraftTarget(currentProposal);
+                          }}
+                          style={{
+                            background: '#7c3aed',
+                            border: 'none',
+                            color: 'white',
+                            fontWeight: 800,
+                            fontSize: 12.5,
+                            padding: '8px 14px',
+                            borderRadius: 8,
+                            cursor: 'pointer',
+                            boxShadow: '0 4px 14px rgba(124, 58, 237, 0.35)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6
+                          }}>
+                          <span>📦</span> ยืนยันดำเนินการเรียบร้อย (ออก PO แล้ว)
+                        </button>
+                      )}
+
+                      {curIsAppr && (
                         <button
                           type="button"
                           onClick={() => handleCertifyProposalItem(currentProposal.refNo, 'reject')}
@@ -4559,10 +4989,29 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                           ↩️ ยกเลิกการรับรอง (เปลี่ยนเป็นรอตรวจสอบ)
                         </button>
                       )}
+
+                      {curIsPo && (
+                        <button
+                          type="button"
+                          onClick={() => handleCertifyProposalItem(currentProposal.refNo, 'revert_po')}
+                          style={{
+                            background: 'rgba(148, 163, 184, 0.18)',
+                            border: '1px solid rgba(148, 163, 184, 0.4)',
+                            color: '#e2e8f0',
+                            fontWeight: 700,
+                            fontSize: 12,
+                            padding: '7px 14px',
+                            borderRadius: 6,
+                            cursor: 'pointer'
+                          }}>
+                          ↩️ ยกเลิกสถานะออก PO (กลับเป็นอนุมัติแล้ว)
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               {/* All Proposals Queue */}
               <div>
@@ -4570,8 +5019,8 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                   <div style={{ fontWeight: 800, fontSize: 13.5, color: 'var(--ink-primary, #eef2ff)', display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span>📋</span> คิวเอกสารแจ้งซ่อมทั้งหมดในระบบ ({proposalsList.length} ฉบับ)
                   </div>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    {['all', 'pending_approval', 'approved'].map((fKey) => (
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {['all', 'pending_approval', 'approved', 'po_issued'].map((fKey) => (
                       <button
                         key={fKey}
                         type="button"
@@ -4586,7 +5035,11 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                           color: approvalStatusFilter === fKey ? '#ffffff' : 'var(--ink-secondary, #94a3c4)',
                           border: '1px solid var(--border-hairline, #1e2e4a)'
                         }}>
-                        {fKey === 'all' ? 'ทั้งหมด' : (fKey === 'pending_approval' ? '⏳ รอรับรอง' : '✅ รับรองแล้ว')}
+                        {fKey === 'all'
+                          ? 'ทั้งหมด'
+                          : (fKey === 'pending_approval'
+                            ? '⏳ รอรับรอง'
+                            : (fKey === 'approved' ? '✅ รับรองแล้ว' : '📦 ออก PO แล้ว'))}
                       </button>
                     ))}
                     <button
@@ -4605,24 +5058,31 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 560, overflowY: 'auto' }}>
                     {proposalsList
-                      .filter(p => approvalStatusFilter === 'all' || (approvalStatusFilter === 'approved' ? p.status === 'approved' : p.status !== 'approved'))
+                      .filter(p => {
+                        if (approvalStatusFilter === 'all') return true;
+                        const st = p.status || 'pending_approval';
+                        return st === approvalStatusFilter;
+                      })
                       .map(p => {
-                        const isApproved = p.status === 'approved';
+                        const st = p.status || 'pending_approval';
+                        const isApproved = st === 'approved';
+                        const isPoIssued = st === 'po_issued';
                         return (
                           <div
                             key={p.refNo}
                             style={{
                               background: 'var(--bg-surface-raised, #172340)',
-                              border: '1px solid var(--border-hairline, #1e2e4a)',
+                              border: isPoIssued ? '1px solid rgba(139, 92, 246, 0.4)' : '1px solid var(--border-hairline, #1e2e4a)',
                               borderRadius: 8,
                               padding: '10px 14px',
                               display: 'flex',
                               justifyContent: 'space-between',
                               alignItems: 'center',
+                              flexWrap: 'wrap',
                               gap: 10
                             }}>
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                            <div style={{ minWidth: 0, flex: '1 1 220px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2, flexWrap: 'wrap' }}>
                                 <span style={{ fontWeight: 800, color: '#60a5fa', fontSize: 12 }}>{p.refNo}</span>
                                 {p.fmRefNo && <span style={{ fontSize: 10.5, color: '#38bdf8' }}>(FM: {p.fmRefNo})</span>}
                                 <span style={{
@@ -4630,11 +5090,20 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                                   fontWeight: 800,
                                   padding: '1px 6px',
                                   borderRadius: 10,
-                                  background: isApproved ? 'rgba(34, 197, 94, 0.2)' : 'rgba(245, 158, 11, 0.2)',
-                                  color: isApproved ? '#4ade80' : '#fbbf24'
+                                  background: isPoIssued
+                                    ? 'rgba(139, 92, 246, 0.25)'
+                                    : (isApproved ? 'rgba(34, 197, 94, 0.2)' : 'rgba(245, 158, 11, 0.2)'),
+                                  color: isPoIssued ? '#ddd6fe' : (isApproved ? '#4ade80' : '#fbbf24')
                                 }}>
-                                  {isApproved ? 'รับรองแล้ว' : 'รอรับรอง'}
+                                  {isPoIssued
+                                    ? '📦 ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)'
+                                    : (isApproved ? 'รับรองแล้ว' : 'รอรับรอง')}
                                 </span>
+                                {isPoIssued && p.poNumber && (
+                                  <span style={{ fontSize: 10, fontWeight: 700, color: '#c4b5fd' }}>
+                                    PO: {p.poNumber}
+                                  </span>
+                                )}
                               </div>
                               <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-primary, #eef2ff)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {p.jobTitle || '-'}
@@ -4644,8 +5113,8 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                               </div>
                             </div>
 
-                            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                              {!isApproved ? (
+                            <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                              {!isApproved && !isPoIssued && (
                                 <button
                                   type="button"
                                   onClick={() => handleCertifyProposalItem(p.refNo, 'approve')}
@@ -4664,7 +5133,34 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                                   }}>
                                   <span>✓</span> ลงนามรับรอง
                                 </button>
-                              ) : (
+                              )}
+
+                              {!isPoIssued && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setPoDraftNumber(p.poNumber || '');
+                                    setPoDraftNote(p.poNote || '');
+                                    setPoDraftTarget(p);
+                                  }}
+                                  style={{
+                                    background: '#7c3aed',
+                                    border: 'none',
+                                    color: 'white',
+                                    fontWeight: 700,
+                                    fontSize: 11.5,
+                                    padding: '6px 11px',
+                                    borderRadius: 6,
+                                    cursor: 'pointer',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 4
+                                  }}>
+                                  <span>📦</span> ออก PO แล้ว
+                                </button>
+                              )}
+
+                              {isApproved && (
                                 <button
                                   type="button"
                                   onClick={() => handleCertifyProposalItem(p.refNo, 'reject')}
@@ -4678,6 +5174,23 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
                                     cursor: 'pointer'
                                   }}>
                                   ยกเลิกรับรอง
+                                </button>
+                              )}
+
+                              {isPoIssued && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCertifyProposalItem(p.refNo, 'revert_po')}
+                                  style={{
+                                    background: 'none',
+                                    border: '1px solid #64748b',
+                                    color: '#cbd5e1',
+                                    fontSize: 11,
+                                    padding: '5px 10px',
+                                    borderRadius: 6,
+                                    cursor: 'pointer'
+                                  }}>
+                                  ↩️ ยกเลิกสถานะ PO
                                 </button>
                               )}
                             </div>
