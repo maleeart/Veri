@@ -5,7 +5,7 @@
   "docDate": "24 พฤศจิกายน 2569",
   "docDateISO": "2026-11-24",
   "priority": "high",
-  "status": "pending_approval",
+  "status": "approved",
   "inspector": {
     "name": "",
     "role": "ช่างไฟฟ้า",
@@ -85,9 +85,13 @@
     "approver": {
       "name": "นายตวงเพชร ชัยยานนท์",
       "role": "วศ.4 หบท-ธ.",
-      "signed": false,
-      "decision": "pending",
-      "image": null
+      "signed": true,
+      "decision": "approved",
+      "image": "/assets/shared/signature-approver.png",
+      "approvedAt": "2026-12-01T03:30:54.126Z"
     }
-  }
+  },
+  "_path": "data/repair-proposals/2026-11/REP-2569-008.json",
+  "_sha": "41311382e14f7be09e38b99d1827503cf2b38d97",
+  "_source": "github"
 }
