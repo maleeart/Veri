@@ -1838,12 +1838,6 @@ function HomePageInner() {
         .card--inspect .card__sub   { color: rgba(255,255,255,0.88); }
         .card--inspect .card__arrow { color: rgba(255,255,255,0.7); margin-left: auto; }
 
-        @media (max-width: 820px) {
-          .card--inspect {
-            display: none !important;
-          }
-        }
-
         /* History — dark */
         .card--history {
           grid-column: 1 / -1;
@@ -2631,15 +2625,18 @@ function HomePageInner() {
           .card--fpg .card__sub {
             font-size: 11px;
           }
-          .card--repair {
+          .card--repair,
+          .card--inspect {
             padding: 12px 14px;
             min-height: 68px;
             gap: 10px;
           }
-          .card--repair .card__title {
+          .card--repair .card__title,
+          .card--inspect .card__title {
             font-size: 14px;
           }
-          .card--repair .card__sub {
+          .card--repair .card__sub,
+          .card--inspect .card__sub {
             font-size: 11px;
           }
           .header {
