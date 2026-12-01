@@ -66,5 +66,12 @@
       "approvedAt": "2026-12-01T03:30:01.905Z"
     }
   },
-  "status": "approved"
+  "status": "po_issued",
+  "_path": "data/repair-proposals/2026-12/REP-2569-010.json",
+  "_sha": "b07d91de6f83c2f07e24c9e3fb1ab111f4f933df",
+  "_source": "github",
+  "poNumber": "",
+  "poNote": "PR 1000431564",
+  "poIssuedAt": "2026-12-01T06:58:12.880Z",
+  "poIssuedBy": "Tuangphet Chaiyanon (maleeart)"
 }
