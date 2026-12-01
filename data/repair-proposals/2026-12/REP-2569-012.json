@@ -5,7 +5,6 @@
   "docDate": "1 ธันวาคม 2569",
   "docDateISO": "2026-12-01",
   "priority": "high",
-  "status": "pending_approval",
   "inspector": {
     "name": "Chutidumrong",
     "role": "ช่างไฟฟ้า",
@@ -111,9 +110,11 @@
     "approver": {
       "name": "นายตวงเพชร ชัยยานนท์",
       "role": "วศ.4 หบท-ธ.",
-      "signed": false,
-      "decision": "pending",
-      "image": null
+      "signed": true,
+      "decision": "approved",
+      "image": "/assets/shared/signature-approver.png",
+      "approvedAt": "2026-12-01T04:11:04.045Z"
     }
-  }
+  },
+  "status": "approved"
 }
