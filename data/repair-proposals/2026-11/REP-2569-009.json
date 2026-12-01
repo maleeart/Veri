@@ -5,7 +5,7 @@
   "docDate": "24 พฤศจิกายน 2569",
   "docDateISO": "2026-11-24",
   "priority": "high",
-  "status": "pending_approval",
+  "status": "approved",
   "inspector": {
     "name": "ธนวิชญ์ เล็บครุฑ",
     "role": "ช่างไฟฟ้า",
@@ -60,9 +60,13 @@
     "approver": {
       "name": "นายตวงเพชร ชัยยานนท์",
       "role": "วศ.4 หบท-ธ.",
-      "signed": false,
-      "decision": "pending",
-      "image": null
+      "signed": true,
+      "decision": "approved",
+      "image": "/assets/shared/signature-approver.png",
+      "approvedAt": "2026-12-01T03:31:12.688Z"
     }
-  }
+  },
+  "_path": "data/repair-proposals/2026-11/REP-2569-009.json",
+  "_sha": "136974ff76fad128009082e09376f800ffd8bc25",
+  "_source": "github"
 }
