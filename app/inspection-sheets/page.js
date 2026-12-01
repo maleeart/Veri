@@ -230,6 +230,22 @@ function SignaturePad({ value, onChange, label = 'ลงลายเซ็นผ
   );
 }
 
+const isOrderCol = (col) => String(col?.name || '').includes('ลำดับ');
+
+const renumberInspectionRows = (rows = [], columns = []) => {
+  const orderCols = (columns || []).filter(isOrderCol);
+  return (rows || []).map((row, idx) => {
+    const next = { ...(row || {}) };
+    orderCols.forEach((col) => {
+      next[col.id] = String(idx + 1);
+    });
+    if (orderCols.length === 0 && next.c1 !== undefined && (columns || [])[0]?.id === 'c1') {
+      next.c1 = String(idx + 1);
+    }
+    return next;
+  });
+};
+
 // Inner Component with Suspense
 function InspectionSheetsInner() {
   const router = useRouter();
@@ -482,6 +498,7 @@ function InspectionSheetsInner() {
     if (recordToEdit) {
       const cloned = JSON.parse(JSON.stringify(recordToEdit));
       if (!cloned.id) cloned.id = `rec-${Date.now()}`;
+      cloned.rows = renumberInspectionRows(cloned.rows || [], template?.columns || cloned.columns || []);
       setEditingRecord(cloned);
     } else {
       let nextRef = 'INS-2569-001';
@@ -491,6 +508,14 @@ function InspectionSheetsInner() {
         const json = await res.json();
         if (json.ok && json.nextRef) nextRef = json.nextRef;
       } catch {}
+
+      const initialRows = (template.defaultRows && template.defaultRows.length > 0)
+        ? JSON.parse(JSON.stringify(template.defaultRows))
+        : [
+            { c1: '1', c2: '', c3: '', c4: 'ปกติ', c5: null, c6: '' },
+            { c1: '2', c2: '', c3: '', c4: 'ปกติ', c5: null, c6: '' },
+            { c1: '3', c2: '', c3: '', c4: 'ปกติ', c5: null, c6: '' }
+          ];
 
       setEditingRecord({
         id: `rec-${Date.now()}`,
@@ -509,13 +534,7 @@ function InspectionSheetsInner() {
         signature: settings?.surveyor?.signatureUrl || '',
         summaryStatus: 'ปกติทุกรายการ',
         notes: '',
-        rows: (template.defaultRows && template.defaultRows.length > 0)
-          ? JSON.parse(JSON.stringify(template.defaultRows))
-          : [
-              { c1: '1', c2: '', c3: '', c4: 'ปกติ', c5: null, c6: '' },
-              { c1: '2', c2: '', c3: '', c4: 'ปกติ', c5: null, c6: '' },
-              { c1: '3', c2: '', c3: '', c4: 'ปกติ', c5: null, c6: '' }
-            ]
+        rows: renumberInspectionRows(initialRows, template?.columns || [])
       });
     }
     setShowFillerModal(true);
@@ -1492,14 +1511,16 @@ function InspectionSheetsInner() {
                     <button
                       type="button"
                       onClick={() => {
+                        const cols = activeTemplateForFill.columns || [];
                         const rows = [...(editingRecord.rows || [])];
-                        const newRow = { c1: String(rows.length + 1) };
-                        (activeTemplateForFill.columns || []).forEach(col => {
-                          if (col.type === 'status') newRow[col.id] = 'ปกติ';
-                          else if (!newRow[col.id]) newRow[col.id] = '';
+                        const newRow = {};
+                        cols.forEach(col => {
+                          if (isOrderCol(col)) newRow[col.id] = String(rows.length + 1);
+                          else if (col.type === 'status') newRow[col.id] = 'ปกติ';
+                          else newRow[col.id] = '';
                         });
                         rows.push(newRow);
-                        setEditingRecord({ ...editingRecord, rows });
+                        setEditingRecord({ ...editingRecord, rows: renumberInspectionRows(rows, cols) });
                       }}
                       style={{ background: 'var(--accent, #2563eb)', color: 'white', border: 'none', padding: '5px 12px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
                       ➕ เพิ่มแถวรายการ
@@ -1528,7 +1549,11 @@ function InspectionSheetsInner() {
                             type="button"
                             disabled={editingRecord.rows.length <= 1}
                             onClick={() => {
-                              const rows = editingRecord.rows.filter((_, idx) => idx !== rIdx);
+                              const cols = activeTemplateForFill.columns || [];
+                              const rows = renumberInspectionRows(
+                                editingRecord.rows.filter((_, idx) => idx !== rIdx),
+                                cols
+                              );
                               setEditingRecord({ ...editingRecord, rows });
                             }}
                             style={{ background: 'none', border: 'none', color: '#f87171', fontSize: 12, cursor: 'pointer' }}>
@@ -1539,7 +1564,7 @@ function InspectionSheetsInner() {
                         {/* Columns Grid */}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
                           {(activeTemplateForFill.columns || []).map((col) => {
-                            if (col.name.includes('ลำดับ')) return null;
+                            if (isOrderCol(col)) return null;
 
                             return (
                               <div key={col.id}>
@@ -1700,15 +1725,19 @@ function InspectionSheetsInner() {
                       alert('กรุณาระบุสถานที่/อาคารที่ตรวจเช็ค');
                       return;
                     }
+                    const normalizedRecord = {
+                      ...editingRecord,
+                      rows: renumberInspectionRows(editingRecord.rows || [], activeTemplateForFill?.columns || [])
+                    };
                     try {
                       const res = await fetch('/api/inspection-sheets/records', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(editingRecord)
+                        body: JSON.stringify(normalizedRecord)
                       });
                       const json = await res.json();
                       if (res.ok && json.ok) {
-                        const savedRec = json.record || editingRecord;
+                        const savedRec = json.record || normalizedRecord;
                         setRecords(prev => {
                           const updated = [
                             savedRec,
@@ -1735,8 +1764,8 @@ function InspectionSheetsInner() {
                     } catch {
                       // Offline/Network fallback: save locally so work is never lost
                       const localSaved = {
-                        ...editingRecord,
-                        id: editingRecord.id || `rec-${Date.now()}`,
+                        ...normalizedRecord,
+                        id: normalizedRecord.id || `rec-${Date.now()}`,
                         updatedAt: new Date().toISOString()
                       };
                       setRecords(prev => {
@@ -2048,9 +2077,9 @@ function InspectionSheetsInner() {
                                 style={{ 
                                   padding: '8px 6px', 
                                   border: '1px solid #cbd5e1',
-                                  textAlign: col.name.includes('ลำดับ') ? 'center' : 'left'
+                                  textAlign: isOrderCol(col) ? 'center' : 'left'
                                 }}>
-                                {col.name.includes('ลำดับ') ? rIdx + 1 : ''}
+                                {isOrderCol(col) ? rIdx + 1 : ''}
                               </td>
                             ))}
                           </tr>
@@ -2062,6 +2091,7 @@ function InspectionSheetsInner() {
                             {(viewingTemplate.columns || []).map((col, cIdx) => {
                               const val = row[col.id];
                               const isPhotoCol = col.type === 'photo';
+                              const isOrder = isOrderCol(col);
 
                               return (
                                 <td 
@@ -2070,9 +2100,11 @@ function InspectionSheetsInner() {
                                     padding: '5px 6px', 
                                     border: '1px solid #cbd5e1',
                                     verticalAlign: 'middle',
-                                    textAlign: col.type === 'number' ? 'right' : (col.type === 'status' || col.name.includes('ลำดับ') ? 'center' : 'left')
+                                    textAlign: isOrder ? 'center' : (col.type === 'number' ? 'right' : (col.type === 'status' ? 'center' : 'left'))
                                   }}>
-                                  {isPhotoCol ? (
+                                  {isOrder ? (
+                                    <span>{rIdx + 1}</span>
+                                  ) : isPhotoCol ? (
                                     val ? (
                                       <div style={{ width: 85, height: 60, background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', margin: '0 auto' }}>
                                         <img src={val} alt="Evidence" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
@@ -2093,7 +2125,7 @@ function InspectionSheetsInner() {
                                       {val || 'ปกติ'}
                                     </span>
                                   ) : (
-                                    <span>{val !== undefined && val !== null ? val : (cIdx === 0 ? rIdx + 1 : '-')}</span>
+                                    <span>{val !== undefined && val !== null && val !== '' ? val : '-'}</span>
                                   )}
                                 </td>
                               );

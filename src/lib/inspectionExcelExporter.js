@@ -141,7 +141,7 @@ export async function exportInspectionToExcel({ template, record, isBlank = fals
       dataRow.height = 24;
       columns.forEach((col, cIdx) => {
         const cell = dataRow.getCell(cIdx + 1);
-        if (cIdx === 0 && col.name.includes('ลำดับ')) {
+        if (String(col.name || '').includes('ลำดับ')) {
           cell.value = r + 1;
           cell.alignment = { vertical: 'middle', horizontal: 'center' };
         } else {
@@ -164,12 +164,15 @@ export async function exportInspectionToExcel({ template, record, isBlank = fals
       dataRow.height = 24;
       columns.forEach((col, cIdx) => {
         const cell = dataRow.getCell(cIdx + 1);
+        const isOrder = String(col.name || '').includes('ลำดับ');
         let val = rowData[col.id];
 
-        if (col.type === 'photo') {
+        if (isOrder) {
+          val = rIdx + 1;
+        } else if (col.type === 'photo') {
           val = val ? '📷 มีรูปถ่ายแนบ' : '-';
-        } else if (val === undefined || val === null) {
-          val = cIdx === 0 ? rIdx + 1 : '-';
+        } else if (val === undefined || val === null || val === '') {
+          val = '-';
         }
 
         cell.value = val;
@@ -177,7 +180,9 @@ export async function exportInspectionToExcel({ template, record, isBlank = fals
         cell.border = thinBorder;
 
         // Alignment & Status Colors
-        if (col.type === 'number') {
+        if (isOrder) {
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        } else if (col.type === 'number') {
           cell.alignment = { vertical: 'middle', horizontal: 'right' };
         } else if (col.type === 'status') {
           cell.alignment = { vertical: 'middle', horizontal: 'center' };
@@ -188,8 +193,6 @@ export async function exportInspectionToExcel({ template, record, isBlank = fals
             cell.font = { name: 'Angsana New', size: 12, bold: true, color: { argb: 'FFDC2626' } };
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
           }
-        } else if (col.name.includes('ลำดับ')) {
-          cell.alignment = { vertical: 'middle', horizontal: 'center' };
         } else {
           cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
         }
