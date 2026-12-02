@@ -1,0 +1,130 @@
+{
+  "date": "2026-10-09",
+  "type": "emergency",
+  "records": {
+    "general": {
+      "inspectionDate": "2026-10-09",
+      "building": "ท.0020",
+      "floor": "2",
+      "inspector": "แสนคม",
+      "model": "sg209cd3",
+      "serial": "68106780",
+      "mfg": "sunny ",
+      "lotYear": "2024-06"
+    },
+    "devices": [
+      {
+        "location": "ทางเดินหน้า ลิฟต์",
+        "remarks": "",
+        "id": "2/18",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "",
+        "remarks": "",
+        "id": "2/19",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "",
+        "remarks": "",
+        "id": "2/20",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "ทางเข้าห้องน้ำ",
+        "remarks": "",
+        "id": "2/21",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "ห้องน้ำชาย",
+        "remarks": "",
+        "id": "2/22",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "ห้องน้ำหญิง",
+        "remarks": "",
+        "id": "2/23",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "ห้องระบบไฟฟ้า",
+        "remarks": "",
+        "id": "2/24",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "",
+        "remarks": "",
+        "id": "2/25",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "",
+        "remarks": "",
+        "id": "2/26",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "ทางเดิน",
+        "remarks": "",
+        "id": "2/27",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "",
+        "remarks": "",
+        "id": "2/28",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "",
+        "remarks": "",
+        "id": "2/29",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "ทางเดิน",
+        "remarks": "",
+        "id": "2/30",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      },
+      {
+        "location": "ห้องควบคุม ห้องประชุม",
+        "remarks": "",
+        "id": "2/31",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on"
+      }
+    ]
+  }
+}
