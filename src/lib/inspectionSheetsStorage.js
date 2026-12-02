@@ -541,14 +541,26 @@ export async function generateInspectionRecordNo(settings, customPrefix = null) 
   return `${fullPrefix}${String(maxNum).padStart(digits, '0')}`;
 }
 
+function getRecordTimestamp(rec) {
+  const t = new Date(rec?.updatedAt || rec?.createdAt || 0).getTime();
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function upsertLatestRecord(recordsMap, rec) {
+  if (!rec || (!rec.recordNo && !rec.id)) return;
+  const key = rec.recordNo || rec.id;
+  const existing = recordsMap.get(key);
+  if (!existing || getRecordTimestamp(rec) > getRecordTimestamp(existing)) {
+    recordsMap.set(key, rec);
+  }
+}
+
 export async function listInspectionRecords() {
   const recordsMap = new Map();
 
   // 1. Load from memory map
   memoryRecordsMap.forEach((rec) => {
-    if (rec && (rec.recordNo || rec.id)) {
-      recordsMap.set(rec.recordNo || rec.id, rec);
-    }
+    upsertLatestRecord(recordsMap, rec);
   });
 
   // 2. Scan disk / tmp
@@ -564,11 +576,7 @@ export async function listInspectionRecords() {
             if (f.endsWith('.json')) {
               try {
                 const content = JSON.parse(fs.readFileSync(path.join(ymPath, f), 'utf-8'));
-                if (content && (content.recordNo || content.id)) {
-                  const key = content.recordNo || content.id;
-                  recordsMap.set(key, content);
-                  memoryRecordsMap.set(key, content);
-                }
+                upsertLatestRecord(recordsMap, content);
               } catch {}
             }
           }
@@ -579,7 +587,7 @@ export async function listInspectionRecords() {
     console.warn('listInspectionRecords disk warning:', err.message);
   }
 
-  // 3. Scan GitHub data branch if configured
+  // 3. Scan GitHub data branch if configured (always prefer newest updatedAt across folders)
   try {
     const { ghReq, cfg, loadJsonFile } = await getGitHubHelpers();
     if (ghReq && cfg && loadJsonFile) {
@@ -598,13 +606,7 @@ export async function listInspectionRecords() {
           for (const item of items) {
             try {
               const data = await loadJsonFile(item.path);
-              if (data && (data.recordNo || data.id)) {
-                const key = data.recordNo || data.id;
-                if (!recordsMap.has(key)) {
-                  recordsMap.set(key, data);
-                  memoryRecordsMap.set(key, data);
-                }
-              }
+              upsertLatestRecord(recordsMap, data);
             } catch {}
           }
         }
@@ -613,6 +615,12 @@ export async function listInspectionRecords() {
   } catch (ghErr) {
     console.warn('listInspectionRecords GitHub scan warning:', ghErr.message);
   }
+
+  // Sync winning latest records back to memory cache
+  recordsMap.forEach((rec, key) => {
+    memoryRecordsMap.set(key, rec);
+    if (rec.id && rec.id !== key) memoryRecordsMap.set(rec.id, rec);
+  });
 
   await loadDeletedRecordKeys();
 
@@ -637,7 +645,8 @@ export async function loadInspectionRecord(idOrRecordNo) {
 
 export async function saveInspectionRecord(record) {
   const now = new Date();
-  const ym = now.toISOString().slice(0, 7);
+  const baseDate = record.createdAt ? new Date(record.createdAt) : now;
+  const ym = (!Number.isNaN(baseDate.getTime()) ? baseDate : now).toISOString().slice(0, 7);
 
   const settings = await loadInspectionSettings();
   let recordNo = record.recordNo;
@@ -667,20 +676,28 @@ export async function saveInspectionRecord(record) {
   memoryRecordsMap.set(recordNo, fullRecord);
   memoryRecordsMap.set(id, fullRecord);
 
-  // Write to disk / tmp
+  // Write to disk / tmp and clean up any duplicate month files
   try {
     const recordsDir = getRecordsDir();
     const ymDir = path.join(recordsDir, ym);
     if (!fs.existsSync(ymDir)) fs.mkdirSync(ymDir, { recursive: true });
     const filePath = path.join(ymDir, `${safeRecordNo}.json`);
     fs.writeFileSync(filePath, JSON.stringify(fullRecord, null, 2), 'utf-8');
+
+    for (const otherYm of fs.readdirSync(recordsDir)) {
+      if (otherYm === ym) continue;
+      const otherFile = path.join(recordsDir, otherYm, `${safeRecordNo}.json`);
+      if (fs.existsSync(otherFile)) {
+        try { fs.unlinkSync(otherFile); } catch {}
+      }
+    }
   } catch (err) {
     console.warn('saveInspectionRecord disk warning:', err.message);
   }
 
-  // Write to GitHub
+  // Write to GitHub and clean up any duplicate month files
   try {
-    const { cfg, saveJsonFile, saveFileViaGitTrees } = await getGitHubHelpers();
+    const { cfg, ghReq, saveJsonFile, saveFileViaGitTrees, deleteFilesViaGitTrees } = await getGitHubHelpers();
     if (saveJsonFile) {
       const relPath = `data/inspection-sheets/records/${ym}/${safeRecordNo}.json`;
       const commitMsg = `บันทึกผลการตรวจเช็ค [${recordNo}] ${fullRecord.location || ''}`;
@@ -699,6 +716,31 @@ export async function saveInspectionRecord(record) {
       } else if (saveFileViaGitTrees && cfg) {
         const { owner, repo, branch } = cfg();
         await saveFileViaGitTrees(owner, repo, branch, relPath, fullRecord, commitMsg);
+      }
+
+      if (ghReq && cfg && deleteFilesViaGitTrees) {
+        try {
+          const { owner, repo, branch } = cfg();
+          const refRes = await ghReq(`/repos/${owner}/${repo}/git/ref/heads/${branch}`);
+          if (refRes.status === 200) {
+            const { object: { sha: treeSha } } = await refRes.json();
+            const treeRes = await ghReq(`/repos/${owner}/${repo}/git/trees/${treeSha}?recursive=1`);
+            if (treeRes.ok) {
+              const { tree } = await treeRes.json();
+              const dupPaths = tree
+                .filter(item =>
+                  item.type === 'blob' &&
+                  item.path.startsWith('data/inspection-sheets/records/') &&
+                  item.path.endsWith(`/${safeRecordNo}.json`) &&
+                  item.path !== relPath
+                )
+                .map(item => item.path);
+              if (dupPaths.length > 0) {
+                await deleteFilesViaGitTrees(owner, repo, branch, dupPaths, `ล้างไฟล์ซ้ำข้ามเดือน [${recordNo}]`);
+              }
+            }
+          }
+        } catch {}
       }
     }
   } catch (err) {

@@ -343,15 +343,27 @@ function InspectionSheetsInner() {
       const jsonRec = await resRec.json();
 
       const delRecKeys = new Set(JSON.parse(localStorage.getItem('veri_deleted_records') || '[]'));
+      const serverDeletedSet = new Set(
+        (jsonRec.ok && Array.isArray(jsonRec.deletedRecordKeys))
+          ? jsonRec.deletedRecordKeys.filter(k => k && k !== 'undefined' && k !== 'null')
+          : []
+      );
       if (jsonRec.ok && Array.isArray(jsonRec.deletedRecordKeys)) {
-        jsonRec.deletedRecordKeys.forEach(k => { if (k && k !== 'undefined' && k !== 'null') delRecKeys.add(k); });
-        try {
-          localStorage.setItem('veri_deleted_records', JSON.stringify(Array.from(delRecKeys)));
-        } catch {}
+        serverDeletedSet.forEach(k => delRecKeys.add(k));
       }
 
       let finalRecords = [];
       if (jsonRec.ok && Array.isArray(jsonRec.records)) {
+        // If a record exists live on server and is NOT in server's deleted list, untombstone stale local keys
+        jsonRec.records.forEach(r => {
+          if (!r) return;
+          if (r.id && !serverDeletedSet.has(r.id)) delRecKeys.delete(r.id);
+          if (r.recordNo && !serverDeletedSet.has(r.recordNo)) delRecKeys.delete(r.recordNo);
+        });
+        try {
+          localStorage.setItem('veri_deleted_records', JSON.stringify(Array.from(delRecKeys)));
+        } catch {}
+
         finalRecords = jsonRec.records.filter(r => {
           if (!r) return false;
           if (r.id && delRecKeys.has(r.id)) return false;
@@ -1738,6 +1750,11 @@ function InspectionSheetsInner() {
                       const json = await res.json();
                       if (res.ok && json.ok) {
                         const savedRec = json.record || normalizedRecord;
+                        try {
+                          const delRecs = JSON.parse(localStorage.getItem('veri_deleted_records') || '[]');
+                          const cleaned = delRecs.filter(k => k !== savedRec.id && k !== savedRec.recordNo);
+                          localStorage.setItem('veri_deleted_records', JSON.stringify(cleaned));
+                        } catch {}
                         setRecords(prev => {
                           const updated = [
                             savedRec,
@@ -1768,6 +1785,11 @@ function InspectionSheetsInner() {
                         id: normalizedRecord.id || `rec-${Date.now()}`,
                         updatedAt: new Date().toISOString()
                       };
+                      try {
+                        const delRecs = JSON.parse(localStorage.getItem('veri_deleted_records') || '[]');
+                        const cleaned = delRecs.filter(k => k !== localSaved.id && k !== localSaved.recordNo);
+                        localStorage.setItem('veri_deleted_records', JSON.stringify(cleaned));
+                      } catch {}
                       setRecords(prev => {
                         const updated = [
                           localSaved,
