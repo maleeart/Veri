@@ -1948,7 +1948,7 @@ function InspectionSheetsInner() {
             </div>
 
             {/* Document A4 Scrollable Container */}
-            <div className="doc-preview-scroll" style={{ width: '100%', maxWidth: '210mm', maxHeight: '85vh', overflowY: 'auto', overflowX: 'auto', background: '#334155', borderRadius: 8, padding: '12px', boxSizing: 'border-box' }}>
+            <div className="doc-preview-scroll" style={{ width: '100%', maxWidth: 'calc(210mm + 24px)', maxHeight: '85vh', overflowY: 'auto', overflowX: 'auto', background: '#334155', borderRadius: 8, padding: '12px', boxSizing: 'border-box' }}>
               
               {/* PRINTABLE A4 AREA */}
               <div 
@@ -2083,20 +2083,22 @@ function InspectionSheetsInner() {
                         </div>
 
                         {/* Document Running No in Header (Top-Right) */}
-                        <div style={{ textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }}>
-                          <div style={{ 
-                            border: settings?.header?.bannerTheme === 'navy' ? '1.5px solid #fbbf24' : '1.5px solid #0f2e5a', 
-                            borderRadius: 6, 
-                            padding: '5px 12px', 
-                            backgroundColor: settings?.header?.bannerTheme === 'navy' ? '#0f3d68' : '#f8fafc', 
-                            display: 'inline-block',
-                            minWidth: 112,
-                            textAlign: 'center'
-                          }}>
-                            <div style={{ fontSize: 9.5, color: settings?.header?.bannerTheme === 'navy' ? '#e2e8f0' : '#475569', fontWeight: 700 }}>เลขที่เอกสาร</div>
-                            <div style={{ fontSize: 13.5, fontWeight: 900, color: settings?.header?.bannerTheme === 'navy' ? '#fbbf24' : '#0f2e5a', letterSpacing: 0.3, marginTop: 1 }}>
-                              {docRefNumber}
-                            </div>
+                        <div style={{
+                          flexShrink: 0,
+                          border: settings?.header?.bannerTheme === 'navy' ? '1.5px solid #fbbf24' : '1.5px solid #0f2e5a',
+                          borderRadius: 6,
+                          padding: '5px 12px',
+                          backgroundColor: settings?.header?.bannerTheme === 'navy' ? '#0f3d68' : '#f8fafc',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          minWidth: 120,
+                          textAlign: 'center'
+                        }}>
+                          <div style={{ fontSize: 9.5, color: settings?.header?.bannerTheme === 'navy' ? '#e2e8f0' : '#475569', fontWeight: 700, whiteSpace: 'nowrap' }}>เลขที่เอกสาร</div>
+                          <div style={{ fontSize: 13.5, fontWeight: 800, color: settings?.header?.bannerTheme === 'navy' ? '#fbbf24' : '#0f2e5a', marginTop: 1, whiteSpace: 'nowrap' }}>
+                            {docRefNumber}
                           </div>
                         </div>
                       </div>
