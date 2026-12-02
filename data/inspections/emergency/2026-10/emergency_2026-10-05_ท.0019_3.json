@@ -7,10 +7,10 @@
       "building": "ท.0019",
       "floor": "3",
       "inspector": "แสนคม",
-      "model": "",
-      "serial": "",
-      "mfg": "",
-      "lotYear": ""
+      "model": "sg209cd3",
+      "serial": "68106780",
+      "mfg": "sunny ",
+      "lotYear": "2024-06"
     },
     "devices": [
       {
@@ -245,6 +245,7 @@
         "statusLight": "normal",
         "testResult": "on"
       }
-    ]
+    ],
+    "editReason": "เพิ่มข้อมูลเครื่อง"
   }
 }
