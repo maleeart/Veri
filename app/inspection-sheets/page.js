@@ -631,7 +631,7 @@ function InspectionSheetsInner() {
     }
   };
 
-  // Direct High-Res PDF Generator
+  // Direct High-Res A4 PDF Generator (Smart Row-Aware Pagination)
   const handleDownloadPdf = async (elemId, fileName) => {
     if (exportingPdf) return;
     setExportingPdf(true);
@@ -645,10 +645,14 @@ function InspectionSheetsInner() {
       const printArea = document.getElementById(elemId);
       if (!printArea) throw new Error('ไม่พบข้อมูลเอกสาร');
 
-      // Ensure scroll container is at top before capturing to avoid clipping
+      // Ensure scroll container is at top before capturing
       const scrollParent = printArea.parentElement;
       const origScrollTop = scrollParent ? scrollParent.scrollTop : 0;
-      if (scrollParent) scrollParent.scrollTop = 0;
+      const origScrollLeft = scrollParent ? scrollParent.scrollLeft : 0;
+      if (scrollParent) {
+        scrollParent.scrollTop = 0;
+        scrollParent.scrollLeft = 0;
+      }
 
       // Ensure images loaded
       const imgs = Array.from(printArea.querySelectorAll('img'));
@@ -657,17 +661,48 @@ function InspectionSheetsInner() {
         return new Promise(res => { img.onload = res; img.onerror = res; });
       }));
 
+      // Measure unbreakable row/block boundaries before capture
+      const areaRect = printArea.getBoundingClientRect();
+      const blocks = Array.from(printArea.querySelectorAll('tbody tr, .pdf-keep-together'))
+        .map(el => {
+          const r = el.getBoundingClientRect();
+          return {
+            top: r.top - areaRect.top,
+            bottom: r.bottom - areaRect.top
+          };
+        })
+        .filter(b => b.bottom > b.top)
+        .sort((a, b) => a.top - b.top);
+
       const canvas = await html2canvas(printArea, {
         scale: 2,
         useCORS: true,
         allowTaint: true,
         logging: false,
         backgroundColor: '#ffffff',
+        windowWidth: Math.max(1200, printArea.scrollWidth + 80),
         scrollX: 0,
-        scrollY: 0
+        scrollY: 0,
+        onclone: (clonedDoc) => {
+          const clonedEl = clonedDoc.getElementById(elemId);
+          if (clonedEl) {
+            clonedEl.style.boxShadow = 'none';
+            clonedEl.style.margin = '0';
+            if (clonedEl.parentElement) {
+              clonedEl.parentElement.style.overflow = 'visible';
+              clonedEl.parentElement.style.maxHeight = 'none';
+              clonedEl.parentElement.style.maxWidth = 'none';
+              clonedEl.parentElement.style.width = 'auto';
+              clonedEl.parentElement.style.padding = '0';
+            }
+          }
+        }
       });
 
-      if (scrollParent) scrollParent.scrollTop = origScrollTop;
+      if (scrollParent) {
+        scrollParent.scrollTop = origScrollTop;
+        scrollParent.scrollLeft = origScrollLeft;
+      }
 
       const pdf = new jsPDF({
         orientation: 'portrait',
@@ -676,27 +711,78 @@ function InspectionSheetsInner() {
         compress: true
       });
 
-      const pageWidth = 210;
-      const pageHeight = 297;
-      const imgWidth = pageWidth;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+      const pageWidthMm = 210;
+      const pageHeightMm = 297;
+      const pxPerMm = canvas.width / pageWidthMm;
+      const imgHeightMm = canvas.height / pxPerMm;
+      const cssToCanvasScale = areaRect.height > 0 ? (canvas.height / areaRect.height) : 2;
 
-      if (imgHeight > pageHeight) {
-        // Multi-page slicing if table is very long
-        let heightLeft = imgHeight;
-        let position = 0;
-        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
-        heightLeft -= pageHeight;
-
-        while (heightLeft > 0) {
-          position -= pageHeight;
-          pdf.addPage('a4', 'portrait');
-          pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
-          heightLeft -= pageHeight;
-        }
+      // Single-page fast path (includes 2mm rounding tolerance for minHeight: 297mm)
+      if (imgHeightMm <= pageHeightMm + 2) {
+        const imgData = canvas.toDataURL('image/jpeg', 0.98);
+        const targetH = Math.min(imgHeightMm, pageHeightMm);
+        pdf.addImage(imgData, 'JPEG', 0, 0, pageWidthMm, targetH, undefined, 'FAST');
       } else {
-        pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight, undefined, 'FAST');
+        // Multi-page smart slicing between table rows & keep-together blocks
+        const canvasBlocks = blocks.map(b => ({
+          top: b.top * cssToCanvasScale,
+          bottom: b.bottom * cssToCanvasScale
+        }));
+
+        const topMarginMm = 10;
+        const bottomMarginMm = 10;
+        let curY = 0;
+        let pageIndex = 0;
+
+        while (curY < canvas.height - 2) {
+          const isFirstPage = pageIndex === 0;
+          const marginTopMm = isFirstPage ? 0 : topMarginMm;
+          const usableHeightMm = pageHeightMm - marginTopMm - bottomMarginMm;
+          const remainingMm = (canvas.height - curY) / pxPerMm;
+
+          let cutEndY;
+          if (remainingMm <= pageHeightMm - marginTopMm + 1.5) {
+            cutEndY = canvas.height;
+          } else {
+            const maxEndY = curY + usableHeightMm * pxPerMm;
+            let safeCut = maxEndY;
+
+            // Find any block crossing maxEndY and cut cleanly right above it
+            const crossing = canvasBlocks.find(b => b.top < maxEndY && b.bottom > maxEndY && b.top > curY + 24);
+            if (crossing) {
+              safeCut = crossing.top - 2;
+            } else {
+              const lastFitting = [...canvasBlocks].reverse().find(b => b.bottom <= maxEndY && b.bottom > curY + 24);
+              if (lastFitting) {
+                safeCut = lastFitting.bottom + 2;
+              }
+            }
+
+            if (safeCut <= curY + 24) {
+              safeCut = Math.min(canvas.height, maxEndY);
+            }
+            cutEndY = Math.min(canvas.height, Math.round(safeCut));
+          }
+
+          const sliceHeight = Math.max(1, cutEndY - curY);
+          const sliceCanvas = document.createElement('canvas');
+          sliceCanvas.width = canvas.width;
+          sliceCanvas.height = sliceHeight;
+          const ctx = sliceCanvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+          ctx.drawImage(canvas, 0, curY, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
+
+          if (pageIndex > 0) {
+            pdf.addPage('a4', 'portrait');
+          }
+          const sliceImgData = sliceCanvas.toDataURL('image/jpeg', 0.98);
+          const sliceHeightMm = sliceHeight / pxPerMm;
+          pdf.addImage(sliceImgData, 'JPEG', 0, marginTopMm, pageWidthMm, Math.min(sliceHeightMm, pageHeightMm - marginTopMm), undefined, 'FAST');
+
+          curY = cutEndY;
+          pageIndex++;
+        }
       }
 
       pdf.save(`${fileName}.pdf`);
@@ -1824,13 +1910,13 @@ function InspectionSheetsInner() {
             MODAL 3: DOCUMENT VIEWER / PRINT / PDF / EXCEL MODAL
            ======================================================== */}
         {showDocModal && viewingTemplate && (
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(5px)', zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
-            <div style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 12, padding: '10px 18px', width: '100%', maxWidth: '210mm', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <div style={{ color: 'white', fontSize: 14, fontWeight: 700 }}>
+          <div className="doc-preview-modal-backdrop" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(5px)', zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+            <div className="no-print" style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 12, padding: '10px 16px', width: '100%', maxWidth: '210mm', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10, boxSizing: 'border-box' }}>
+              <div style={{ color: 'white', fontSize: 13.5, fontWeight: 700, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: '1 1 220px' }}>
                 {isBlankView ? '📄 ฟอร์มเปล่าสำหรับพิมพ์ (Blank Sheet)' : `📄 ${docRefNumber} - ${viewingTemplate?.name || 'เอกสารผลการตรวจเช็ค'}`}
               </div>
 
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                 <button
                   onClick={() => handleExportExcel(viewingTemplate, viewingRecord, isBlankView)}
                   style={{ background: '#16a34a', color: 'white', border: 'none', padding: '6px 12px', borderRadius: 6, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -1840,62 +1926,68 @@ function InspectionSheetsInner() {
                 <button
                   disabled={exportingPdf}
                   onClick={() => handleDownloadPdf('inspection-doc-print-area', `${docRefNumber}_${isBlankView ? 'Blank' : 'Result'}`)}
-                  style={{ background: '#2563eb', color: 'white', border: 'none', padding: '6px 14px', borderRadius: 6, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <span>📥</span> {exportingPdf ? 'กำลังสร้าง PDF...' : 'บันทึกเป็น PDF'}
+                  style={{ background: '#2563eb', color: 'white', border: 'none', padding: '6px 14px', borderRadius: 6, fontSize: 12.5, fontWeight: 700, cursor: exportingPdf ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <span>📥</span> {exportingPdf ? (exportProgress || 'กำลังสร้าง PDF...') : 'บันทึกเป็น PDF'}
                 </button>
 
                 <button
-                  onClick={() => window.print()}
+                  onClick={() => {
+                    document.title = `${docRefNumber}_${isBlankView ? 'Blank' : 'Result'}`;
+                    window.print();
+                  }}
                   style={{ background: '#334155', color: 'white', border: 'none', padding: '6px 12px', borderRadius: 6, fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
                   🖨️ พิมพ์
                 </button>
 
                 <button
                   onClick={() => setShowDocModal(false)}
-                  style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: 18, cursor: 'pointer', marginLeft: 8 }}>
+                  style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: 18, cursor: 'pointer', marginLeft: 4 }}>
                   ✕
                 </button>
               </div>
             </div>
 
             {/* Document A4 Scrollable Container */}
-            <div style={{ width: '100%', maxWidth: '210mm', maxHeight: '85vh', overflowY: 'auto', background: '#334155', borderRadius: 8, padding: '12px 0' }}>
+            <div className="doc-preview-scroll" style={{ width: '100%', maxWidth: '210mm', maxHeight: '85vh', overflowY: 'auto', overflowX: 'auto', background: '#334155', borderRadius: 8, padding: '12px', boxSizing: 'border-box' }}>
               
               {/* PRINTABLE A4 AREA */}
               <div 
                 id="inspection-doc-print-area"
+                className="inspection-a4-sheet"
                 style={{ 
                   background: '#ffffff', 
                   width: '210mm', 
                   minHeight: '297mm', 
                   margin: '0 auto', 
-                  padding: '18mm 20mm', 
+                  padding: '12mm 15mm', 
                   boxSizing: 'border-box', 
                   color: '#0f172a',
                   display: 'flex',
                   flexDirection: 'column',
-                  justifyContent: 'space-between',
                   boxShadow: '0 8px 30px rgba(0,0,0,0.5)'
                 }}
               >
-                <div>
+                <div style={{ flex: '0 0 auto' }}>
                   {/* Official Letterhead Banner */}
                   {settings?.header?.showLetterhead !== false && (
                     settings?.header?.bannerImageUrl ? (
                       /* MODE A: รูปภาพหัวกระดาษแบบเต็ม A4 (Full Banner Image) */
                       <div 
+                        className={settings.header?.bannerLayout === 'contained' ? 'doc-banner-contained' : 'doc-banner-bleed'}
                         style={settings.header?.bannerLayout === 'contained' ? {
                           width: '100%',
+                          boxSizing: 'border-box',
                           borderBottom: '2.5px solid #0f2e5a',
                           paddingBottom: 6,
-                          marginBottom: 14
+                          marginBottom: 12,
+                          position: 'relative'
                         } : {
-                          width: 'calc(100% + 40mm)',
-                          margin: '-18mm -20mm 14mm -20mm',
-                          borderTopLeftRadius: 0,
-                          borderTopRightRadius: 0,
+                          width: 'calc(100% + 30mm)',
+                          margin: '-12mm -15mm 12px -15mm',
+                          boxSizing: 'border-box',
                           overflow: 'hidden',
-                          borderBottom: '2.5px solid #0f2e5a'
+                          borderBottom: '2.5px solid #0f2e5a',
+                          position: 'relative'
                         }}>
                         <img 
                           src={settings.header.bannerImageUrl} 
@@ -1906,8 +1998,10 @@ function InspectionSheetsInner() {
                     ) : (
                       /* MODE B: หัวกระดาษทางการ (โลโก้ + ข้อความหน่วยงาน) */
                       <div 
+                        className={`doc-header-banner ${settings?.header?.bannerLayout === 'contained' ? 'doc-banner-contained' : 'doc-banner-bleed'}`}
                         style={settings?.header?.bannerLayout === 'contained' ? {
                           width: '100%',
+                          boxSizing: 'border-box',
                           backgroundColor: settings?.header?.bannerTheme === 'navy' ? '#0a2540' : '#ffffff',
                           background: settings?.header?.bannerTheme === 'navy'
                             ? 'linear-gradient(135deg, #0a2540 0%, #0f3d68 100%)'
@@ -1915,16 +2009,17 @@ function InspectionSheetsInner() {
                           borderBottom: settings?.header?.bannerTheme === 'navy'
                             ? '3.5px solid #d97706'
                             : '3.5px solid #0f2e5a',
-                          padding: settings?.header?.bannerTheme === 'navy' ? '12px 16px' : '0 0 10px 0',
+                          padding: settings?.header?.bannerTheme === 'navy' ? '10px 14px' : '0 0 8px 0',
                           borderRadius: 6,
-                          marginBottom: 14,
+                          marginBottom: 12,
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           gap: 14
                         } : {
-                          width: 'calc(100% + 40mm)',
-                          margin: '-18mm -20mm 14mm -20mm',
+                          width: 'calc(100% + 30mm)',
+                          margin: '-12mm -15mm 12px -15mm',
+                          boxSizing: 'border-box',
                           backgroundColor: settings?.header?.bannerTheme === 'navy' ? '#0a2540' : '#ffffff',
                           background: settings?.header?.bannerTheme === 'navy'
                             ? 'linear-gradient(135deg, #0a2540 0%, #0f3d68 100%)'
@@ -1935,13 +2030,13 @@ function InspectionSheetsInner() {
                           boxShadow: settings?.header?.bannerTheme === 'navy'
                             ? 'none'
                             : '0 3px 0 #d97706',
-                          padding: '14mm 20mm 10mm 20mm',
+                          padding: '8mm 15mm 6mm 15mm',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          gap: 18
+                          gap: 14
                         }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
                           {getHeaderLogoUrl(settings?.header) && (
                             <div style={{ flexShrink: 0 }}>
                               <img 
@@ -1959,9 +2054,9 @@ function InspectionSheetsInner() {
                               />
                             </div>
                           )}
-                          <div>
+                          <div style={{ minWidth: 0, flex: 1 }}>
                             <div style={{ 
-                              fontSize: settings?.header?.logoSize === 'xlarge' ? 18 : settings?.header?.logoSize === 'normal' ? 15 : 16.5, 
+                              fontSize: settings?.header?.logoSize === 'xlarge' ? 17.5 : settings?.header?.logoSize === 'normal' ? 14.5 : 16, 
                               fontWeight: 900, 
                               color: settings?.header?.bannerTheme === 'navy' ? '#ffffff' : '#0f2e5a', 
                               lineHeight: 1.25 
@@ -1969,7 +2064,7 @@ function InspectionSheetsInner() {
                               {settings?.header?.companyTitle || 'การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)'}
                             </div>
                             <div style={{ 
-                              fontSize: settings?.header?.logoSize === 'xlarge' ? 13 : settings?.header?.logoSize === 'normal' ? 11.5 : 12.5, 
+                              fontSize: settings?.header?.logoSize === 'xlarge' ? 12.5 : settings?.header?.logoSize === 'normal' ? 11 : 12, 
                               fontWeight: 700, 
                               color: settings?.header?.bannerTheme === 'navy' ? '#e2e8f0' : '#334155', 
                               marginTop: 2 
@@ -1987,18 +2082,19 @@ function InspectionSheetsInner() {
                           </div>
                         </div>
 
-                        {/* Document Running No in Header */}
-                        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                        {/* Document Running No in Header (Top-Right) */}
+                        <div style={{ textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }}>
                           <div style={{ 
                             border: settings?.header?.bannerTheme === 'navy' ? '1.5px solid #fbbf24' : '1.5px solid #0f2e5a', 
                             borderRadius: 6, 
-                            padding: '4px 12px', 
+                            padding: '5px 12px', 
                             backgroundColor: settings?.header?.bannerTheme === 'navy' ? '#0f3d68' : '#f8fafc', 
                             display: 'inline-block',
-                            boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
+                            minWidth: 112,
+                            textAlign: 'center'
                           }}>
                             <div style={{ fontSize: 9.5, color: settings?.header?.bannerTheme === 'navy' ? '#e2e8f0' : '#475569', fontWeight: 700 }}>เลขที่เอกสาร</div>
-                            <div style={{ fontSize: 13, fontWeight: 900, color: settings?.header?.bannerTheme === 'navy' ? '#fbbf24' : '#0f2e5a', letterSpacing: 0.3 }}>
+                            <div style={{ fontSize: 13.5, fontWeight: 900, color: settings?.header?.bannerTheme === 'navy' ? '#fbbf24' : '#0f2e5a', letterSpacing: 0.3, marginTop: 1 }}>
                               {docRefNumber}
                             </div>
                           </div>
@@ -2008,34 +2104,34 @@ function InspectionSheetsInner() {
                   )}
 
                   {/* Form Title Banner */}
-                  <div style={{ background: '#f8fafc', border: '1.5px solid #0f2e5a', borderRadius: 6, padding: '8px 12px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                    <div style={{ fontSize: 14, fontWeight: 800, color: '#0f2e5a' }}>
+                  <div style={{ background: '#f8fafc', border: '1.5px solid #0f2e5a', borderRadius: 6, padding: '8px 12px', marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 800, color: '#0f2e5a', flex: '1 1 280px', minWidth: 0 }}>
                       {viewingTemplate.name} {isBlankView ? '(ฟอร์มเปล่า)' : ''}
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f2e5a', border: '1.5px solid #0f2e5a', background: '#ffffff', padding: '2px 10px', borderRadius: 4, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: '#0f2e5a', border: '1.5px solid #0f2e5a', background: '#ffffff', padding: '2px 9px', borderRadius: 4, display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
                         <span>เลขที่:</span> <strong style={{ color: '#b91c1c' }}>{docRefNumber}</strong>
                       </span>
-                      <span style={{ fontSize: 10.5, color: '#ffffff', background: '#0f2e5a', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
+                      <span style={{ fontSize: 10.5, color: '#ffffff', background: '#0f2e5a', padding: '2px 8px', borderRadius: 4, fontWeight: 700, whiteSpace: 'nowrap' }}>
                         รอบตรวจ: {viewingTemplate.frequency || 'ประจำเดือน'}
                       </span>
                     </div>
                   </div>
 
                   {/* Meta Details Table */}
-                  <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 12, fontSize: 11 }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 10, fontSize: 10.5, tableLayout: 'fixed' }}>
                     <tbody>
                       <tr>
-                        <td style={{ width: '16%', background: '#f1f5f9', padding: '5px 8px', fontWeight: 700, border: '1px solid #cbd5e1', color: '#334155' }}>
+                        <td style={{ width: '17%', background: '#f1f5f9', padding: '5px 8px', fontWeight: 700, border: '1px solid #cbd5e1', color: '#334155' }}>
                           เลขที่เอกสาร:
                         </td>
-                        <td style={{ width: '44%', padding: '5px 8px', border: '1px solid #cbd5e1', color: '#b91c1c', fontWeight: 800, fontSize: 11.5 }}>
+                        <td style={{ width: '38%', padding: '5px 8px', border: '1px solid #cbd5e1', color: '#b91c1c', fontWeight: 800, fontSize: 11, wordBreak: 'break-word' }}>
                           {docRefNumber}
                         </td>
-                        <td style={{ width: '18%', background: '#f1f5f9', padding: '5px 8px', fontWeight: 700, border: '1px solid #cbd5e1', color: '#334155' }}>
+                        <td style={{ width: '17%', background: '#f1f5f9', padding: '5px 8px', fontWeight: 700, border: '1px solid #cbd5e1', color: '#334155' }}>
                           วันที่ตรวจสอบ:
                         </td>
-                        <td style={{ width: '22%', padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a', fontWeight: 600 }}>
+                        <td style={{ width: '28%', padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a', fontWeight: 600, wordBreak: 'break-word' }}>
                           {viewingRecord?.inspectionDate || (isBlankView ? '........../........../..........' : '-')}
                         </td>
                       </tr>
@@ -2043,13 +2139,13 @@ function InspectionSheetsInner() {
                         <td style={{ background: '#f1f5f9', padding: '5px 8px', fontWeight: 700, border: '1px solid #cbd5e1', color: '#334155' }}>
                           สถานที่/อาคาร:
                         </td>
-                        <td style={{ padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a', fontWeight: 600 }}>
+                        <td style={{ padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a', fontWeight: 600, wordBreak: 'break-word' }}>
                           {viewingRecord?.location || (isBlankView ? '....................................................................' : '-')}
                         </td>
                         <td style={{ background: '#f1f5f9', padding: '5px 8px', fontWeight: 700, border: '1px solid #cbd5e1', color: '#334155' }}>
                           รอบการตรวจ:
                         </td>
-                        <td style={{ padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a', fontWeight: 600 }}>
+                        <td style={{ padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a', fontWeight: 600, wordBreak: 'break-word' }}>
                           {viewingTemplate.frequency || 'ประจำเดือน'}
                         </td>
                       </tr>
@@ -2057,13 +2153,13 @@ function InspectionSheetsInner() {
                         <td style={{ background: '#f1f5f9', padding: '5px 8px', fontWeight: 700, border: '1px solid #cbd5e1', color: '#334155' }}>
                           ผู้ตรวจเช็ค:
                         </td>
-                        <td style={{ padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a' }}>
+                        <td style={{ padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a', wordBreak: 'break-word' }}>
                           {viewingRecord?.inspector?.name || settings?.surveyor?.name || (isBlankView ? '....................................................................' : '-')}
                         </td>
                         <td style={{ background: '#f1f5f9', padding: '5px 8px', fontWeight: 700, border: '1px solid #cbd5e1', color: '#334155' }}>
                           ตำแหน่ง/แผนก:
                         </td>
-                        <td style={{ padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a' }}>
+                        <td style={{ padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0f172a', wordBreak: 'break-word' }}>
                           {viewingRecord?.inspector?.role || settings?.surveyor?.role || (isBlankView ? '................................' : '-')}
                         </td>
                       </tr>
@@ -2072,20 +2168,25 @@ function InspectionSheetsInner() {
 
                   {/* Main Inspection Table */}
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10.5, marginBottom: 12 }}>
-                    <thead>
+                    <thead style={{ display: 'table-header-group' }}>
                       <tr style={{ background: '#0f2e5a', color: '#ffffff' }}>
-                        {(viewingTemplate.columns || []).map((col, cIdx) => (
-                          <th 
-                            key={col.id || cIdx} 
-                            style={{ 
-                              padding: '6px 6px', 
-                              border: '1px solid #0f2e5a',
-                              textAlign: col.type === 'number' ? 'right' : (col.type === 'status' || col.name.includes('ลำดับ') ? 'center' : 'left'),
-                              width: col.width ? `${col.width}px` : 'auto'
-                            }}>
-                            {col.name} {col.unit ? `(${col.unit})` : ''}
-                          </th>
-                        ))}
+                        {(viewingTemplate.columns || []).map((col, cIdx) => {
+                          const isOrder = isOrderCol(col);
+                          return (
+                            <th 
+                              key={col.id || cIdx} 
+                              style={{ 
+                                padding: '6px 6px', 
+                                border: '1px solid #0f2e5a',
+                                textAlign: isOrder ? 'center' : (col.type === 'number' ? 'right' : (col.type === 'status' ? 'center' : 'left')),
+                                width: isOrder ? '38px' : (col.type === 'photo' ? '92px' : (col.type === 'status' ? '68px' : 'auto')),
+                                whiteSpace: isOrder ? 'nowrap' : 'normal',
+                                lineHeight: 1.3
+                              }}>
+                              {col.name} {col.unit ? `(${col.unit})` : ''}
+                            </th>
+                          );
+                        })}
                       </tr>
                     </thead>
                     <tbody>
@@ -2119,16 +2220,18 @@ function InspectionSheetsInner() {
                                 <td 
                                   key={col.id || cIdx} 
                                   style={{ 
-                                    padding: '5px 6px', 
+                                    padding: '6px 6px', 
                                     border: '1px solid #cbd5e1',
                                     verticalAlign: 'middle',
+                                    wordBreak: 'break-word',
+                                    lineHeight: 1.35,
                                     textAlign: isOrder ? 'center' : (col.type === 'number' ? 'right' : (col.type === 'status' ? 'center' : 'left'))
                                   }}>
                                   {isOrder ? (
-                                    <span>{rIdx + 1}</span>
+                                    <span style={{ fontWeight: 700 }}>{rIdx + 1}</span>
                                   ) : isPhotoCol ? (
                                     val ? (
-                                      <div style={{ width: 85, height: 60, background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', margin: '0 auto' }}>
+                                      <div style={{ width: 82, height: 58, background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', margin: '0 auto' }}>
                                         <img src={val} alt="Evidence" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
                                       </div>
                                     ) : (
@@ -2136,13 +2239,15 @@ function InspectionSheetsInner() {
                                     )
                                   ) : col.type === 'status' ? (
                                     <span style={{
-                                      fontSize: 10,
+                                      fontSize: 9.5,
                                       fontWeight: 800,
-                                      padding: '1px 6px',
+                                      padding: '2px 6px',
                                       borderRadius: 4,
-                                      background: val === 'ปกติ' ? '#dcfce7' : '#fee2e2',
-                                      color: val === 'ปกติ' ? '#166534' : '#991b1b',
-                                      border: `1px solid ${val === 'ปกติ' ? '#bbf7d0' : '#fecaca'}`
+                                      whiteSpace: 'nowrap',
+                                      display: 'inline-block',
+                                      background: (val || 'ปกติ') === 'ปกติ' || String(val).includes('ปลอดภัย') ? '#dcfce7' : '#fee2e2',
+                                      color: (val || 'ปกติ') === 'ปกติ' || String(val).includes('ปลอดภัย') ? '#166534' : '#991b1b',
+                                      border: `1px solid ${(val || 'ปกติ') === 'ปกติ' || String(val).includes('ปลอดภัย') ? '#bbf7d0' : '#fecaca'}`
                                     }}>
                                       {val || 'ปกติ'}
                                     </span>
@@ -2159,7 +2264,7 @@ function InspectionSheetsInner() {
                   </table>
 
                   {/* Summary & Notes Section */}
-                  <div style={{ border: '1px solid #cbd5e1', borderRadius: 6, padding: '8px 12px', background: '#f8fafc', marginBottom: 14 }}>
+                  <div className="pdf-keep-together" style={{ border: '1px solid #cbd5e1', borderRadius: 6, padding: '8px 12px', background: '#f8fafc', marginBottom: 14 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                       <div style={{ fontSize: 11, fontWeight: 700, color: '#334155' }}>
                         ผลการตรวจสอบภาพรวม: <strong style={{ color: viewingRecord?.summaryStatus === 'ปกติทุกรายการ' ? '#16a34a' : '#b45309' }}>
@@ -2167,35 +2272,40 @@ function InspectionSheetsInner() {
                         </strong>
                       </div>
                     </div>
-                    <div style={{ fontSize: 10.5, color: '#475569' }}>
+                    <div style={{ fontSize: 10.5, color: '#475569', wordBreak: 'break-word' }}>
                       หมายเหตุ/ข้อเสนอแนะ: {viewingRecord?.notes || (isBlankView ? '................................................................................................................................' : '-')}
+                    </div>
+                  </div>
+
+                  {/* Signature Card (placed naturally below Summary & Notes) */}
+                  <div className="pdf-keep-together" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10, marginBottom: 14 }}>
+                    <div style={{ textAlign: 'center', width: 230, border: '1px solid #cbd5e1', borderRadius: 6, padding: '8px 12px', background: '#ffffff' }}>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                        ผู้สำรวจและบันทึกผลการตรวจเช็ค
+                      </div>
+                      <div style={{ height: 46, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 3 }}>
+                        {viewingRecord?.signature ? (
+                          <img src={viewingRecord.signature} alt="Signature" style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+                        ) : (
+                          <span style={{ color: '#94a3b8', fontStyle: 'italic', fontSize: 10 }}>
+                            {isBlankView ? 'ลงชื่อ ................................................................' : '(ไม่มีลายเซ็นอิเล็กทรอนิกส์)'}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ borderTop: '1px solid #475569', paddingTop: 4, fontWeight: 700, color: '#0f172a', fontSize: 10.5 }}>
+                        ( {viewingRecord?.inspector?.name || settings?.surveyor?.name || '................................................................'} )
+                      </div>
+                      <div style={{ fontSize: 9.5, color: '#475569', marginTop: 2 }}>
+                        {viewingRecord?.inspector?.role || settings?.surveyor?.role || 'ผู้สำรวจและตรวจสอบ'} • วันที่: {viewingRecord?.inspectionDate || (isBlankView ? '........../........../..........' : '-')}
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Bottom Signature Card */}
-                <div style={{ borderTop: '1.5px solid #cbd5e1', paddingTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 10.5 }}>
-                  <div style={{ color: '#64748b', fontSize: 9.5 }}>
-                    เอกสารระบบ Facility Inspection • Veri App • การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย
-                  </div>
-
-                  <div style={{ textAlign: 'center', width: 220 }}>
-                    <div style={{ height: 45, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 2 }}>
-                      {viewingRecord?.signature ? (
-                        <img src={viewingRecord.signature} alt="Signature" style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
-                      ) : (
-                        <span style={{ color: '#94a3b8', fontStyle: 'italic', fontSize: 10 }}>
-                          {isBlankView ? 'ลงชื่อ ................................................................' : '(ไม่มีลายเซ็นอิเล็กทรอนิกส์)'}
-                        </span>
-                      )}
-                    </div>
-                    <div style={{ borderTop: '1px solid #475569', paddingTop: 3, fontWeight: 700, color: '#0f172a' }}>
-                      ( {viewingRecord?.inspector?.name || settings?.surveyor?.name || '................................................................'} )
-                    </div>
-                    <div style={{ fontSize: 9.5, color: '#475569', marginTop: 1 }}>
-                      ผู้สำรวจและตรวจสอบ / วันที่: {viewingRecord?.inspectionDate || (isBlankView ? '........../........../..........' : '-')}
-                    </div>
-                  </div>
+                {/* Bottom System Footer */}
+                <div className="pdf-keep-together" style={{ marginTop: 'auto', borderTop: '1px solid #cbd5e1', paddingTop: 7, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 9, color: '#64748b' }}>
+                  <span>เอกสารระบบ Facility Inspection • Veri App • การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย</span>
+                  <span style={{ fontWeight: 700, color: '#334155' }}>เลขที่เอกสาร: {docRefNumber}</span>
                 </div>
 
               </div>
@@ -2767,6 +2877,88 @@ function InspectionSheetsInner() {
           </div>
         )}
 
+      <style jsx global>{`
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 0mm;
+          }
+          body {
+            background: #ffffff !important;
+            color: #1e293b !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          .sn-shell {
+            display: block !important;
+            background: #ffffff !important;
+            min-height: auto !important;
+          }
+          .sn-shell > *:not(.sn-shell-main),
+          nav,
+          .sidenav,
+          .no-print {
+            display: none !important;
+          }
+          .sn-shell-main {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            background: #ffffff !important;
+          }
+          .sn-shell-main > *:not(.doc-preview-modal-backdrop) {
+            display: none !important;
+          }
+          .doc-preview-modal-backdrop {
+            position: static !important;
+            inset: auto !important;
+            background: #ffffff !important;
+            backdrop-filter: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            display: block !important;
+            overflow: visible !important;
+          }
+          .doc-preview-scroll {
+            overflow: visible !important;
+            max-height: none !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            background: #ffffff !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          .inspection-a4-sheet,
+          #inspection-doc-print-area {
+            width: 100% !important;
+            min-height: auto !important;
+            margin: 0 !important;
+            padding: 12mm 15mm !important;
+            box-shadow: none !important;
+            box-sizing: border-box !important;
+            background: #ffffff !important;
+          }
+          .doc-banner-bleed {
+            margin: -12mm -15mm 12px -15mm !important;
+            width: calc(100% + 30mm) !important;
+            box-sizing: border-box !important;
+          }
+          .doc-header-banner {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          thead {
+            display: table-header-group !important;
+          }
+          tbody tr,
+          .pdf-keep-together {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+        }
+      `}</style>
       </main>
     </div>
   );
