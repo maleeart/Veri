@@ -16,7 +16,7 @@
       {
         "location": "โถงดาดฟ้า",
         "remarks": "",
-        "id": "43",
+        "id": "44",
         "lightCondition": "pass",
         "statusLight": "normal",
         "testResult": "on"
@@ -24,11 +24,12 @@
       {
         "location": "ห้องเครื่องลิฟท์",
         "remarks": "",
-        "id": "44",
+        "id": "45",
         "lightCondition": "pass",
         "statusLight": "normal",
         "testResult": "on"
       }
-    ]
+    ],
+    "editReason": "แก้ไขลำดับ"
   }
 }
