@@ -3,7 +3,23 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useCanWrite } from '../../lib/useCanWrite';
-import { recognizeMeterPhoto, METER_CODE_MAP } from '../../lib/meterOcr';
+import { recognizeMeterPhoto, selectBestValueForField, METER_CODE_MAP } from '../../lib/meterOcr';
+
+function getPrevFields(days, beforeDay) {
+  const keys = Object.keys(days || {}).filter(k => !days[k]?.holiday && k < beforeDay).sort().reverse();
+  const prev = {};
+  const fields = ['m10', 'm11', 'm12', 'm20', 'm21', 'm22', 'm31', 'm32', 'm60', 'm61'];
+  for (const k of keys) {
+    const e = days[k];
+    if (!e) continue;
+    for (const f of fields) {
+      if (prev[f] === undefined && e[f] !== null && e[f] !== undefined && e[f] !== '') {
+        prev[f] = e[f];
+      }
+    }
+  }
+  return prev;
+}
 
 const THAI_DAYS   = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
@@ -105,28 +121,39 @@ export default function MeterMonthPage() {
     });
 
     try {
-      const res = await recognizeMeterPhoto(file);
+      const prevFields = modal?.dayStr ? getPrevFields(days, modal.dayStr) : {};
+      const res = await recognizeMeterPhoto(file, prevFields);
       if (res.field && res.value) {
         setForm(prev => ({ ...prev, [res.field]: res.value }));
         setScannedFields(prev => ({ ...prev, [res.field]: true }));
         setOcrStatus({
           previewUrl,
           code: res.code,
+          code3: res.code3,
           field: res.field,
           label: res.label,
           value: res.value,
+          prevValue: res.prevValue,
+          delta: res.delta,
+          trendWarning: res.trendWarning,
+          candidates: res.candidates,
           applied: true,
         });
       } else {
         setOcrStatus({
           previewUrl,
           code: res.code || '',
+          code3: res.code3 || '',
           field: res.field || '',
           label: res.label || '',
           value: res.value || '',
+          prevValue: res.prevValue,
+          delta: res.delta,
+          trendWarning: res.trendWarning,
+          candidates: res.candidates || [],
           applied: false,
           warning: !res.code
-            ? 'ไม่พบรหัสตำแหน่งมุมบนซ้าย (10–61) กรุณาเลือกรหัสด้วยตนเอง'
+            ? 'ไม่พบรหัสตำแหน่งมุมบนซ้าย (010–061) กรุณาเลือกรหัสด้วยตนเอง'
             : 'ไม่พบตัวเลขค่ามิเตอร์ในรูป',
         });
       }
@@ -142,15 +169,28 @@ export default function MeterMonthPage() {
   };
 
   const applyManualOcrCode = (newCode) => {
-    if (!newCode || !METER_CODE_MAP[newCode] || !ocrStatus?.value) return;
+    if (!newCode || !METER_CODE_MAP[newCode]) return;
     const target = METER_CODE_MAP[newCode];
-    setForm(prev => ({ ...prev, [target.field]: ocrStatus.value }));
+    const prevFields = modal?.dayStr ? getPrevFields(days, modal.dayStr) : {};
+    const best = ocrStatus?.candidates?.length
+      ? selectBestValueForField(ocrStatus.candidates, target.field, prevFields)
+      : { value: ocrStatus?.value || '', prevValue: prevFields[target.field] ?? null, delta: null, trendWarning: null };
+
+    const chosenVal = best.value || ocrStatus?.value || '';
+    if (!chosenVal) return;
+
+    setForm(prev => ({ ...prev, [target.field]: chosenVal }));
     setScannedFields(prev => ({ ...prev, [target.field]: true }));
     setOcrStatus(prev => prev ? {
       ...prev,
       code: newCode,
+      code3: target.code3,
       field: target.field,
       label: target.label,
+      value: chosenVal,
+      prevValue: best.prevValue,
+      delta: best.delta,
+      trendWarning: best.trendWarning,
       applied: true,
       warning: undefined,
     } : null);
@@ -297,7 +337,7 @@ export default function MeterMonthPage() {
               <div className="ocr-header">
                 <div>
                   <div className="ocr-title">📷 อ่านค่าจากรูปมิเตอร์ (OCR)</div>
-                  <div className="ocr-sub">อ้างอิงรหัสมุมบนซ้าย (10, 11, 12, 20–22, 31–32, 60–61) แล้วใส่ค่าอัตโนมัติทีละรูป</div>
+                  <div className="ocr-sub">อ้างอิงรหัสมุมบนซ้าย (010, 011, 012, 020–061) และเทียบแนวโน้มกับค่าวันก่อนหน้า</div>
                 </div>
                 <button
                   type="button"
@@ -313,10 +353,11 @@ export default function MeterMonthPage() {
                 <div className="ocr-chips">
                   {Object.keys(METER_CODE_MAP).map((code) => {
                     const fKey = METER_CODE_MAP[code].field;
+                    const code3 = METER_CODE_MAP[code].code3;
                     const done = scannedFields[fKey];
                     return (
                       <span key={code} className={`ocr-chip ${done ? 'ocr-chip--done' : ''}`}>
-                        {done ? `✓ ${code}` : code}
+                        {done ? `✓ ${code3}` : code3}
                       </span>
                     );
                   })}
@@ -337,10 +378,21 @@ export default function MeterMonthPage() {
                       <>
                         {ocrStatus.applied ? (
                           <div className="ocr-msg ocr-msg--ok">
-                            ✓ รหัส <strong>{ocrStatus.code}</strong> → ใส่ค่า <strong>{ocrStatus.value}</strong> ในช่อง {ocrStatus.label} แล้ว
+                            ✓ รหัส <strong>{ocrStatus.code3 || ocrStatus.code}</strong> → ใส่ค่า <strong>{ocrStatus.value}</strong> ในช่อง {ocrStatus.label} แล้ว
+                            {ocrStatus.prevValue != null && (
+                              <span style={{ display: 'block', fontSize: 11, color: '#cbd5e1', marginTop: 2 }}>
+                                วันก่อนหน้า: {ocrStatus.prevValue}
+                                {ocrStatus.delta != null ? ` (${ocrStatus.delta >= 0 ? '+' : ''}${ocrStatus.delta})` : ''}
+                              </span>
+                            )}
                           </div>
                         ) : (
                           <div className="ocr-msg ocr-msg--warn">{ocrStatus.warning}</div>
+                        )}
+                        {ocrStatus.trendWarning && (
+                          <div className="ocr-msg ocr-msg--warn" style={{ marginTop: 4 }}>
+                            ⚠ {ocrStatus.trendWarning}
+                          </div>
                         )}
                         {ocrStatus.value && (
                           <div className="ocr-manual-row">
@@ -352,7 +404,7 @@ export default function MeterMonthPage() {
                             >
                               <option value="">เลือกรหัสช่อง...</option>
                               {Object.entries(METER_CODE_MAP).map(([code, meta]) => (
-                                <option key={code} value={code}>{code} — {meta.label}</option>
+                                <option key={code} value={code}>{meta.code3} — {meta.label}</option>
                               ))}
                             </select>
                           </div>
