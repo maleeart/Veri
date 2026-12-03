@@ -10,18 +10,25 @@ export async function POST(request) {
       return NextResponse.json({ ok: false, reason: 'no_api_key' });
     }
 
-    const { imageBase64, mimeType = 'image/jpeg', prevValues = {} } = await request.json();
+    const { imageBase64, mimeType = 'image/jpeg', prevValues = {}, mode = 'mea', meterName = '' } = await request.json();
     if (!imageBase64) {
       return NextResponse.json({ ok: false, error: 'ไม่มีข้อมูลรูปภาพ' }, { status: 400 });
     }
 
-    const prompt = [
-      'You are reading an ELSTER / MEA digital electric meter LCD display photo.',
-      '1. Look at the TOP-LEFT corner INSIDE the LCD screen for the 3-digit (or 2-digit) register code. Valid codes are ONLY: 010, 011, 012, 020, 021, 022, 031, 032, 060, 061 (or 10, 11, 12, 20, 21, 22, 31, 32, 60, 61).',
-      '2. Look at the CENTER / MAIN LARGE 7-segment digits INSIDE the LCD screen for the meter reading value (a decimal or integer number). Ignore any serial numbers or labels printed on the plastic meter casing outside the LCD.',
-      `3. Optional previous day values for trend reference (do not copy blindly, only use to verify decimal point placement): ${JSON.stringify(prevValues)}.`,
-      'Return strict JSON only: {"code":"010","value":"1234.56"} (use null if not visible).',
-    ].join('\n');
+    const prompt = mode === 'single'
+      ? [
+          `You are reading an electric sub-meter display photo${meterName ? ` for "${meterName}"` : ''}.`,
+          'Read the MAIN cumulative energy / meter reading number shown on the LCD or mechanical counter display (integer or decimal).',
+          'Ignore serial numbers, model numbers, CT ratios, or printed labels on the meter casing.',
+          'Return strict JSON only: {"code":null,"value":"12345.6"} (use null if not visible).',
+        ].join('\n')
+      : [
+          'You are reading an ELSTER / MEA digital electric meter LCD display photo.',
+          '1. Look at the TOP-LEFT corner INSIDE the LCD screen for the 3-digit (or 2-digit) register code. Valid codes are ONLY: 010, 011, 012, 020, 021, 022, 031, 032, 060, 061 (or 10, 11, 12, 20, 21, 22, 31, 32, 60, 61).',
+          '2. Look at the CENTER / MAIN LARGE 7-segment digits INSIDE the LCD screen for the meter reading value (a decimal or integer number). Ignore any serial numbers or labels printed on the plastic meter casing outside the LCD.',
+          `3. Optional previous day values for trend reference (do not copy blindly, only use to verify decimal point placement): ${JSON.stringify(prevValues)}.`,
+          'Return strict JSON only: {"code":"010","value":"1234.56"} (use null if not visible).',
+        ].join('\n');
 
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
