@@ -24,7 +24,7 @@ export async function POST(request) {
     ].join('\n');
 
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -51,7 +51,8 @@ export async function POST(request) {
     }
 
     const json = await res.json();
-    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const parts = json?.candidates?.[0]?.content?.parts || [];
+    const rawText = (parts.find(p => p.text && !p.thought) || parts[0])?.text || '';
     let parsed = null;
     try {
       parsed = JSON.parse(rawText);
