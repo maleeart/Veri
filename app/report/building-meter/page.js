@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { BuildingMeterReport } from '../../components/InspectionReportSheets';
 
 function ReportInner() {
   const searchParams = useSearchParams();
@@ -30,48 +31,7 @@ function ReportInner() {
       </div>
 
       <div className="rp-pages">
-        <div className="a4-page">
-          <div className="form-header">
-            <div className="form-header-center">
-              <span className="form-org">การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย · สำนักงานไทรน้อย</span>
-              <span className="form-title">บันทึกการจดหน่วยมิเตอร์ไฟฟ้า</span>
-              <span className="form-sub">สัปดาห์ {data.week}</span>
-            </div>
-            <div className="form-header-right">
-              <div className="form-date-label">วันที่จด</div>
-              <div className="form-date-val">{data.date || '–'}</div>
-            </div>
-          </div>
-
-          <div style={{ fontSize: '9pt', marginBottom: '6pt', color: '#000' }}>
-            ผู้จดบันทึก: <strong>{data.reader || '–'}</strong>
-          </div>
-
-          <table className="r-tbl">
-            <thead>
-              <tr>
-                <th style={{ width: '6%' }}>ลำดับ</th>
-                <th style={{ width: '16%' }}>หน่วย (Unit)</th>
-                <th style={{ textAlign: 'left' }}>ชื่อมิเตอร์</th>
-                <th style={{ width: '18%' }}>ค่าที่จด</th>
-                <th style={{ width: '14%' }}>ผู้จด</th>
-                <th style={{ width: '16%' }}>วันที่</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.records.map(r => (
-                <tr key={r.no}>
-                  <td className="c">{r.no}</td>
-                  <td className="c">{r.unit || '–'}</td>
-                  <td>{r.name || '–'}</td>
-                  <td className="r" style={{ fontVariantNumeric: 'tabular-nums' }}>{r.val || '–'}</td>
-                  <td className="c" style={{ fontSize: '8pt' }}>{r.reader || '–'}</td>
-                  <td className="c" style={{ fontSize: '8pt' }}>{r.date || '–'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <BuildingMeterReport data={data} />
       </div>
 
       <style jsx global>{`

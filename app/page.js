@@ -111,12 +111,12 @@ function HomePageInner() {
     );
   }, [weekRows, selectedYear, selectedMonth]);
 
-  // default selectedYear = ปีล่าสุดที่มีข้อมูล (ตั้งค่าครั้งเดียวหลังโหลด)
+  // default selectedYear = ปีล่าสุดที่มีข้อมูล (ตั้งค่าครั้งเดียวหลังโหลด; '' = ผู้ใช้เลือก "ทั้งหมด")
   useEffect(() => {
     if (availableYears.length > 0 && selectedYear === null) {
       setSelectedYear(availableYears[0]);
     }
-  }, [availableYears]);
+  }, [availableYears, selectedYear]);
 
   useEffect(() => {
     try { if (localStorage.getItem(SESSION_KEY)) setHasDraft(true); } catch {}
@@ -154,15 +154,20 @@ function HomePageInner() {
       .catch(() => {});
   }, []);
 
-  // โหลด meter months ของปีที่เลือกเมื่อเปิดรายงาน
+  // โหลด meter months ของปีที่เลือก (หรือทุกปีเมื่อเลือก "ทั้งหมด") เมื่อเปิดรายงาน
   useEffect(() => {
-    const yr = selectedYear || String(new Date().getFullYear());
-    if (!isReport || meterMonths[yr] !== undefined) return;
-    fetch(`/api/meter-months?year=${yr}`)
-      .then(r => r.json())
-      .then(d => setMeterMonths(prev => ({ ...prev, [yr]: d.months || [] })))
-      .catch(() => setMeterMonths(prev => ({ ...prev, [yr]: [] })));
-  }, [isReport, selectedYear]);
+    if (!isReport) return;
+    const targetYears = selectedYear
+      ? [selectedYear]
+      : [...new Set([...availableYears, String(new Date().getFullYear())])];
+    targetYears.forEach((yr) => {
+      if (!yr || meterMonths[yr] !== undefined) return;
+      fetch(`/api/meter-months?year=${yr}`)
+        .then(r => r.json())
+        .then(d => setMeterMonths(prev => ({ ...prev, [yr]: d.months || [] })))
+        .catch(() => setMeterMonths(prev => ({ ...prev, [yr]: [] })));
+    });
+  }, [isReport, selectedYear, availableYears, meterMonths]);
 
   // ── notification panel ───────────────────────────────────────────────────
   const loadNotif = () => {
@@ -384,21 +389,31 @@ function HomePageInner() {
     finally { setDownloading(null); }
   };
 
-  // ── download ZIP ────────────────────────────────────────────────────────────
+  // ── download ZIP (เฉพาะรายการตาม filter ที่แสดง + แยกโฟลเดอร์ pdf / excel) ──
   const [zipLoading, setZipLoading] = useState(false);
+  const [zipProgress, setZipProgress] = useState('');
 
   const handleDownloadZip = useCallback(async (rows, currentType) => {
-    if (!rows.length) return;
+    if (!rows || !rows.length) return;
     setZipLoading(true);
+    setZipProgress(`กำลังเตรียมข้อมูล ${rows.length} รายการ...`);
     try {
-      const JSZip = (await import('jszip')).default;
-      const zip = new JSZip();
-      const foldered = currentType === ''; // ทั้งหมด → แยก folder
+      const [{ default: JSZip }, { generateReportPdfBuffer }] = await Promise.all([
+        import('jszip'),
+        import('./lib/reportPdfGenerator'),
+      ]);
 
-      const getUrl = (row) => {
-        if (row.kind === 'bm')   return `/api/export-building-meter?week=${row.week}`;
-        if (row.kind === 'mgfn') return `/api/export-meter?month=${row.ym}`;
-        if (row.type === 'fpg')  return `/api/export-combined?date=${row.date}`;
+      const zip = new JSZip();
+      const subfolderByType = currentType === ''; // เมื่อเลือก "ทั้งหมด" แยกโฟลเดอร์ย่อยตามประเภทภายใน pdf/ และ excel/
+
+      const san = (s) => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
+
+      const getExcelUrl = (row) => {
+        if (row.kind === 'bm')        return `/api/export-building-meter?week=${encodeURIComponent(row.week)}`;
+        if (row.kind === 'mgfn')      return `/api/export-meter?month=${encodeURIComponent(row.ym)}`;
+        if (row.kind === 'mgfn-year') return `/api/export-meter?year=${encodeURIComponent(row.year)}`;
+        if (row.type === 'elec')      return null; // บริภัณฑ์ไฟฟ้าประจำปี ไม่มี Excel (มีเฉพาะ PDF)
+        if (row.type === 'fpg')       return `/api/export-combined?date=${encodeURIComponent(row.date)}`;
         if (row.type === 'exit') {
           const p = new URLSearchParams({ date: row.date });
           if (row.filename) p.set('filename', row.filename);
@@ -406,7 +421,6 @@ function HomePageInner() {
           if (row.floor)    p.set('floor', row.floor);
           return `/api/export-exit?${p}`;
         }
-        // emergency / smoke
         const p = new URLSearchParams({ type: row.type, date: row.date });
         if (row.filename) p.set('filename', row.filename);
         if (row.building) p.set('building', row.building);
@@ -414,43 +428,112 @@ function HomePageInner() {
         return `/api/export-list?${p}`;
       };
 
-      const getFilename = (row) => {
-        const san = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
-        if (row.kind === 'bm')   return `BuildingMeter_${row.week}.xlsx`;
-        if (row.kind === 'mgfn') return `MeterGFN_${row.ym}.xlsx`;
-        if (row.type === 'fpg')  return `FPG_${row.date}.xlsx`;
-        const parts = [row.type.toUpperCase(), row.date, san(row.building), san(row.floor)].filter(Boolean);
-        return parts.join('_') + '.xlsx';
+      const getStem = (row) => {
+        if (row.kind === 'bm')        return `BuildingMeter_${row.week}`;
+        if (row.kind === 'mgfn')      return `MeterGFN_${row.ym}`;
+        if (row.kind === 'mgfn-year') return `MeterGFN_${row.year}_ALL`;
+        if (row.type === 'fpg')       return `FPG_${row.date}`;
+        if (row.type === 'elec') {
+          const parts = ['ELEC', row.date, san(row.building)].filter(Boolean);
+          return parts.join('_');
+        }
+        const parts = [String(row.type || 'report').toUpperCase(), row.date, san(row.building), san(row.floor)].filter(Boolean);
+        return parts.join('_');
       };
 
       const folderOf = (row) => {
-        if (row.kind === 'bm')   return 'Meter-อาคาร';
-        if (row.kind === 'mgfn') return 'Meter-กฟน';
+        if (row.kind === 'bm') return 'Meter-อาคาร';
+        if (row.kind === 'mgfn' || row.kind === 'mgfn-year') return 'Meter-กฟน';
+        if (row.type === 'elec') return 'elec';
         return row.type || 'other';
       };
 
-      await Promise.all(rows.filter(r => r.kind !== 'mgfn-year' && r.type !== 'elec').map(async (row) => {
-        try {
-          const res = await fetch(getUrl(row));
-          if (!res.ok) return;
-          const buf = await res.arrayBuffer();
-          const fname = getFilename(row);
-          const path = foldered ? `${folderOf(row)}/${fname}` : fname;
-          zip.file(path, buf);
-        } catch {}
-      }));
+      const usedPaths = new Set();
+      const uniqueZipPath = (dir, stem, ext) => {
+        let candidate = `${dir}/${stem}.${ext}`;
+        let idx = 2;
+        while (usedPaths.has(candidate)) {
+          candidate = `${dir}/${stem}_${idx}.${ext}`;
+          idx++;
+        }
+        usedPaths.add(candidate);
+        return candidate;
+      };
 
+      let savedCount = 0;
+
+      // 1) ดาวน์โหลด Excel ทั้งหมดที่ตรง filter ลงโฟลเดอร์ excel/
+      const excelRows = rows.filter((r) => getExcelUrl(r));
+      if (excelRows.length > 0) {
+        setZipProgress(`กำลังโหลด Excel (0/${excelRows.length})...`);
+        let doneExcel = 0;
+        await Promise.all(
+          excelRows.map(async (row) => {
+            try {
+              const res = await fetch(getExcelUrl(row));
+              if (!res.ok) return;
+              const buf = await res.arrayBuffer();
+              const dir = subfolderByType ? `excel/${folderOf(row)}` : 'excel';
+              zip.file(uniqueZipPath(dir, getStem(row), 'xlsx'), buf);
+              savedCount++;
+            } catch {} finally {
+              doneExcel++;
+              setZipProgress(`กำลังโหลด Excel (${doneExcel}/${excelRows.length})...`);
+            }
+          })
+        );
+      }
+
+      // 2) สร้าง PDF ทีละรายการที่ตรง filter ลงโฟลเดอร์ pdf/
+      const pdfCtx = {};
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        setZipProgress(`กำลังสร้าง PDF (${i + 1}/${rows.length})...`);
+        try {
+          const pdfBuf = await generateReportPdfBuffer(row, pdfCtx);
+          if (pdfBuf && pdfBuf.byteLength > 0) {
+            const dir = subfolderByType ? `pdf/${folderOf(row)}` : 'pdf';
+            zip.file(uniqueZipPath(dir, getStem(row), 'pdf'), pdfBuf);
+            savedCount++;
+          }
+        } catch (err) {
+          console.warn('ZIP PDF generation skipped:', row, err);
+        }
+      }
+
+      if (savedCount === 0) {
+        alert('ไม่สามารถสร้างไฟล์ในเงื่อนไขที่เลือกได้');
+        return;
+      }
+
+      setZipProgress('กำลังบีบอัดไฟล์ .zip...');
       const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `รายงาน_${selectedYear || 'ทั้งหมด'}${selectedMonth ? `-${selectedMonth}` : ''}${selectedBuilding ? `_${selectedBuilding}` : ''}.zip`;
-      document.body.appendChild(a); a.click(); a.remove();
+      const typeLabelMap = {
+        fpg: 'FirePump-Generator',
+        emergency: 'Emergency-Light',
+        smoke: 'Smoke-Detector',
+        exit: 'Exit-Sign',
+        elec: 'บริภัณฑ์ไฟฟ้าประจำปี',
+        'meter-gfn': 'Meter-กฟน',
+        'building-meter': 'Meter-อาคาร',
+      };
+      const typePart = currentType ? (typeLabelMap[currentType] || currentType) : 'ทั้งหมด';
+      const yearPart = selectedYear ? String(parseInt(selectedYear, 10) + 543) : 'ทุกปี';
+      const monthPart = selectedMonth ? `-${selectedMonth}` : '';
+      const bldPart = selectedBuilding ? `_${san(selectedBuilding)}` : '';
+      a.download = `รายงาน_${typePart}_${yearPart}${monthPart}${bldPart}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       URL.revokeObjectURL(url);
     } catch (e) {
       alert('ดาวน์โหลด ZIP ไม่สำเร็จ: ' + e.message);
     } finally {
       setZipLoading(false);
+      setZipProgress('');
     }
   }, [selectedYear, selectedMonth, selectedBuilding]);
 
@@ -461,7 +544,6 @@ function HomePageInner() {
 
   const reportRows = useMemo(() => {
     if (!isReport) return [];
-    const yr = selectedYear || String(new Date().getFullYear());
     const rows = [];
     const allInspectionTypes = ['fpg', 'emergency', 'smoke', 'exit', 'elec'];
     const types = reportType ? [reportType] : allInspectionTypes;
@@ -474,23 +556,29 @@ function HomePageInner() {
         }
       }
     }
-    if (!reportType || reportType === 'building-meter') {
+    const skipSiteWideMeters = reportType === '' && !!selectedBuilding;
+    if (!skipSiteWideMeters && (!reportType || reportType === 'building-meter')) {
       for (const w of filteredWeeks) rows.push({ kind: 'bm', ...w });
     }
-    if (!reportType || reportType === 'meter-gfn') {
-      const months = meterMonths[yr] || [];
-      for (const ym of months) {
-        const [, m] = ym.split('-');
-        if (selectedMonth && m !== selectedMonth) continue;
-        rows.push({ kind: 'mgfn', ym, label: `${THAI_MONTHS[parseInt(m)-1]} ${parseInt(yr)+543}` });
-      }
-      if (selectedYear && !selectedMonth) {
-        rows.push({
-          kind: 'mgfn-year',
-          year: selectedYear,
-          ym: `${selectedYear}-99`,
-          label: `รวมทั้งปี พ.ศ. ${parseInt(selectedYear) + 543}`
-        });
+    if (!skipSiteWideMeters && (!reportType || reportType === 'meter-gfn')) {
+      const targetYears = selectedYear
+        ? [selectedYear]
+        : [...new Set([...availableYears, String(new Date().getFullYear())])].sort().reverse();
+      for (const yr of targetYears) {
+        const months = meterMonths[yr] || [];
+        for (const ym of months) {
+          const [, m] = ym.split('-');
+          if (selectedMonth && m !== selectedMonth) continue;
+          rows.push({ kind: 'mgfn', ym, label: `${THAI_MONTHS[parseInt(m, 10) - 1]} ${parseInt(yr, 10) + 543}` });
+        }
+        if (!selectedMonth && months.length > 0) {
+          rows.push({
+            kind: 'mgfn-year',
+            year: yr,
+            ym: `${yr}-99`,
+            label: `รวมทั้งปี พ.ศ. ${parseInt(yr, 10) + 543}`
+          });
+        }
       }
     }
     return rows.sort((a, b) => {
@@ -498,7 +586,7 @@ function HomePageInner() {
       const db = b.date || b.week || b.ym || '';
       return db.localeCompare(da);
     });
-  }, [isReport, reportType, filteredDates, filteredWeeks, meterMonths, selectedYear, selectedMonth]);
+  }, [isReport, reportType, filteredDates, filteredWeeks, meterMonths, selectedYear, selectedMonth, selectedBuilding, availableYears]);
 
   const TYPE_META = {
     fpg:       { icon: '🚒', label: 'Fire Pump & Generator' },
@@ -882,7 +970,7 @@ function HomePageInner() {
           <div className="report-filters">
             <div className="filter-col">
               <label className="filter-label">ปี</label>
-              <select className="filter-select" value={selectedYear || ''} onChange={e => setSelectedYear(e.target.value || null)}>
+              <select className="filter-select" value={selectedYear ?? ''} onChange={e => setSelectedYear(e.target.value)}>
                 <option value="">ทั้งหมด</option>
                 {availableYears.map(y => <option key={y} value={y}>{parseInt(y)+543}</option>)}
               </select>
@@ -912,7 +1000,9 @@ function HomePageInner() {
                 disabled={zipLoading}
                 onClick={() => handleDownloadZip(reportRows, reportType)}
               >
-                {zipLoading ? '⏳ กำลังสร้าง ZIP...' : '📦 ดาวน์โหลดทั้งหมด (.zip)'}
+                {zipLoading
+                  ? `⏳ ${zipProgress || 'กำลังสร้าง ZIP...'}`
+                  : `📦 ดาวน์โหลดตามตัวกรอง (${reportRows.length} รายการ · PDF+Excel .zip)`}
               </button>
             )}
           </div>
@@ -1274,8 +1364,8 @@ function HomePageInner() {
                 <div className="filter-col">
                   <label className="filter-label">ปี</label>
                   <select className="filter-select"
-                    value={selectedYear || ''}
-                    onChange={e => setSelectedYear(e.target.value || null)}>
+                    value={selectedYear ?? ''}
+                    onChange={e => setSelectedYear(e.target.value)}>
                     <option value="">ทั้งหมด</option>
                     {availableYears.map(y => (
                       <option key={y} value={y}>{parseInt(y) + 543}</option>
