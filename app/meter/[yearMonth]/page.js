@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useCanWrite } from '../../lib/useCanWrite';
+import { recognizeMeterPhoto, METER_CODE_MAP } from '../../lib/meterOcr';
 
 const THAI_DAYS   = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
@@ -44,6 +45,10 @@ export default function MeterMonthPage() {
   // modal state
   const [modal, setModal] = useState(null); // { dayStr, entry }
   const [form, setForm] = useState({});
+  const ocrInputRef = useRef(null);
+  const [ocrLoading, setOcrLoading] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState(null);
+  const [scannedFields, setScannedFields] = useState({});
 
   // holiday modal
   const [holidayModal, setHolidayModal] = useState(null); // { dayStr }
@@ -61,6 +66,16 @@ export default function MeterMonthPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  const closeWorkdayModal = () => {
+    setOcrStatus(prev => {
+      if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+      return null;
+    });
+    setScannedFields({});
+    setOcrLoading(false);
+    setModal(null);
+  };
+
   const openWorkday = (dayStr) => {
     const existing = days[dayStr];
     const carried = getLastValues(days, dayStr);
@@ -68,7 +83,77 @@ export default function MeterMonthPage() {
       ? existing
       : { ...BLANK_ENTRY, m20: carried.m20 ?? '', m21: carried.m21 ?? '', m22: carried.m22 ?? '', m61: carried.m61 ?? '' };
     setForm({ ...entry });
+    setOcrStatus(prev => {
+      if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+      return null;
+    });
+    setScannedFields({});
+    setOcrLoading(false);
     setModal({ dayStr });
+  };
+
+  const handleOcrFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const previewUrl = URL.createObjectURL(file);
+    setOcrLoading(true);
+    setOcrStatus(prev => {
+      if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+      return { previewUrl, scanning: true };
+    });
+
+    try {
+      const res = await recognizeMeterPhoto(file);
+      if (res.field && res.value) {
+        setForm(prev => ({ ...prev, [res.field]: res.value }));
+        setScannedFields(prev => ({ ...prev, [res.field]: true }));
+        setOcrStatus({
+          previewUrl,
+          code: res.code,
+          field: res.field,
+          label: res.label,
+          value: res.value,
+          applied: true,
+        });
+      } else {
+        setOcrStatus({
+          previewUrl,
+          code: res.code || '',
+          field: res.field || '',
+          label: res.label || '',
+          value: res.value || '',
+          applied: false,
+          warning: !res.code
+            ? 'ไม่พบรหัสตำแหน่งมุมบนซ้าย (10–61) กรุณาเลือกรหัสด้วยตนเอง'
+            : 'ไม่พบตัวเลขค่ามิเตอร์ในรูป',
+        });
+      }
+    } catch (err) {
+      setOcrStatus({
+        previewUrl,
+        applied: false,
+        error: 'อ่านค่า OCR ไม่สำเร็จ: ' + (err?.message || err),
+      });
+    } finally {
+      setOcrLoading(false);
+    }
+  };
+
+  const applyManualOcrCode = (newCode) => {
+    if (!newCode || !METER_CODE_MAP[newCode] || !ocrStatus?.value) return;
+    const target = METER_CODE_MAP[newCode];
+    setForm(prev => ({ ...prev, [target.field]: ocrStatus.value }));
+    setScannedFields(prev => ({ ...prev, [target.field]: true }));
+    setOcrStatus(prev => prev ? {
+      ...prev,
+      code: newCode,
+      field: target.field,
+      label: target.label,
+      applied: true,
+      warning: undefined,
+    } : null);
   };
 
   const saveWorkday = async () => {
@@ -196,52 +281,132 @@ export default function MeterMonthPage() {
 
       {/* Workday modal */}
       {modal && (
-        <div className="overlay" onClick={() => setModal(null)}>
+        <div className="overlay" onClick={closeWorkdayModal}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">วันที่ {parseInt(modal.dayStr, 10)}</h2>
+
+            {/* OCR Photo Scanner */}
+            <div className="ocr-card">
+              <input
+                ref={ocrInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={handleOcrFileChange}
+              />
+              <div className="ocr-header">
+                <div>
+                  <div className="ocr-title">📷 อ่านค่าจากรูปมิเตอร์ (OCR)</div>
+                  <div className="ocr-sub">อ้างอิงรหัสมุมบนซ้าย (10, 11, 12, 20–22, 31–32, 60–61) แล้วใส่ค่าอัตโนมัติทีละรูป</div>
+                </div>
+                <button
+                  type="button"
+                  className="ocr-btn"
+                  disabled={ocrLoading}
+                  onClick={() => ocrInputRef.current?.click()}
+                >
+                  {ocrLoading ? '⏳ กำลังอ่าน...' : (ocrStatus ? '📷 แนบรูปถัดไป' : '📷 แนบรูป OCR')}
+                </button>
+              </div>
+
+              {Object.keys(scannedFields).length > 0 && (
+                <div className="ocr-chips">
+                  {Object.keys(METER_CODE_MAP).map((code) => {
+                    const fKey = METER_CODE_MAP[code].field;
+                    const done = scannedFields[fKey];
+                    return (
+                      <span key={code} className={`ocr-chip ${done ? 'ocr-chip--done' : ''}`}>
+                        {done ? `✓ ${code}` : code}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+
+              {ocrStatus && (
+                <div className="ocr-result">
+                  {ocrStatus.previewUrl && (
+                    <img src={ocrStatus.previewUrl} alt="OCR preview" className="ocr-thumb" />
+                  )}
+                  <div className="ocr-result-body">
+                    {ocrStatus.scanning ? (
+                      <div className="ocr-msg">⏳ กำลังวิเคราะห์รหัสมุมบนซ้ายและตัวเลข...</div>
+                    ) : ocrStatus.error ? (
+                      <div className="ocr-msg ocr-msg--err">{ocrStatus.error}</div>
+                    ) : (
+                      <>
+                        {ocrStatus.applied ? (
+                          <div className="ocr-msg ocr-msg--ok">
+                            ✓ รหัส <strong>{ocrStatus.code}</strong> → ใส่ค่า <strong>{ocrStatus.value}</strong> ในช่อง {ocrStatus.label} แล้ว
+                          </div>
+                        ) : (
+                          <div className="ocr-msg ocr-msg--warn">{ocrStatus.warning}</div>
+                        )}
+                        {ocrStatus.value && (
+                          <div className="ocr-manual-row">
+                            <span className="ocr-val-pill">ค่าที่อ่านได้: <strong>{ocrStatus.value}</strong></span>
+                            <select
+                              className="ocr-select"
+                              value={ocrStatus.code || ''}
+                              onChange={e => applyManualOcrCode(e.target.value)}
+                            >
+                              <option value="">เลือกรหัสช่อง...</option>
+                              {Object.entries(METER_CODE_MAP).map(([code, meta]) => (
+                                <option key={code} value={code}>{code} — {meta.label}</option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             <label className="field-label">เวลา</label>
             <input className="field-input" type="time" value={form.time || '08:30'}
               onChange={e => setForm(p => ({ ...p, time: e.target.value }))} />
 
-            <p className="section-label">── Electrical Consumption ──</p>
-            {[['m10','มิเตอร์ 10 (kWh Total)'],['m11','มิเตอร์ 11 (On Peak kWh)'],['m12','มิเตอร์ 12 (Off Peak kWh)']].map(([k, lbl]) => (
-              <div key={k}>
-                <label className="field-label">{lbl}</label>
-                <input className="field-input" inputMode="decimal" value={form[k] ?? ''}
-                  onChange={e => setForm(p => ({ ...p, [k]: e.target.value }))} />
-              </div>
-            ))}
-
-            <p className="section-label">── Previous (ต้นเดือน) ──</p>
-            {[['m20','มิเตอร์ 20'],['m21','มิเตอร์ 21'],['m22','มิเตอร์ 22']].map(([k, lbl]) => (
-              <div key={k}>
-                <label className="field-label">{lbl}</label>
-                <input className="field-input" inputMode="decimal" value={form[k] ?? ''}
-                  onChange={e => setForm(p => ({ ...p, [k]: e.target.value }))} />
-              </div>
-            ))}
-
-            <p className="section-label">── Maximum Demand ──</p>
-            {[['m31','มิเตอร์ 31 (On Peak kW)'],['m32','มิเตอร์ 32 (Off Peak kW)']].map(([k, lbl]) => (
-              <div key={k}>
-                <label className="field-label">{lbl}</label>
-                <input className="field-input" inputMode="decimal" value={form[k] ?? ''}
-                  onChange={e => setForm(p => ({ ...p, [k]: e.target.value }))} />
-              </div>
-            ))}
-
-            <p className="section-label">── Power Reactive ──</p>
-            {[['m60','มิเตอร์ 60 (kVarh)'],['m61','มิเตอร์ 61 (kVar)']].map(([k, lbl]) => (
-              <div key={k}>
-                <label className="field-label">{lbl}</label>
-                <input className="field-input" inputMode="decimal" value={form[k] ?? ''}
-                  onChange={e => setForm(p => ({ ...p, [k]: e.target.value }))} />
+            {[
+              {
+                title: '── Electrical Consumption ──',
+                fields: [['m10','มิเตอร์ 10 (kWh Total)'],['m11','มิเตอร์ 11 (On Peak kWh)'],['m12','มิเตอร์ 12 (Off Peak kWh)']],
+              },
+              {
+                title: '── Previous (ต้นเดือน) ──',
+                fields: [['m20','มิเตอร์ 20'],['m21','มิเตอร์ 21'],['m22','มิเตอร์ 22']],
+              },
+              {
+                title: '── Maximum Demand ──',
+                fields: [['m31','มิเตอร์ 31 (On Peak kW)'],['m32','มิเตอร์ 32 (Off Peak kW)']],
+              },
+              {
+                title: '── Power Reactive ──',
+                fields: [['m60','มิเตอร์ 60 (kVarh)'],['m61','มิเตอร์ 61 (kVar)']],
+              },
+            ].map((sec) => (
+              <div key={sec.title}>
+                <p className="section-label">{sec.title}</p>
+                {sec.fields.map(([k, lbl]) => (
+                  <div key={k}>
+                    <label className="field-label">
+                      {lbl}
+                      {scannedFields[k] && <span className="ocr-field-tag">📷 OCR</span>}
+                    </label>
+                    <input
+                      className={`field-input ${scannedFields[k] ? 'field-input--ocr' : ''}`}
+                      inputMode="decimal"
+                      value={form[k] ?? ''}
+                      onChange={e => setForm(p => ({ ...p, [k]: e.target.value }))}
+                    />
+                  </div>
+                ))}
               </div>
             ))}
 
             <div className="modal-actions">
-              <button className="btn-cancel" onClick={() => setModal(null)}>ยกเลิก</button>
+              <button className="btn-cancel" onClick={closeWorkdayModal}>ยกเลิก</button>
               {days[modal.dayStr] && !days[modal.dayStr].holiday && (
                 <button className="btn-del-entry" onClick={() => deleteEntry(modal.dayStr)}>ลบ</button>
               )}
@@ -316,6 +481,27 @@ export default function MeterMonthPage() {
           background: var(--bg-input); color: var(--ink-primary); font-size: 16px; outline: none; box-sizing: border-box; margin-bottom: 10px;
         }
         .field-input:focus { border-color: #d97706; }
+        .field-input--ocr { border-color: #22c55e; background: rgba(22, 163, 74, 0.08); }
+        .ocr-field-tag { margin-left: 6px; font-size: 10px; font-weight: 700; color: #4ade80; background: rgba(22, 163, 74, 0.18); padding: 1px 6px; border-radius: 6px; }
+        .ocr-card { background: var(--bg-surface-raised); border: 1.5px solid var(--border-strong); border-radius: 14px; padding: 12px; margin-bottom: 14px; }
+        .ocr-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .ocr-title { font-size: 13px; font-weight: 800; color: var(--ink-primary); }
+        .ocr-sub { font-size: 11px; color: var(--ink-muted); margin-top: 2px; line-height: 1.35; }
+        .ocr-btn { flex-shrink: 0; border: none; border-radius: 10px; padding: 9px 12px; background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .ocr-btn:disabled { opacity: 0.6; cursor: wait; }
+        .ocr-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+        .ocr-chip { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--bg-input); color: var(--ink-muted); border: 1px solid var(--border-hairline); font-weight: 600; }
+        .ocr-chip--done { background: rgba(22, 163, 74, 0.2); color: #4ade80; border-color: rgba(34, 197, 94, 0.4); }
+        .ocr-result { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-hairline); }
+        .ocr-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-strong); flex-shrink: 0; }
+        .ocr-result-body { flex: 1; min-width: 0; }
+        .ocr-msg { font-size: 12px; line-height: 1.4; color: var(--ink-primary); }
+        .ocr-msg--ok { color: #4ade80; }
+        .ocr-msg--warn { color: #fbbf24; }
+        .ocr-msg--err { color: #f87171; }
+        .ocr-manual-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+        .ocr-val-pill { font-size: 11.5px; color: var(--ink-primary); background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 6px; padding: 3px 8px; }
+        .ocr-select { flex: 1; min-width: 130px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-input); color: var(--ink-primary); font-size: 12px; }
         .modal-actions { display: flex; gap: 8px; margin-top: 8px; }
         .btn-cancel { flex: 1; padding: 13px; background: var(--bg-surface-raised); border: 1px solid var(--border-strong); border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--ink-primary); cursor: pointer; }
         .btn-save { flex: 2; padding: 13px; background: linear-gradient(135deg,#78350f,#d97706); border: none; border-radius: 14px; font-size: 15px; font-weight: 700; color: #fff; cursor: pointer; }
