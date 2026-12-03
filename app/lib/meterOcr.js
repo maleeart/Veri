@@ -17,7 +17,7 @@ const VALID_CODES = new Set(Object.keys(METER_CODE_MAP));
 const CODE_REGEX = /(?:^|[^0-9])0?(10|11|12|20|21|22|31|32|60|61)(?:[^0-9]|$)/g;
 
 let workerPromise = null;
-let geminiSupported = null; // null = unknown, false = no_api_key on server
+let geminiSupported = null;
 
 async function getOcrWorker() {
   if (!workerPromise) {
@@ -52,11 +52,13 @@ function loadImageFromFile(file) {
   });
 }
 
-function makeContrastCanvas(img, sx, sy, sw, sh, targetW, targetH, contrast = 1.5) {
+function makeContrastCanvas(img, sx, sy, sw, sh, targetW, targetH, contrast = 1.15) {
   const canvas = document.createElement('canvas');
   canvas.width = targetW;
   canvas.height = targetH;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, targetW, targetH);
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
 
   const imgData = ctx.getImageData(0, 0, targetW, targetH);
@@ -82,44 +84,6 @@ function makeContrastCanvas(img, sx, sy, sw, sh, targetW, targetH, contrast = 1.
   }
   ctx.putImageData(imgData, 0, 0);
   return canvas;
-}
-
-/**
- * Morphological min-filter (dilates dark LCD segments) so 7-segment gaps fuse into solid digits.
- */
-function dilateDarkPixels(srcCanvas, radius = 1) {
-  const w = srcCanvas.width;
-  const h = srcCanvas.height;
-  const out = document.createElement('canvas');
-  out.width = w;
-  out.height = h;
-  const sCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
-  const oCtx = out.getContext('2d', { willReadFrequently: true });
-  const srcData = sCtx.getImageData(0, 0, w, h);
-  const dstData = oCtx.createImageData(w, h);
-  const s = srcData.data;
-  const d = dstData.data;
-
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      let minVal = 255;
-      for (let dy = -radius; dy <= radius; dy++) {
-        const yy = Math.max(0, Math.min(h - 1, y + dy));
-        for (let dx = -radius; dx <= radius; dx++) {
-          const xx = Math.max(0, Math.min(w - 1, x + dx));
-          const val = s[(yy * w + xx) * 4];
-          if (val < minVal) minVal = val;
-        }
-      }
-      const idx = (y * w + x) * 4;
-      d[idx] = minVal;
-      d[idx + 1] = minVal;
-      d[idx + 2] = minVal;
-      d[idx + 3] = 255;
-    }
-  }
-  oCtx.putImageData(dstData, 0, 0);
-  return out;
 }
 
 function makeOtsuBinaryCanvas(srcCanvas) {
@@ -171,6 +135,41 @@ function makeOtsuBinaryCanvas(srcCanvas) {
   return out;
 }
 
+function dilateDarkPixels(srcCanvas, radius = 1) {
+  const w = srcCanvas.width;
+  const h = srcCanvas.height;
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  const sCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+  const oCtx = out.getContext('2d', { willReadFrequently: true });
+  const srcData = sCtx.getImageData(0, 0, w, h);
+  const dstData = oCtx.createImageData(w, h);
+  const s = srcData.data;
+  const d = dstData.data;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let minVal = 255;
+      for (let dy = -radius; dy <= radius; dy++) {
+        const yy = Math.max(0, Math.min(h - 1, y + dy));
+        for (let dx = -radius; dx <= radius; dx++) {
+          const xx = Math.max(0, Math.min(w - 1, x + dx));
+          const val = s[(yy * w + xx) * 4];
+          if (val < minVal) minVal = val;
+        }
+      }
+      const idx = (y * w + x) * 4;
+      d[idx] = minVal;
+      d[idx + 1] = minVal;
+      d[idx + 2] = minVal;
+      d[idx + 3] = 255;
+    }
+  }
+  oCtx.putImageData(dstData, 0, 0);
+  return out;
+}
+
 function extractLinesAndWords(blocks) {
   const words = [];
   const lines = [];
@@ -210,7 +209,7 @@ function extractCodeCandidates(lines, words, regionW, regionH) {
     const digits = mapFuzzyDigits(w.text).replace(/[^0-9]/g, '');
     if (!digits) continue;
     if (digits.length === 3 && digits.startsWith('0') && VALID_CODES.has(digits.slice(1))) {
-      pushMatch(digits.slice(1), w.bbox.x0, w.bbox.y0, 0.4);
+      pushMatch(digits.slice(1), w.bbox.x0, w.bbox.y0, 0.45);
     } else if (digits.length === 2 && VALID_CODES.has(digits)) {
       pushMatch(digits, w.bbox.x0, w.bbox.y0, 0.15);
     }
@@ -226,7 +225,7 @@ function extractCodeCandidates(lines, words, regionW, regionH) {
     }
     const pureDigits = compact.replace(/[^0-9]/g, '');
     if (pureDigits.length === 3 && pureDigits.startsWith('0') && VALID_CODES.has(pureDigits.slice(1))) {
-      pushMatch(pureDigits.slice(1), l.bbox.x0, l.bbox.y0, 0.4);
+      pushMatch(pureDigits.slice(1), l.bbox.x0, l.bbox.y0, 0.45);
     }
   }
 
@@ -235,7 +234,7 @@ function extractCodeCandidates(lines, words, regionW, regionH) {
 }
 
 function normalizeNumericValue(raw) {
-  let s = mapFuzzyDigits(raw).trim().replace(/,/g, '.').replace(/\s+/g, '');
+  let s = String(raw || '').trim().replace(/,/g, '.').replace(/\s+/g, '');
   s = s.replace(/[^0-9.]/g, '');
   const parts = s.split('.');
   if (parts.length > 2) {
@@ -246,23 +245,28 @@ function normalizeNumericValue(raw) {
   return s;
 }
 
-function collectCenterCandidates(lines, words, imgW, imgH, outMap) {
+function collectCenterCandidates(lines, words, imgW, imgH, detectedCode, outMap) {
   const addCandidate = (rawStr, bbox, bonus = 0) => {
     const val = normalizeNumericValue(rawStr);
     if (!val) return;
     const boxH = Math.max(1, bbox.y1 - bbox.y0);
     const cy = (bbox.y0 + bbox.y1) / 2;
     const cx = (bbox.x0 + bbox.x1) / 2;
+    const inTopLeftCorner = cx < imgW * 0.45 && cy < imgH * 0.4;
+    const trimmed = val.replace(/^0+/, '');
+    if (inTopLeftCorner && detectedCode && (val === detectedCode || trimmed === detectedCode || val === `0${detectedCode}`)) {
+      return;
+    }
     const digitLen = val.replace('.', '').length;
     if (digitLen < 2 && !val.includes('.')) return;
 
-    // Prefer digits near the vertical/horizontal center of the LCD crop
-    const centerDist = Math.abs(cy / Math.max(1, imgH) - 0.5) + Math.abs(cx / Math.max(1, imgW) - 0.5);
+    const centerDist = Math.abs(cy / Math.max(1, imgH) - 0.52) + Math.abs(cx / Math.max(1, imgW) - 0.5);
     const visualScore =
       boxH * 3 +
       digitLen * 14 +
       (val.includes('.') ? 20 : 0) -
       centerDist * 30 +
+      (inTopLeftCorner ? -40 : 0) +
       bonus;
 
     const existing = outMap.get(val);
@@ -437,9 +441,10 @@ async function tryGeminiServerOcr(img, prevValues) {
 }
 
 /**
- * Run OCR on a meter LCD photo:
+ * Run OCR on a meter display photo:
  * 1) Uses Gemini Vision API (/api/meter-ocr) if GEMINI_API_KEY is configured on server.
- * 2) Falls back to local 7-segment morphological-bridging Tesseract OCR cropped strictly to the LCD regions.
+ * 2) Falls back to clean non-dilated Tesseract OCR first (accurate on crisp/printed digits like 2 & 8),
+ *    then dilated 7-segment fallback only if primary passes find nothing.
  */
 export async function recognizeMeterPhoto(file, prevValues = {}) {
   const img = await loadImageFromFile(file);
@@ -452,58 +457,65 @@ export async function recognizeMeterPhoto(file, prevValues = {}) {
   const srcW = img.naturalWidth || img.width;
   const srcH = img.naturalHeight || img.height;
 
-  // 1) Top-left LCD region (4%..48% X, 5%..46% Y) upscaled 3x + dark-segment dilation to bridge 7-segment gaps
-  const tlSx = Math.round(srcW * 0.04);
-  const tlSy = Math.round(srcH * 0.05);
-  const tlSw = Math.max(1, Math.round(srcW * 0.44));
-  const tlSh = Math.max(1, Math.round(srcH * 0.41));
-  const tlW = Math.min(900, Math.max(280, Math.round(tlSw * 3)));
-  const tlH = Math.min(900, Math.max(220, Math.round(tlSh * 3)));
-  const tlContrast = makeContrastCanvas(img, tlSx, tlSy, tlSw, tlSh, tlW, tlH, 1.65);
-  const tlDilated = dilateDarkPixels(tlContrast, 1);
-  const tlBinary = makeOtsuBinaryCanvas(tlDilated);
+  // 1) Top-left crop from (0,0) covering 55% x 50%, upscaled 2.5x without distortion
+  const tlSw = Math.max(1, Math.round(srcW * 0.55));
+  const tlSh = Math.max(1, Math.round(srcH * 0.50));
+  const tlW = Math.min(900, Math.max(280, Math.round(tlSw * 2.5)));
+  const tlH = Math.min(900, Math.max(220, Math.round(tlSh * 2.5)));
+  const tlClean = makeContrastCanvas(img, 0, 0, tlSw, tlSh, tlW, tlH, 1.15);
+  const tlBinary = makeOtsuBinaryCanvas(tlClean);
 
-  // 2) Center LCD region (12%..88% X, 25%..78% Y) so bezel serial numbers are excluded
-  const cSx = Math.round(srcW * 0.12);
-  const cSy = Math.round(srcH * 0.25);
-  const cSw = Math.max(1, Math.round(srcW * 0.76));
-  const cSh = Math.max(1, Math.round(srcH * 0.53));
-  const cScale = Math.min(2, 1100 / Math.max(cSw, cSh));
-  const cW = Math.max(240, Math.round(cSw * cScale));
-  const cH = Math.max(160, Math.round(cSh * cScale));
-  const cContrast = makeContrastCanvas(img, cSx, cSy, cSw, cSh, cW, cH, 1.55);
-  const cDilated = dilateDarkPixels(cContrast, 1);
-  const cBinary = makeOtsuBinaryCanvas(cDilated);
+  // 2) Full/center image at clean resolution (no dilation so 2/8/0 loops never smear into 9)
+  const scale = Math.min(1.5, 1200 / Math.max(srcW, srcH));
+  const fullW = Math.max(240, Math.round(srcW * scale));
+  const fullH = Math.max(180, Math.round(srcH * scale));
+  const fullClean = makeContrastCanvas(img, 0, 0, srcW, srcH, fullW, fullH, 1.15);
+  const fullBinary = makeOtsuBinaryCanvas(fullClean);
 
   const worker = await getOcrWorker();
 
-  // Pass A: Top-left dilated binary (PSM 11 sparse text)
-  await worker.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '' });
-  const tlRes1 = await worker.recognize(tlBinary, {}, { blocks: true });
+  // Pass A: Clean top-left contrast + binary
+  await worker.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '0123456789 ' });
+  const tlRes1 = await worker.recognize(tlClean, {}, { blocks: true });
   const tlParsed1 = extractLinesAndWords(tlRes1?.data?.blocks);
   let detectedCode = extractCodeCandidates(tlParsed1.lines, tlParsed1.words, tlW, tlH);
 
-  // Pass B: Top-left contrast with digit whitelist (PSM 6 single block)
   if (!detectedCode) {
-    await worker.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '0123456789 ' });
-    const tlRes2 = await worker.recognize(tlDilated, {}, { blocks: true });
+    const tlRes2 = await worker.recognize(tlBinary, {}, { blocks: true });
     const tlParsed2 = extractLinesAndWords(tlRes2?.data?.blocks);
     detectedCode = extractCodeCandidates(tlParsed2.lines, tlParsed2.words, tlW, tlH);
   }
 
-  // Pass C & D: Center LCD main reading (dilated binary + contrast, numeric whitelist)
+  // Fallback for segmented 7-segment top-left only if clean passes missed it
+  if (!detectedCode) {
+    const tlDilated = makeOtsuBinaryCanvas(dilateDarkPixels(tlClean, 1));
+    await worker.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '' });
+    const tlRes3 = await worker.recognize(tlDilated, {}, { blocks: true });
+    const tlParsed3 = extractLinesAndWords(tlRes3?.data?.blocks);
+    detectedCode = extractCodeCandidates(tlParsed3.lines, tlParsed3.words, tlW, tlH);
+  }
+
+  // Pass B: Clean full/center numeric recognition (preserves exact 2, 8, 9 shapes)
   await worker.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '0123456789., ' });
-  const cRes1 = await worker.recognize(cBinary, {}, { blocks: true });
+  const cRes1 = await worker.recognize(fullClean, {}, { blocks: true });
   const cParsed1 = extractLinesAndWords(cRes1?.data?.blocks);
 
-  const cRes2 = await worker.recognize(cContrast, {}, { blocks: true });
+  const cRes2 = await worker.recognize(fullBinary, {}, { blocks: true });
   const cParsed2 = extractLinesAndWords(cRes2?.data?.blocks);
 
   const candidateMap = new Map();
-  collectCenterCandidates(cParsed1.lines, cParsed1.words, cW, cH, candidateMap);
-  collectCenterCandidates(cParsed2.lines, cParsed2.words, cW, cH, candidateMap);
-  const candidates = Array.from(candidateMap.values());
+  collectCenterCandidates(cParsed1.lines, cParsed1.words, fullW, fullH, detectedCode, candidateMap);
+  collectCenterCandidates(cParsed2.lines, cParsed2.words, fullW, fullH, detectedCode, candidateMap);
 
+  // Only run dilated fallback if clean passes found zero candidates
+  if (candidateMap.size === 0) {
+    const fullDilated = makeOtsuBinaryCanvas(dilateDarkPixels(fullClean, 1));
+    const cRes3 = await worker.recognize(fullDilated, {}, { blocks: true });
+    const cParsed3 = extractLinesAndWords(cRes3?.data?.blocks);
+    collectCenterCandidates(cParsed3.lines, cParsed3.words, fullW, fullH, detectedCode, candidateMap);
+  }
+
+  const candidates = Array.from(candidateMap.values());
   const meta = detectedCode ? METER_CODE_MAP[detectedCode] : null;
   const field = meta?.field || null;
   const selection = selectBestValueForField(candidates, field, prevValues);
