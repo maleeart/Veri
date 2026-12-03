@@ -18,9 +18,10 @@ export async function POST(request) {
     const prompt = mode === 'single'
       ? [
           `You are reading an electric sub-meter display photo${meterName ? ` for "${meterName}"` : ''}.`,
-          'Read the MAIN cumulative energy / meter reading number shown on the LCD or mechanical counter display (integer or decimal).',
-          'Ignore serial numbers, model numbers, CT ratios, or printed labels on the meter casing.',
-          'Return strict JSON only: {"code":null,"value":"12345.6"} (use null if not visible).',
+          '1. Read the MAIN cumulative energy / meter reading number shown on the LCD or mechanical counter display (integer or decimal).',
+          '2. Detect the energy unit shown alongside the reading on the display: "kWh" or "MWh" (return null if neither kWh nor MWh is clearly shown).',
+          '3. Ignore serial numbers, model numbers, CT ratios, or printed labels on the meter casing.',
+          'Return strict JSON only: {"code":null,"value":"12345.6","unit":"kWh"} (use null for unknown fields).',
         ].join('\n')
       : [
           'You are reading an ELSTER / MEA digital electric meter LCD display photo.',
@@ -68,10 +69,14 @@ export async function POST(request) {
       if (m) parsed = JSON.parse(m[0]);
     }
 
+    const rawUnit = parsed?.unit ? String(parsed.unit).trim().toLowerCase() : '';
+    const unit = rawUnit === 'mwh' ? 'MWh' : rawUnit === 'kwh' ? 'kWh' : null;
+
     return NextResponse.json({
       ok: true,
       code: parsed?.code ? String(parsed.code).trim() : null,
       value: parsed?.value !== null && parsed?.value !== undefined ? String(parsed.value).trim() : null,
+      unit,
     });
   } catch (err) {
     return NextResponse.json({ ok: false, reason: 'exception', error: String(err?.message || err) });
