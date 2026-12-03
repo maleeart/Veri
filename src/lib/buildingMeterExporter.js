@@ -47,12 +47,37 @@ async function generateBuildingMeterReport(csvText) {
   if (!rows.length) throw new Error('CSV ว่าง');
   const hdr = rows[0].map(h => h.trim());
   const iSort = hdr.indexOf('sort_order'), iUnit = hdr.indexOf('raw_unit'),
-        iVal = hdr.indexOf('raw_reading'), iReader = hdr.indexOf('reader'), iDate = hdr.indexOf('reading_date');
+        iVal = hdr.indexOf('raw_reading'), iReader = hdr.indexOf('reader'), iDate = hdr.indexOf('reading_date'),
+        iMid = hdr.indexOf('meter_id'), iBcode = hdr.indexOf('b_code');
   if (iSort < 0 || iUnit < 0 || iVal < 0) throw new Error('CSV ขาดคอลัมที่ต้องใช้ (sort_order/raw_unit/raw_reading)');
 
+  let dataRows = rows.slice(1);
+  if (iMid >= 0) {
+    const mids = new Set(dataRows.map(c => (c[iMid] || '').trim()));
+    const isLegacy = !mids.has('T.0024__FL01__MDB') && (mids.has('B.0001__FL01__MDB') || mids.has('T.0022__FL01__MDB'));
+    if (isLegacy) {
+      const remapped = [];
+      let r23 = null, r24 = null;
+      for (const c of dataRows) {
+        const mid = (c[iMid] || '').trim();
+        const bc = iBcode >= 0 ? (c[iBcode] || '').trim() : '';
+        if (mid === 'T.0022__FL01__MDB' || bc === 'T.0022') continue;
+        if (mid === 'T.0023__FL01__MDB' || bc === 'T.0023') { r24 = [...c]; remapped.push(r24); }
+        else if (mid === 'B.0001__FL01__MDB' || bc === 'B.0001') { r23 = [...c]; }
+        else remapped.push(c);
+      }
+      if (r23) {
+        const idx = r24 ? remapped.indexOf(r24) : -1;
+        if (idx >= 0) remapped.splice(idx, 0, r23);
+        else remapped.push(r23);
+      }
+      dataRows = remapped.map((c, idx) => { const copy = [...c]; copy[iSort] = String(idx + 1); return copy; });
+    }
+  }
+
   const bySort = {};
-  for (let r = 1; r < rows.length; r++) {
-    const c = rows[r];
+  for (let r = 0; r < dataRows.length; r++) {
+    const c = dataRows[r];
     const no = parseInt(c[iSort], 10);
     if (!Number.isFinite(no)) continue;
     bySort[no] = {

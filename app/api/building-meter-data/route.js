@@ -22,7 +22,8 @@ export async function GET(request) {
     const hdr = rows[0].map(h => h.trim());
     const iSort = hdr.indexOf('sort_order'), iUnit = hdr.indexOf('raw_unit'),
           iVal  = hdr.indexOf('raw_reading'), iReader = hdr.indexOf('reader'),
-          iDate = hdr.indexOf('reading_date'), iName = hdr.indexOf('meter_name');
+          iDate = hdr.indexOf('reading_date'),
+          iName = hdr.indexOf('meter_name') >= 0 ? hdr.indexOf('meter_name') : hdr.indexOf('building_name');
 
     const records = [];
     for (let r = 1; r < rows.length; r++) {
