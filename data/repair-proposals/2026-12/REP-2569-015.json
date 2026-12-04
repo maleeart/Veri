@@ -5,7 +5,6 @@
   "docDate": "3 ธันวาคม 2569",
   "docDateISO": "2026-12-03",
   "priority": "high",
-  "status": "pending_approval",
   "inspector": {
     "name": "นายธนวิชญ์ เล็บครุฑ",
     "role": "ช่างไฟฟ้า",
@@ -61,9 +60,11 @@
     "approver": {
       "name": "นายตวงเพชร ชัยยานนท์",
       "role": "วศ.4 หบท-ธ.",
-      "signed": false,
-      "decision": "pending",
-      "image": null
+      "signed": true,
+      "decision": "approved",
+      "image": "/assets/shared/signature-approver.png",
+      "approvedAt": "2026-12-04T04:20:52.249Z"
     }
-  }
+  },
+  "status": "approved"
 }
