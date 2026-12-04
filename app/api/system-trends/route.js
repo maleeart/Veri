@@ -18,6 +18,19 @@ function parseNum(v) {
   return isNaN(n) ? null : n;
 }
 
+function parseHours(v) {
+  if (v == null || v === '') return null;
+  const s = String(v).trim();
+  if (s.includes(':')) {
+    const [hStr, mStr = '0'] = s.split(':');
+    const h = parseFloat(hStr);
+    const m = parseFloat(mStr);
+    if (isNaN(h)) return null;
+    return Math.round((h + (isNaN(m) ? 0 : m / 60)) * 100) / 100;
+  }
+  return parseNum(s);
+}
+
 /** Fallback helper for local dev when GitHub ENV is not set */
 function tryLocalGitShow(path) {
   try {
@@ -99,7 +112,7 @@ export async function GET(request) {
           battery1: parseNum(r.readings?.battery1Voltage) ?? parseNum(r.readings?.batteryVoltage),
           battery2: parseNum(r.readings?.battery2Voltage),
           waterPressure: parseNum(r.readings?.waterPressure) ?? parseNum(r.testRun?.systemPressure),
-          hours: parseNum(r.afterRun?.runningHoursAfter),
+          hours: parseHours(r.afterRun?.runningHoursAfter),
         });
       }
     });

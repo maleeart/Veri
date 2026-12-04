@@ -1,9 +1,12 @@
 'use client';
 
-export default function NumericField({ label, value, onChange, unit, placeholder }) {
+export default function NumericField({ label, value, onChange, unit, placeholder, hint }) {
   return (
     <label className="field">
-      <span className="field__label">{label}</span>
+      <span className="field__label">
+        {label}
+        {hint && <span className="field__hint">{hint}</span>}
+      </span>
       <div className="field__input-row">
         <input
           type="text"
@@ -25,6 +28,12 @@ export default function NumericField({ label, value, onChange, unit, placeholder
           font-size: 13px;
           color: var(--ink-secondary);
           margin-bottom: 6px;
+        }
+        .field__hint {
+          display: block;
+          font-size: 11px;
+          color: var(--ink-muted);
+          margin-top: 2px;
         }
         .field__input-row {
           display: flex;

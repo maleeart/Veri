@@ -10,6 +10,7 @@ import { buildEmptyFormData, getMachineTemplate } from '../../lib/formSchema';
 import ChecklistSection from '../../components/ChecklistSection';
 import TextField from '../../components/TextField';
 import NumericField from '../../components/NumericField';
+import GenHoursField from '../../components/GenHoursField';
 import SignaturePad from '../../components/SignaturePad';
 import GaugeProgress from '../../components/GaugeProgress';
 import StepNav from '../../components/StepNav';
@@ -306,13 +307,14 @@ function GeneralDataStep({ data, setData, isGen, machine }) {
         <span className="badge"><span className="badge__k">Serial</span><span className="badge__v">{machine.serial_default}</span></span>
       </div>
 
-      <div className="row-2">
-        {!isGen
-          ? <NumericField label="น้ำมัน (ก่อน)" unit="L" value={g.fuelBefore} onChange={v => upd({ fuelBefore: v })} />
-          : <NumericField label="จำนวนครั้งทำงาน" unit="ครั้ง" value={g.runCount} onChange={v => upd({ runCount: v })} />
-        }
-        <NumericField label="ชม.ทำงาน (ก่อน)" unit="Hrs" value={g.runningHoursBefore} onChange={v => upd({ runningHoursBefore: v })} />
-      </div>
+      {!isGen ? (
+        <div className="row-2">
+          <NumericField label="น้ำมัน (ก่อน)" unit="L" value={g.fuelBefore} onChange={v => upd({ fuelBefore: v })} />
+          <NumericField label="ชม.ทำงาน (ก่อน)" unit="Hrs" value={g.runningHoursBefore} placeholder="124.5" hint="ทศนิยม 1–10 (.0–.9)" onChange={v => upd({ runningHoursBefore: v })} />
+        </div>
+      ) : (
+        <GenHoursField label="ชม.ทำงาน (ก่อน)" hint="รูปแบบ ชั่วโมง : นาที" value={g.runningHoursBefore} onChange={v => upd({ runningHoursBefore: v })} />
+      )}
 
       <NumericField label="ระยะเวลาที่เดินเครื่อง" unit="นาที" value={g.runDurationMins} onChange={v => upd({ runDurationMins: v })} />
 
@@ -439,7 +441,9 @@ function TestRunStep({ data, setData, isGen }) {
 
 function AfterRunStep({ data, setData, isGen, conclusionDefault }) {
   const a = data.afterRun || {};
+  const g = data.generalData || {};
   const upd = (p) => setData({ ...data, afterRun: { ...a, ...p } });
+  const updGen = (p) => setData({ ...data, generalData: { ...g, ...p } });
   const conclusionVal = a.conclusionText !== undefined && a.conclusionText !== ''
     ? a.conclusionText : conclusionDefault;
 
@@ -452,11 +456,14 @@ function AfterRunStep({ data, setData, isGen, conclusionDefault }) {
           /* FP: น้ำมัน + ชั่วโมง — 2 col แต่ไม่มี padding box ด้านข้างที่ทำให้แคบ */
           <div className="row-2">
             <NumericField label="น้ำมัน (หลัง)" unit="L" value={a.fuelAfter} onChange={v => upd({ fuelAfter: v })} />
-            <NumericField label="ชม. (หลัง)" unit="Hrs" value={a.runningHoursAfter} onChange={v => upd({ runningHoursAfter: v })} />
+            <NumericField label="ชม. (หลัง)" unit="Hrs" value={a.runningHoursAfter} placeholder="124.5" hint="ทศนิยม 1–10 (.0–.9)" onChange={v => upd({ runningHoursAfter: v })} />
           </div>
         ) : (
-          /* GEN: ชั่วโมงอย่างเดียว — full width */
-          <NumericField label="ชั่วโมงทำงาน (หลัง)" unit="Hrs" value={a.runningHoursAfter} onChange={v => upd({ runningHoursAfter: v })} />
+          /* GEN: จำนวนครั้งทำงาน + ชั่วโมง:นาที */
+          <div className="row-2">
+            <NumericField label="จำนวนครั้งทำงาน" unit="ครั้ง" value={g.runCount} onChange={v => updGen({ runCount: v })} />
+            <GenHoursField label="ชม.ทำงาน (หลัง)" hint="รูปแบบ ชั่วโมง : นาที" value={a.runningHoursAfter} onChange={v => upd({ runningHoursAfter: v })} />
+          </div>
         )}
       </div>
 
