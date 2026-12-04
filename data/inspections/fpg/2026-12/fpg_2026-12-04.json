@@ -292,7 +292,7 @@
         "systemPressure": "175"
       },
       "afterRun": {
-        "fuelAfter": "710",
+        "fuelAfter": "705",
         "runningHoursAfter": "88.6",
         "comment": "",
         "conclusionText": "",
