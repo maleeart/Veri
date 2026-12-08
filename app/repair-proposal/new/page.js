@@ -1457,7 +1457,45 @@ function RepairProposalFormInner() {
             useCORS: true,
             allowTaint: true,
             logging: false,
-            backgroundColor: '#ffffff'
+            backgroundColor: '#ffffff',
+            windowWidth: 1200,
+            scrollX: 0,
+            scrollY: 0,
+            onclone: (clonedDoc) => {
+              clonedDoc.documentElement.style.width = '1200px';
+              clonedDoc.body.style.width = '1200px';
+              clonedDoc.body.style.margin = '0';
+              clonedDoc.body.style.padding = '0';
+
+              ['.sn-shell', '.sn-shell-main', '.doc-print-wrapper', '#repair-proposal-print-area'].forEach((sel) => {
+                const el = clonedDoc.querySelector(sel);
+                if (el) {
+                  el.style.width = 'auto';
+                  el.style.maxWidth = 'none';
+                  el.style.minWidth = '0';
+                  el.style.padding = '0';
+                  el.style.margin = '0';
+                  el.style.overflow = 'visible';
+                }
+              });
+
+              const clonedPages = clonedDoc.querySelectorAll('#repair-proposal-print-area .a4-print-page');
+              const clonedPage = clonedPages[i];
+              if (clonedPage) {
+                clonedPage.style.width = '210mm';
+                clonedPage.style.minWidth = '210mm';
+                clonedPage.style.maxWidth = '210mm';
+                clonedPage.style.boxSizing = 'border-box';
+                clonedPage.style.borderRadius = '0px';
+                clonedPage.style.boxShadow = 'none';
+                clonedPage.style.margin = '0';
+                clonedPage.querySelectorAll('.doc-banner-bleed').forEach((b) => {
+                  b.style.borderTopLeftRadius = '0px';
+                  b.style.borderTopRightRadius = '0px';
+                  b.style.boxSizing = 'border-box';
+                });
+              }
+            }
           });
         } finally {
           // Restore screen decorations
