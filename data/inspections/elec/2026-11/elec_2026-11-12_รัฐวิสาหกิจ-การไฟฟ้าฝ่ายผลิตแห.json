@@ -74,58 +74,58 @@
           "aerial": {
             "pole": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "poleTop": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "guyWire": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "stringing": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "clearance": {
               "status": "pass",
-              "note": "",
+              "note": "ระยะห่างปลอดภัย",
               "photo": null
             },
             "lightning": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดีไม่เสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "grounding": {
               "status": "pass",
-              "note": "",
+              "note": "มีการต่อลงดินสภาพปกติ",
               "photo": null
             }
           },
           "disconnectors": {
             "dropFuse": {
-              "status": "pass",
+              "status": "fix",
               "note": "",
               "photo": null
             },
             "disconnectSwitch": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่มีรอยแฟลช ไม่มีรอยแตกร้าวติดตั้ง มั่นคงแข็งแรง ไม่เอน เอียง ระยะห่างการ ติดตั้งเหมาะสม",
               "photo": null
             },
             "rmu": {
-              "status": "pass",
+              "status": "fix",
               "note": "",
               "photo": null
             },
@@ -136,7 +136,7 @@
               "photo": null
             }
           },
-          "otherText": "",
+          "otherText": "Meter No. 72008665",
           "other": {
             "status": "pass",
             "note": "",
