@@ -823,7 +823,9 @@ function ElectricalAnnualInner() {
   const [activeHvIdx, setActiveHvIdx] = useState(0);
   const [activeTfIdx, setActiveTfIdx] = useState(0);
   const [selectedTfForMdb, setSelectedTfForMdb] = useState('1');
+  const [selectedTfForDb, setSelectedTfForDb] = useState('');
   const [selectedMdbForDb, setSelectedMdbForDb] = useState(0);
+  const [selectedTfForEquip, setSelectedTfForEquip] = useState('');
   const [selectedMdbForEquip, setSelectedMdbForEquip] = useState(0);
   const [activeMsbIdx, setActiveMsbIdx] = useState(0);
   const [activeCircuitIdx, setActiveCircuitIdx] = useState(0);
@@ -1453,6 +1455,10 @@ function ElectricalAnnualInner() {
       arr[toMIdx] = { ...toMsb, subPanels: toPanels };
       return { ...d, mainSwitchboards: arr };
     });
+    const targetTf = String(data.mainSwitchboards?.[toMIdx]?.sourceTransformer || data.transformers?.[0]?.no || '1');
+    if (selectedTfForDb !== '__all__') {
+      setSelectedTfForDb(targetTf);
+    }
     setSelectedMdbForDb(toMIdx);
     setActiveSubPanelIdx(nextIdx);
   };
@@ -1521,6 +1527,10 @@ function ElectricalAnnualInner() {
       arr[toMIdx] = { ...toMsb, otherEquipments: toEquips };
       return { ...d, mainSwitchboards: arr };
     });
+    const targetTf = String(data.mainSwitchboards?.[toMIdx]?.sourceTransformer || data.transformers?.[0]?.no || '1');
+    if (selectedTfForEquip !== '__all__') {
+      setSelectedTfForEquip(targetTf);
+    }
     setSelectedMdbForEquip(toMIdx);
     setActiveEquipIdx(nextIdx);
   };
@@ -3637,9 +3647,25 @@ function ElectricalAnnualInner() {
           {catTab === 'db' && (
             <div className="section-block">
               {(() => {
+                const tfList = data.transformers || [];
                 const msbList = data.mainSwitchboards || [];
-                const safeDbMdbIdx = Math.min(selectedMdbForDb, Math.max(0, msbList.length - 1));
-                const currentMdb = msbList[safeDbMdbIdx];
+                const validTfKeys = tfList.map((tf, tIdx) => String(tf.no || tIdx + 1));
+                const effectiveTfForDb =
+                  selectedTfForDb === '__all__'
+                    ? '__all__'
+                    : validTfKeys.includes(String(selectedTfForDb))
+                      ? String(selectedTfForDb)
+                      : (validTfKeys[0] || '__all__');
+
+                const indexedMsbs = msbList.map((m, idx) => ({ ...m, originalIdx: idx }));
+                const filteredMdbs =
+                  effectiveTfForDb === '__all__'
+                    ? indexedMsbs
+                    : indexedMsbs.filter((m) => String(m.sourceTransformer || validTfKeys[0] || '1') === effectiveTfForDb);
+
+                const matchedMdb = filteredMdbs.find((m) => m.originalIdx === selectedMdbForDb) || filteredMdbs[0];
+                const safeDbMdbIdx = matchedMdb ? matchedMdb.originalIdx : -1;
+                const currentMdb = safeDbMdbIdx >= 0 ? msbList[safeDbMdbIdx] : null;
                 const panels = currentMdb?.subPanels || [];
                 const safeSIdx = Math.min(activeSubPanelIdx, Math.max(0, panels.length - 1));
                 const currentPanel = panels[safeSIdx];
@@ -3650,7 +3676,7 @@ function ElectricalAnnualInner() {
                       <div>
                         <h2 className="section-block__title">แผงย่อย (Distribution Board - DB)</h2>
                         <p className="section-block__sub">
-                          แผงวงจรย่อยที่รับไฟจากตู้เมนสวิตช์ (MDB) สามารถเลือกตู้เมนสวิตช์ต้นทางและเพิ่ม/ลบแผงย่อยได้อิสระ
+                          แผงวงจรย่อยที่รับไฟจากตู้เมนสวิตช์ (MDB) กรองตามหม้อแปลงก่อนเลือกตู้เมนสวิตช์ต้นทาง
                         </p>
                       </div>
                       {currentMdb && (
@@ -3660,23 +3686,63 @@ function ElectricalAnnualInner() {
                       )}
                     </div>
 
-                    {/* เลือกตู้เมนสวิตช์ (MDB) ต้นทาง */}
+                    {/* เลือกหม้อแปลง (ตัวกรอง) -> เลือกตู้เมนสวิตช์ (MDB) ต้นทาง */}
                     <div className="mdb-cascading-panel">
                       <div className="mcs-banner-title">
                         <span className="mcs-main-icon">⚡</span>
                         <div>
-                          <h3 className="mcs-title">รับจากเมนสวิตช์ (MDB)</h3>
-                          <p className="mcs-sub">เลือกตู้เมนสวิตช์ต้นทางเพื่อดูหรือเพิ่มรายการแผงย่อย (DB) ที่ต่อแยกออกมา</p>
+                          <h3 className="mcs-title">เชื่อมโยงหม้อแปลง และ ตู้เมนสวิตช์ (MDB)</h3>
+                          <p className="mcs-sub">เลือกหม้อแปลงเพื่อกรองรายการตู้ MDB ก่อน แล้วเลือกตู้เมนสวิตช์ที่จ่ายไฟให้แผงย่อย (DB)</p>
                         </div>
                       </div>
 
                       <div className="mcs-steps-container">
+                        {/* ขั้นตอนที่ ๑: เชื่อมโยงหม้อแปลง (ตัวกรอง) */}
                         <div className="mcs-step-box">
                           <div className="mcs-step-hdr">
-                            <span className="mcs-step-badge">เชื่อมโยง MDB</span>
-                            <span className="mcs-step-label">⚡ รับจากเมนสวิตช์ (MDB)</span>
+                            <span className="mcs-step-badge">ขั้นตอนที่ ๑</span>
+                            <span className="mcs-step-label">⚡ เชื่อมโยงหม้อแปลง (ตัวกรอง)</span>
                           </div>
-                          {msbList.length > 0 ? (
+                          <div className="mcs-select-row">
+                            <div className="mcs-select-wrapper">
+                              <select
+                                className="mcs-select"
+                                value={effectiveTfForDb}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setSelectedTfForDb(val);
+                                  const matching =
+                                    val === '__all__'
+                                      ? indexedMsbs
+                                      : indexedMsbs.filter((m) => String(m.sourceTransformer || validTfKeys[0] || '1') === String(val));
+                                  if (matching.length > 0) {
+                                    setSelectedMdbForDb(matching[0].originalIdx);
+                                  }
+                                  setActiveSubPanelIdx(0);
+                                }}
+                              >
+                                {tfList.map((tf, tIdx) => {
+                                  const tNo = String(tf.no || tIdx + 1);
+                                  const mdbCount = msbList.filter((m) => String(m.sourceTransformer || validTfKeys[0] || '1') === tNo).length;
+                                  return (
+                                    <option key={tf.id || tIdx} value={tNo}>
+                                      {getTransformerDisplayName(tf, tIdx)}{tf.kva ? ` (${tf.kva} kVA)` : ''} — [มี {mdbCount} ตู้ MDB]
+                                    </option>
+                                  );
+                                })}
+                                <option value="__all__">ทั้งหมดทุกหม้อแปลง — [รวม {msbList.length} ตู้ MDB]</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* ขั้นตอนที่ ๒: เชื่อมโยง MDB */}
+                        <div className="mcs-step-box">
+                          <div className="mcs-step-hdr">
+                            <span className="mcs-step-badge">ขั้นตอนที่ ๒</span>
+                            <span className="mcs-step-label">🏢 รับจากเมนสวิตช์ (MDB)</span>
+                          </div>
+                          {filteredMdbs.length > 0 ? (
                             <div className="mcs-select-row">
                               <div className="mcs-select-wrapper">
                                 <select
@@ -3687,8 +3753,8 @@ function ElectricalAnnualInner() {
                                     setActiveSubPanelIdx(0);
                                   }}
                                 >
-                                  {msbList.map((m, idx) => (
-                                    <option key={m.id || idx} value={idx}>
+                                  {filteredMdbs.map((m) => (
+                                    <option key={m.id || m.originalIdx} value={m.originalIdx}>
                                       {getMdbDisplayName(m)} — [มี {m.subPanels?.length || 0} แผงย่อย]
                                     </option>
                                   ))}
@@ -3697,7 +3763,10 @@ function ElectricalAnnualInner() {
                               <button
                                 type="button"
                                 className="mcs-btn-action"
-                                onClick={() => setCatTab('mdb')}
+                                onClick={() => {
+                                  if (effectiveTfForDb !== '__all__') setSelectedTfForMdb(effectiveTfForDb);
+                                  setCatTab('mdb');
+                                }}
                                 title="ไปจัดการรายการตู้เมนสวิตช์ (MDB)"
                               >
                                 → ไปจัดการตู้ MDB
@@ -3707,10 +3776,17 @@ function ElectricalAnnualInner() {
                             <div className="mcs-empty-balloon">
                               <span className="mcs-empty-icon">⚠️</span>
                               <div className="mcs-empty-text">
-                                <span>ยังไม่มีตู้เมนสวิตช์ (MDB)</span>
-                                <small>กรุณาเพิ่มตู้เมนสวิตช์ก่อน เพื่อเชื่อมโยงแผงย่อย (DB)</small>
+                                <span>{effectiveTfForDb === '__all__' ? 'ยังไม่มีตู้เมนสวิตช์ (MDB)' : `หม้อแปลง ${effectiveTfForDb} ยังไม่มีตู้เมนสวิตช์ (MDB)`}</span>
+                                <small>กรุณาเพิ่มตู้เมนสวิตช์สำหรับหม้อแปลงนี้ก่อน เพื่อเชื่อมโยงแผงย่อย (DB)</small>
                               </div>
-                              <button type="button" className="mcs-btn-create-first" onClick={() => setCatTab('mdb')}>
+                              <button
+                                type="button"
+                                className="mcs-btn-create-first"
+                                onClick={() => {
+                                  if (effectiveTfForDb !== '__all__') setSelectedTfForMdb(effectiveTfForDb);
+                                  setCatTab('mdb');
+                                }}
+                              >
                                 → ไปเพิ่มตู้ MDB
                               </button>
                             </div>
@@ -3771,8 +3847,8 @@ function ElectricalAnnualInner() {
                                 value={safeDbMdbIdx}
                                 onChange={(e) => moveSubPanelToMdb(safeDbMdbIdx, safeSIdx, Number(e.target.value))}
                               >
-                                {msbList.map((m, idx) => (
-                                  <option key={m.id || idx} value={idx}>
+                                {filteredMdbs.map((m) => (
+                                  <option key={m.id || m.originalIdx} value={m.originalIdx}>
                                     {getMdbDisplayName(m)}
                                   </option>
                                 ))}
@@ -3943,9 +4019,25 @@ function ElectricalAnnualInner() {
           {catTab === 'equip' && (
             <div className="section-block">
               {(() => {
+                const tfList = data.transformers || [];
                 const msbList = data.mainSwitchboards || [];
-                const safeEquipMdbIdx = Math.min(selectedMdbForEquip, Math.max(0, msbList.length - 1));
-                const currentMdb = msbList[safeEquipMdbIdx];
+                const validTfKeys = tfList.map((tf, tIdx) => String(tf.no || tIdx + 1));
+                const effectiveTfForEquip =
+                  selectedTfForEquip === '__all__'
+                    ? '__all__'
+                    : validTfKeys.includes(String(selectedTfForEquip))
+                      ? String(selectedTfForEquip)
+                      : (validTfKeys[0] || '__all__');
+
+                const indexedMsbs = msbList.map((m, idx) => ({ ...m, originalIdx: idx }));
+                const filteredMdbs =
+                  effectiveTfForEquip === '__all__'
+                    ? indexedMsbs
+                    : indexedMsbs.filter((m) => String(m.sourceTransformer || validTfKeys[0] || '1') === effectiveTfForEquip);
+
+                const matchedMdb = filteredMdbs.find((m) => m.originalIdx === selectedMdbForEquip) || filteredMdbs[0];
+                const safeEquipMdbIdx = matchedMdb ? matchedMdb.originalIdx : -1;
+                const currentMdb = safeEquipMdbIdx >= 0 ? msbList[safeEquipMdbIdx] : null;
                 const equips = currentMdb?.otherEquipments || [];
                 const safeEIdx = Math.min(activeEquipIdx, Math.max(0, equips.length - 1));
                 const currentEquip = equips[safeEIdx];
@@ -3956,7 +4048,7 @@ function ElectricalAnnualInner() {
                       <div>
                         <h2 className="section-block__title">บริภัณฑ์ไฟฟ้าอื่นๆ</h2>
                         <p className="section-block__sub">
-                          เช่น มอเตอร์, ตู้เย็น/เครื่องทำน้ำดื่ม, เครื่องเชื่อม โดยเชื่อมโยงกับตู้เมนสวิตช์ (MDB) ประจำอาคาร
+                          เช่น มอเตอร์, ตู้เย็น/เครื่องทำน้ำดื่ม, เครื่องเชื่อม กรองตามหม้อแปลงก่อนเลือกตู้เมนสวิตช์ (MDB)
                         </p>
                       </div>
                       {currentMdb && (
@@ -3966,23 +4058,63 @@ function ElectricalAnnualInner() {
                       )}
                     </div>
 
-                    {/* เลือกตู้เมนสวิตช์ (MDB) ต้นทาง */}
+                    {/* เลือกหม้อแปลง (ตัวกรอง) -> เลือกตู้เมนสวิตช์ (MDB) ต้นทาง */}
                     <div className="mdb-cascading-panel">
                       <div className="mcs-banner-title">
                         <span className="mcs-main-icon">⚡</span>
                         <div>
-                          <h3 className="mcs-title">รับจากเมนสวิตช์ (MDB)</h3>
-                          <p className="mcs-sub">เลือกตู้เมนสวิตช์ / อาคารต้นทางเพื่อดูหรือเพิ่มรายการบริภัณฑ์ไฟฟ้าอื่นๆ</p>
+                          <h3 className="mcs-title">เชื่อมโยงหม้อแปลง และ ตู้เมนสวิตช์ (MDB)</h3>
+                          <p className="mcs-sub">เลือกหม้อแปลงเพื่อกรองรายการตู้ MDB ก่อน แล้วเลือกตู้เมนสวิตช์ / อาคารต้นทาง</p>
                         </div>
                       </div>
 
                       <div className="mcs-steps-container">
+                        {/* ขั้นตอนที่ ๑: เชื่อมโยงหม้อแปลง (ตัวกรอง) */}
                         <div className="mcs-step-box">
                           <div className="mcs-step-hdr">
-                            <span className="mcs-step-badge">เชื่อมโยง MDB</span>
-                            <span className="mcs-step-label">⚡ รับจากเมนสวิตช์ (MDB)</span>
+                            <span className="mcs-step-badge">ขั้นตอนที่ ๑</span>
+                            <span className="mcs-step-label">⚡ เชื่อมโยงหม้อแปลง (ตัวกรอง)</span>
                           </div>
-                          {msbList.length > 0 ? (
+                          <div className="mcs-select-row">
+                            <div className="mcs-select-wrapper">
+                              <select
+                                className="mcs-select"
+                                value={effectiveTfForEquip}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setSelectedTfForEquip(val);
+                                  const matching =
+                                    val === '__all__'
+                                      ? indexedMsbs
+                                      : indexedMsbs.filter((m) => String(m.sourceTransformer || validTfKeys[0] || '1') === String(val));
+                                  if (matching.length > 0) {
+                                    setSelectedMdbForEquip(matching[0].originalIdx);
+                                  }
+                                  setActiveEquipIdx(0);
+                                }}
+                              >
+                                {tfList.map((tf, tIdx) => {
+                                  const tNo = String(tf.no || tIdx + 1);
+                                  const mdbCount = msbList.filter((m) => String(m.sourceTransformer || validTfKeys[0] || '1') === tNo).length;
+                                  return (
+                                    <option key={tf.id || tIdx} value={tNo}>
+                                      {getTransformerDisplayName(tf, tIdx)}{tf.kva ? ` (${tf.kva} kVA)` : ''} — [มี {mdbCount} ตู้ MDB]
+                                    </option>
+                                  );
+                                })}
+                                <option value="__all__">ทั้งหมดทุกหม้อแปลง — [รวม {msbList.length} ตู้ MDB]</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* ขั้นตอนที่ ๒: เชื่อมโยง MDB */}
+                        <div className="mcs-step-box">
+                          <div className="mcs-step-hdr">
+                            <span className="mcs-step-badge">ขั้นตอนที่ ๒</span>
+                            <span className="mcs-step-label">🏢 รับจากเมนสวิตช์ (MDB)</span>
+                          </div>
+                          {filteredMdbs.length > 0 ? (
                             <div className="mcs-select-row">
                               <div className="mcs-select-wrapper">
                                 <select
@@ -3993,8 +4125,8 @@ function ElectricalAnnualInner() {
                                     setActiveEquipIdx(0);
                                   }}
                                 >
-                                  {msbList.map((m, idx) => (
-                                    <option key={m.id || idx} value={idx}>
+                                  {filteredMdbs.map((m) => (
+                                    <option key={m.id || m.originalIdx} value={m.originalIdx}>
                                       {getMdbDisplayName(m)} — [มี {m.otherEquipments?.length || 0} รายการ]
                                     </option>
                                   ))}
@@ -4003,7 +4135,10 @@ function ElectricalAnnualInner() {
                               <button
                                 type="button"
                                 className="mcs-btn-action"
-                                onClick={() => setCatTab('mdb')}
+                                onClick={() => {
+                                  if (effectiveTfForEquip !== '__all__') setSelectedTfForMdb(effectiveTfForEquip);
+                                  setCatTab('mdb');
+                                }}
                                 title="ไปจัดการรายการตู้เมนสวิตช์ (MDB)"
                               >
                                 → ไปจัดการตู้ MDB
@@ -4013,10 +4148,17 @@ function ElectricalAnnualInner() {
                             <div className="mcs-empty-balloon">
                               <span className="mcs-empty-icon">⚠️</span>
                               <div className="mcs-empty-text">
-                                <span>ยังไม่มีตู้เมนสวิตช์ (MDB)</span>
-                                <small>กรุณาเพิ่มตู้เมนสวิตช์ก่อน เพื่อเชื่อมโยงบริภัณฑ์ไฟฟ้าอื่นๆ</small>
+                                <span>{effectiveTfForEquip === '__all__' ? 'ยังไม่มีตู้เมนสวิตช์ (MDB)' : `หม้อแปลง ${effectiveTfForEquip} ยังไม่มีตู้เมนสวิตช์ (MDB)`}</span>
+                                <small>กรุณาเพิ่มตู้เมนสวิตช์สำหรับหม้อแปลงนี้ก่อน เพื่อเชื่อมโยงบริภัณฑ์ไฟฟ้าอื่นๆ</small>
                               </div>
-                              <button type="button" className="mcs-btn-create-first" onClick={() => setCatTab('mdb')}>
+                              <button
+                                type="button"
+                                className="mcs-btn-create-first"
+                                onClick={() => {
+                                  if (effectiveTfForEquip !== '__all__') setSelectedTfForMdb(effectiveTfForEquip);
+                                  setCatTab('mdb');
+                                }}
+                              >
                                 → ไปเพิ่มตู้ MDB
                               </button>
                             </div>
@@ -4077,8 +4219,8 @@ function ElectricalAnnualInner() {
                                 value={safeEquipMdbIdx}
                                 onChange={(e) => moveOtherEquipmentToMdb(safeEquipMdbIdx, safeEIdx, Number(e.target.value))}
                               >
-                                {msbList.map((m, idx) => (
-                                  <option key={m.id || idx} value={idx}>
+                                {filteredMdbs.map((m) => (
+                                  <option key={m.id || m.originalIdx} value={m.originalIdx}>
                                     {getMdbDisplayName(m)}
                                   </option>
                                 ))}
