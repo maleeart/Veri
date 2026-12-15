@@ -115,7 +115,7 @@
           },
           "disconnectors": {
             "dropFuse": {
-              "status": "fix",
+              "status": "",
               "note": "",
               "photo": null
             },
@@ -125,7 +125,7 @@
               "photo": null
             },
             "rmu": {
-              "status": "fix",
+              "status": "",
               "note": "",
               "photo": null
             },
@@ -144,64 +144,64 @@
           }
         },
         {
-          "id": "hv_1797298351995_2",
-          "title": "ระบบแรงสูง ชุดที่ 2",
+          "id": "hv_1797302265192_8",
+          "title": "ระบบแรงสูง ชุดที่ 8",
           "aerialName": "ต้น Main ด้านหน้า",
           "aerial": {
             "pole": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "poleTop": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "guyWire": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "stringing": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "clearance": {
               "status": "pass",
-              "note": "",
+              "note": "ระยะห่างปลอดภัย",
               "photo": null
             },
             "lightning": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดีไม่เสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "grounding": {
               "status": "pass",
-              "note": "",
+              "note": "มีการต่อลงดินสภาพปกติ",
               "photo": null
             }
           },
           "disconnectors": {
             "dropFuse": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
             "disconnectSwitch": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่มีรอยแฟลช ไม่มีรอยแตกร้าวติดตั้ง มั่นคงแข็งแรง ไม่เอน เอียง ระยะห่างการ ติดตั้งเหมาะสม",
               "photo": null
             },
             "rmu": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
@@ -220,64 +220,64 @@
           }
         },
         {
-          "id": "hv_1797298375349_3",
-          "title": "ระบบแรงสูง ชุดที่ 3",
+          "id": "hv_1797302321571_9",
+          "title": "ระบบแรงสูง ชุดที่ 9",
           "aerialName": "ต้น Power Quality Meter",
           "aerial": {
             "pole": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "poleTop": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "guyWire": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "stringing": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "clearance": {
               "status": "pass",
-              "note": "",
+              "note": "ระยะห่างปลอดภัย",
               "photo": null
             },
             "lightning": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดีไม่เสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "grounding": {
               "status": "pass",
-              "note": "",
+              "note": "มีการต่อลงดินสภาพปกติ",
               "photo": null
             }
           },
           "disconnectors": {
             "dropFuse": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่มีรอยแฟลช ไม่มีรอยแตกร้าวติดตั้ง มั่นคงแข็งแรง ไม่เอน เอียง ระยะห่างการ ติดตั้งเหมาะสม",
               "photo": null
             },
             "disconnectSwitch": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
             "rmu": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
@@ -296,64 +296,64 @@
           }
         },
         {
-          "id": "hv_1797298399987_4",
-          "title": "ระบบแรงสูง ชุดที่ 4",
-          "aerialName": "ต้นลาน Turbine",
+          "id": "hv_1797302343538_10",
+          "title": "ระบบแรงสูง ชุดที่ 10",
+          "aerialName": "ต้น ลาน Turbine",
           "aerial": {
             "pole": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "poleTop": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "guyWire": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "stringing": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "clearance": {
               "status": "pass",
-              "note": "",
+              "note": "ระยะห่างปลอดภัย",
               "photo": null
             },
             "lightning": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดีไม่เสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "grounding": {
               "status": "pass",
-              "note": "",
+              "note": "มีการต่อลงดินสภาพปกติ",
               "photo": null
             }
           },
           "disconnectors": {
             "dropFuse": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่มีรอยแฟลช ไม่มีรอยแตกร้าวติดตั้ง มั่นคงแข็งแรง ไม่เอน เอียง ระยะห่างการ ติดตั้งเหมาะสม",
               "photo": null
             },
             "disconnectSwitch": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
             "rmu": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
@@ -372,64 +372,64 @@
           }
         },
         {
-          "id": "hv_1797298472715_5",
-          "title": "ระบบแรงสูง ชุดที่ 5",
+          "id": "hv_1797302408850_11",
+          "title": "ระบบแรงสูง ชุดที่ 11",
           "aerialName": "ต้น Feeder ข้างอาคาร ท.0007",
           "aerial": {
             "pole": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "poleTop": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "guyWire": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "stringing": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "clearance": {
               "status": "pass",
-              "note": "",
+              "note": "ระยะห่างปลอดภัย",
               "photo": null
             },
             "lightning": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดีไม่เสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "grounding": {
               "status": "pass",
-              "note": "",
+              "note": "มีการต่อลงดินสภาพปกติ",
               "photo": null
             }
           },
           "disconnectors": {
             "dropFuse": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่มีรอยแฟลช ไม่มีรอยแตกร้าวติดตั้ง มั่นคงแข็งแรง ไม่เอน เอียง ระยะห่างการ ติดตั้งเหมาะสม",
               "photo": null
             },
             "disconnectSwitch": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
             "rmu": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
@@ -448,64 +448,64 @@
           }
         },
         {
-          "id": "hv_1797298500166_6",
-          "title": "ระบบแรงสูง ชุดที่ 6",
+          "id": "hv_1797302417369_12",
+          "title": "ระบบแรงสูง ชุดที่ 12",
           "aerialName": "ต้น Meter ฝั่งขนส่ง",
           "aerial": {
             "pole": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "poleTop": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "guyWire": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "stringing": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "clearance": {
               "status": "pass",
-              "note": "",
+              "note": "ระยะห่างปลอดภัย",
               "photo": null
             },
             "lightning": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดีไม่เสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "grounding": {
               "status": "pass",
-              "note": "",
+              "note": "มีการต่อลงดินสภาพปกติ",
               "photo": null
             }
           },
           "disconnectors": {
             "dropFuse": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่มีรอยแฟลช ไม่มีรอยแตกร้าวติดตั้ง มั่นคงแข็งแรง ไม่เอน เอียง ระยะห่างการ ติดตั้งเหมาะสม",
               "photo": null
             },
             "disconnectSwitch": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
             "rmu": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
@@ -524,64 +524,64 @@
           }
         },
         {
-          "id": "hv_1797298513846_7",
-          "title": "ระบบแรงสูง ชุดที่ 7",
+          "id": "hv_1797302431041_13",
+          "title": "ระบบแรงสูง ชุดที่ 13",
           "aerialName": "ต้น Feeder ฝั่งขนส่ง",
           "aerial": {
             "pole": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "poleTop": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "guyWire": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "stringing": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "clearance": {
               "status": "pass",
-              "note": "",
+              "note": "ระยะห่างปลอดภัย",
               "photo": null
             },
             "lightning": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดีไม่เสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพปกติ",
               "photo": null
             },
             "grounding": {
               "status": "pass",
-              "note": "",
+              "note": "มีการต่อลงดินสภาพปกติ",
               "photo": null
             }
           },
           "disconnectors": {
             "dropFuse": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่มีรอยแฟลช ไม่มีรอยแตกร้าวติดตั้ง มั่นคงแข็งแรง ไม่เอน เอียง ระยะห่างการ ติดตั้งเหมาะสม",
               "photo": null
             },
             "disconnectSwitch": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
             "rmu": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
@@ -1738,6 +1738,6 @@
         "inspectionDate": "2026-11-12"
       }
     },
-    "editReason": "draft2"
+    "editReason": "เพิ่มข้อมูลสายอากาศ"
   }
 }
