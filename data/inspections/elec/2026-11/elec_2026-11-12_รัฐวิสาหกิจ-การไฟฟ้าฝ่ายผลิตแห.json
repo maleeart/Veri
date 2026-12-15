@@ -2092,94 +2092,9 @@
               }
             }
           ],
-          "subPanels": [
-            {
-              "id": "sp_1797319551597_4_1",
-              "no": "1",
-              "location": "",
-              "sourceMdb": "4",
-              "locationType": "indoor",
-              "locationOther": "",
-              "items": {
-                "generalCondition": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "busbarJoints": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "workingSpace": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "lighting": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "bonding": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "livePartProtection": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                }
-              },
-              "overcurrentProtection": {
-                "type": "",
-                "icKa": "",
-                "volt": "",
-                "atAmp": "",
-                "afAmp": ""
-              },
-              "grounding": {
-                "status": "pass",
-                "note": "",
-                "photo": null,
-                "wireType": "",
-                "wireSize": ""
-              },
-              "temperature": "normal",
-              "temperatureNote": "",
-              "temperaturePhoto": null,
-              "otherText": "",
-              "other": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              }
-            }
-          ],
+          "subPanels": [],
           "building": "Main MDB Station 1 (TR.5)",
-          "otherEquipments": [
-            {
-              "id": "eq_1797319551597_4_1",
-              "name": "",
-              "installation": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              },
-              "external": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              },
-              "otherText": "",
-              "other": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              }
-            }
-          ],
+          "otherEquipments": [],
           "customBuilding": "Main MDB Station 1 (TR.5)"
         },
         {
@@ -2894,69 +2809,6 @@
           }
         },
         {
-          "id": "sp_1797319551597_4_1",
-          "no": "1",
-          "location": "",
-          "sourceMdb": "4",
-          "locationType": "indoor",
-          "locationOther": "",
-          "items": {
-            "generalCondition": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "busbarJoints": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "workingSpace": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "lighting": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "bonding": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "livePartProtection": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            }
-          },
-          "overcurrentProtection": {
-            "type": "",
-            "icKa": "",
-            "volt": "",
-            "atAmp": "",
-            "afAmp": ""
-          },
-          "grounding": {
-            "status": "pass",
-            "note": "",
-            "photo": null,
-            "wireType": "",
-            "wireSize": ""
-          },
-          "temperature": "normal",
-          "temperatureNote": "",
-          "temperaturePhoto": null,
-          "otherText": "",
-          "other": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          }
-        },
-        {
           "id": "sp_1797320017936_5_1",
           "no": "1",
           "location": "",
@@ -3063,26 +2915,6 @@
         },
         {
           "id": "eq_1797298205495_1",
-          "name": "",
-          "installation": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          },
-          "external": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          },
-          "otherText": "",
-          "other": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          }
-        },
-        {
-          "id": "eq_1797319551597_4_1",
           "name": "",
           "installation": {
             "status": "pass",
