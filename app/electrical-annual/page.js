@@ -154,6 +154,31 @@ const createDefaultOtherEquipment = (idx = 1) => ({
   other: { status: 'pass', note: '', photo: null },
 });
 
+// Deep-clone an equipment item as a template for the next item (clearing photo fields)
+const stripPhotosDeep = (val) => {
+  if (Array.isArray(val)) return val.map(stripPhotosDeep);
+  if (val && typeof val === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(val)) {
+      if (k === 'photo' || k === 'temperaturePhoto') {
+        out[k] = null;
+      } else {
+        out[k] = stripPhotosDeep(v);
+      }
+    }
+    return out;
+  }
+  return val;
+};
+
+const cloneEquipmentTemplate = (sourceItem, overrides = {}) => {
+  if (!sourceItem) return overrides;
+  return {
+    ...stripPhotosDeep(sourceItem),
+    ...overrides,
+  };
+};
+
 const createInitialState = (targetYear) => {
   const today = new Date();
   const y = targetYear || today.getFullYear();
@@ -670,6 +695,8 @@ function ItemSwitcher({
   onSelect,
   onAdd,
   addLabel = '+ เพิ่มชุดใหม่',
+  onDuplicate,
+  duplicateLabel = '📋 คัดลอกชุดนี้',
   onDelete,
   deleteLabel = 'ลบชุดนี้',
   canDelete = false,
@@ -697,11 +724,21 @@ function ItemSwitcher({
               🗑 {deleteLabel}
             </button>
           )}
+          {onDuplicate && total > 0 && (
+            <button
+              type="button"
+              className="btn-switcher-dup"
+              onClick={() => onDuplicate(safeIdx)}
+              title="คัดลอกค่าจากชุดที่กำลังดูอยู่เป็นชุดใหม่"
+            >
+              {duplicateLabel}
+            </button>
+          )}
           {onAdd && (
             <button
               type="button"
               className="btn-switcher-add"
-              onClick={onAdd}
+              onClick={() => onAdd()}
             >
               {addLabel}
             </button>
@@ -1069,10 +1106,49 @@ function ElectricalAnnualInner() {
     setData((d) => ({ ...d, conclusion: { ...d.conclusion, [field]: val } }));
   };
 
-    // Dynamic Repeaters Actions
-  const addHighVoltage = () => {
+  const cloneMdbFromTemplate = (sourceMsb, nextIdx, targetTf) => {
+    const now = Date.now();
+    const base = cloneEquipmentTemplate(sourceMsb, {
+      id: `msb_${now}_${nextIdx}`,
+      no: String(nextIdx),
+      sourceTransformer: String(targetTf || sourceMsb?.sourceTransformer || '1'),
+    });
+    if (Array.isArray(base.mainCircuits)) {
+      base.mainCircuits = base.mainCircuits.map((mc, idx) => ({
+        ...mc,
+        id: `mc_${now}_${nextIdx}_${idx + 1}`,
+      }));
+    }
+    if (Array.isArray(base.subPanels)) {
+      base.subPanels = base.subPanels.map((sp, idx) => ({
+        ...sp,
+        id: `sp_${now}_${nextIdx}_${idx + 1}`,
+        sourceMdb: String(nextIdx),
+      }));
+    }
+    if (Array.isArray(base.otherEquipments)) {
+      base.otherEquipments = base.otherEquipments.map((eq, idx) => ({
+        ...eq,
+        id: `eq_${now}_${nextIdx}_${idx + 1}`,
+      }));
+    }
+    return base;
+  };
+
+  // Dynamic Repeaters Actions
+  const addHighVoltage = (sourceIdx = null) => {
     setData((d) => {
-      const nextArr = [...d.highVoltageSystems, createDefaultHighVoltage(d.highVoltageSystems.length + 1)];
+      const nextIdx = d.highVoltageSystems.length + 1;
+      const src = typeof sourceIdx === 'number'
+        ? d.highVoltageSystems[sourceIdx]
+        : d.highVoltageSystems[d.highVoltageSystems.length - 1];
+      const newItem = src
+        ? cloneEquipmentTemplate(src, {
+            id: `hv_${Date.now()}_${nextIdx}`,
+            title: `ระบบแรงสูง ชุดที่ ${nextIdx}`,
+          })
+        : createDefaultHighVoltage(nextIdx);
+      const nextArr = [...d.highVoltageSystems, newItem];
       setActiveHvIdx(nextArr.length - 1);
       return {
         ...d,
@@ -1090,9 +1166,19 @@ function ElectricalAnnualInner() {
     setActiveHvIdx((prev) => Math.max(0, idx <= prev ? prev - 1 : prev));
   };
 
-  const addTransformer = () => {
+  const addTransformer = (sourceIdx = null) => {
     setData((d) => {
-      const nextTfs = [...d.transformers, createDefaultTransformer(d.transformers.length + 1)];
+      const nextIdx = d.transformers.length + 1;
+      const src = typeof sourceIdx === 'number'
+        ? d.transformers[sourceIdx]
+        : d.transformers[d.transformers.length - 1];
+      const newTf = src
+        ? cloneEquipmentTemplate(src, {
+            id: `tf_${Date.now()}_${nextIdx}`,
+            no: String(nextIdx),
+          })
+        : createDefaultTransformer(nextIdx);
+      const nextTfs = [...d.transformers, newTf];
       setActiveTfIdx(nextTfs.length - 1);
       return {
         ...d,
@@ -1121,14 +1207,17 @@ function ElectricalAnnualInner() {
     setActiveTfIdx((prev) => Math.max(0, idx <= prev ? prev - 1 : prev));
   };
 
-  const addMainSwitchboard = () => {
+  const addMainSwitchboard = (sourceIdx = null) => {
     setData((d) => {
       const nextIdx = d.mainSwitchboards.length + 1;
       const defaultTf = d.transformers[0]?.no || '1';
-      const nextArr = [
-        ...d.mainSwitchboards,
-        createDefaultMainSwitchboard(nextIdx, defaultTf),
-      ];
+      const src = typeof sourceIdx === 'number'
+        ? d.mainSwitchboards[sourceIdx]
+        : d.mainSwitchboards[d.mainSwitchboards.length - 1];
+      const newMsb = src
+        ? cloneMdbFromTemplate(src, nextIdx, src.sourceTransformer || defaultTf)
+        : createDefaultMainSwitchboard(nextIdx, defaultTf);
+      const nextArr = [...d.mainSwitchboards, newMsb];
       setActiveMsbIdx(nextArr.length - 1);
       setActiveCircuitIdx(0);
       setActiveSubPanelIdx(0);
@@ -1140,11 +1229,17 @@ function ElectricalAnnualInner() {
     });
   };
 
-  const addMainSwitchboardForTransformer = (tfNo) => {
+  const addMainSwitchboardForTransformer = (tfNo, sourceIdx = null) => {
     const targetTf = String(tfNo || selectedTfForMdb || data.transformers[0]?.no || '1');
     setData((d) => {
       const nextIdx = d.mainSwitchboards.length + 1;
-      const newMsb = createDefaultMainSwitchboard(nextIdx, targetTf);
+      const matchingMdbs = d.mainSwitchboards.filter((m) => String(m.sourceTransformer || '1') === targetTf);
+      const src = typeof sourceIdx === 'number'
+        ? d.mainSwitchboards[sourceIdx]
+        : (matchingMdbs[matchingMdbs.length - 1] || d.mainSwitchboards[d.mainSwitchboards.length - 1]);
+      const newMsb = src
+        ? cloneMdbFromTemplate(src, nextIdx, targetTf)
+        : createDefaultMainSwitchboard(nextIdx, targetTf);
       newMsb.sourceTransformer = targetTf;
       const nextArr = [...d.mainSwitchboards, newMsb];
       setActiveMsbIdx(nextArr.length - 1);
@@ -1219,12 +1314,20 @@ function ElectricalAnnualInner() {
     });
   };
 
-    const addMainCircuitToMdb = (mIdx) => {
+  const addMainCircuitToMdb = (mIdx, sourceIdx = null) => {
     setData((d) => {
       const arr = [...d.mainSwitchboards];
       const msb = arr[mIdx];
-      const nextNo = (msb.mainCircuits || []).length + 1;
-      const nextCircuits = [...(msb.mainCircuits || []), createDefaultMainCircuit(nextNo)];
+      const existing = msb.mainCircuits || [];
+      const nextNo = existing.length + 1;
+      const src = typeof sourceIdx === 'number' ? existing[sourceIdx] : existing[existing.length - 1];
+      const newItem = src
+        ? cloneEquipmentTemplate(src, {
+            id: `mc_${Date.now()}_${nextNo}`,
+            title: `วงจรเมน ชุดที่ ${nextNo}`,
+          })
+        : createDefaultMainCircuit(nextNo);
+      const nextCircuits = [...existing, newItem];
       arr[mIdx] = {
         ...msb,
         mainCircuits: nextCircuits,
@@ -1259,12 +1362,21 @@ function ElectricalAnnualInner() {
     });
   };
 
-  const addSubPanelToMdb = (mIdx) => {
+  const addSubPanelToMdb = (mIdx, sourceIdx = null) => {
     setData((d) => {
       const arr = [...d.mainSwitchboards];
       const msb = arr[mIdx];
-      const nextNo = (msb.subPanels || []).length + 1;
-      const nextPanels = [...(msb.subPanels || []), { ...createDefaultSubPanel(nextNo), sourceMdb: msb.no || '1' }];
+      const existing = msb.subPanels || [];
+      const nextNo = existing.length + 1;
+      const src = typeof sourceIdx === 'number' ? existing[sourceIdx] : existing[existing.length - 1];
+      const newPanel = src
+        ? cloneEquipmentTemplate(src, {
+            id: `sp_${Date.now()}_${nextNo}`,
+            no: String(nextNo),
+            sourceMdb: msb.no || '1',
+          })
+        : { ...createDefaultSubPanel(nextNo), sourceMdb: msb.no || '1' };
+      const nextPanels = [...existing, newPanel];
       arr[mIdx] = {
         ...msb,
         subPanels: nextPanels,
@@ -1299,12 +1411,19 @@ function ElectricalAnnualInner() {
     });
   };
 
-  const addOtherEquipmentToMdb = (mIdx) => {
+  const addOtherEquipmentToMdb = (mIdx, sourceIdx = null) => {
     setData((d) => {
       const arr = [...d.mainSwitchboards];
       const msb = arr[mIdx];
-      const nextNo = (msb.otherEquipments || []).length + 1;
-      const nextEquips = [...(msb.otherEquipments || []), createDefaultOtherEquipment(nextNo)];
+      const existing = msb.otherEquipments || [];
+      const nextNo = existing.length + 1;
+      const src = typeof sourceIdx === 'number' ? existing[sourceIdx] : existing[existing.length - 1];
+      const newEquip = src
+        ? cloneEquipmentTemplate(src, {
+            id: `eq_${Date.now()}_${nextNo}`,
+          })
+        : createDefaultOtherEquipment(nextNo);
+      const nextEquips = [...existing, newEquip];
       arr[mIdx] = {
         ...msb,
         otherEquipments: nextEquips,
@@ -2316,6 +2435,8 @@ function ElectricalAnnualInner() {
                 onSelect={setActiveHvIdx}
                 onAdd={addHighVoltage}
                 addLabel="+ เพิ่มระบบแรงสูง"
+                onDuplicate={(idx) => addHighVoltage(idx)}
+                duplicateLabel="📋 คัดลอกชุดนี้"
                 onDelete={removeHighVoltage}
                 deleteLabel="ลบระบบแรงสูงชุดนี้"
                 canDelete={data.highVoltageSystems.length > 1}
@@ -2458,6 +2579,8 @@ function ElectricalAnnualInner() {
                 onSelect={setActiveTfIdx}
                 onAdd={addTransformer}
                 addLabel="+ เพิ่มหม้อแปลง"
+                onDuplicate={(idx) => addTransformer(idx)}
+                duplicateLabel="📋 คัดลอกลูกนี้"
                 onDelete={removeTransformer}
                 deleteLabel="ลบหม้อแปลงลูกนี้"
                 canDelete={data.transformers.length > 1}
@@ -2915,6 +3038,15 @@ function ElectricalAnnualInner() {
                               <button
                                 type="button"
                                 className="mcs-btn-action"
+                                onClick={() => addMainSwitchboardForTransformer(selectedTfForMdb, effectiveMsbIdx)}
+                                title="คัดลอกค่าจากตู้ MDB ที่กำลังดูอยู่เป็นตู้ใหม่"
+                              >
+                                📋 คัดลอกตู้นี้
+                              </button>
+
+                              <button
+                                type="button"
+                                className="mcs-btn-action"
                                 onClick={() => addMainSwitchboardForTransformer(selectedTfForMdb)}
                                 title={`เพิ่มตู้ MDB สำหรับ ${selectedTfForMdb}`}
                               >
@@ -3211,6 +3343,8 @@ function ElectricalAnnualInner() {
                           onSelect={setActiveCircuitIdx}
                           onAdd={() => addMainCircuitToMdb(mIdx)}
                           addLabel="+ เพิ่มวงจรเมน"
+                          onDuplicate={(cIdx) => addMainCircuitToMdb(mIdx, cIdx)}
+                          duplicateLabel="📋 คัดลอกวงจรนี้"
                           onDelete={(cIdx) => removeMainCircuitFromMdb(mIdx, cIdx)}
                           deleteLabel="ลบวงจรเมนชุดนี้"
                           canDelete={circuits.length > 1}
@@ -3354,6 +3488,8 @@ function ElectricalAnnualInner() {
                           onSelect={setActiveSubPanelIdx}
                           onAdd={() => addSubPanelToMdb(mIdx)}
                           addLabel="+ เพิ่มแผงย่อย (DB)"
+                          onDuplicate={(sIdx) => addSubPanelToMdb(mIdx, sIdx)}
+                          duplicateLabel="📋 คัดลอกแผงนี้"
                           onDelete={(sIdx) => removeSubPanelFromMdb(mIdx, sIdx)}
                           deleteLabel="ลบแผงย่อยนี้"
                           canDelete={panels.length > 1}
@@ -3539,6 +3675,8 @@ function ElectricalAnnualInner() {
                           onSelect={setActiveEquipIdx}
                           onAdd={() => addOtherEquipmentToMdb(mIdx)}
                           addLabel="+ เพิ่มบริภัณฑ์ไฟฟ้า"
+                          onDuplicate={(eIdx) => addOtherEquipmentToMdb(mIdx, eIdx)}
+                          duplicateLabel="📋 คัดลอกรายการนี้"
                           onDelete={(eIdx) => removeOtherEquipmentFromMdb(mIdx, eIdx)}
                           deleteLabel="ลบบริภัณฑ์นี้"
                           canDelete={equips.length > 1}
@@ -5014,6 +5152,23 @@ function ElectricalAnnualInner() {
         .btn-switcher-del:hover {
           background: #ef4444;
           color: #ffffff;
+        }
+        .btn-switcher-dup {
+          background: rgba(16, 185, 129, 0.16) !important;
+          border: 1px solid rgba(52, 211, 153, 0.4) !important;
+          color: #6ee7b7 !important;
+          padding: 7px 14px;
+          border-radius: 9999px !important;
+          font-size: 12.5px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-switcher-dup:hover {
+          background: rgba(16, 185, 129, 0.28) !important;
+          color: #ffffff !important;
+          transform: translateY(-1px);
         }
         .btn-switcher-add {
           background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%) !important;
