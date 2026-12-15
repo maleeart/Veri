@@ -828,14 +828,6 @@ function ElectricalAnnualInner() {
   const [activeSubPanelIdx, setActiveSubPanelIdx] = useState(0);
   const [activeEquipIdx, setActiveEquipIdx] = useState(0);
 
-  // Keep selectedTfForMdb synced with actual transformer keys whenever transformers load or change
-  useEffect(() => {
-    const validKeys = (data.transformers || []).map((tf, idx) => String(tf.no || idx + 1));
-    if (validKeys.length > 0 && !validKeys.includes(String(selectedTfForMdb))) {
-      setSelectedTfForMdb(validKeys[0]);
-    }
-  }, [data.transformers, selectedTfForMdb]);
-
   const DRAFT_KEY = 'draft:elec:annual';
   const [step, setStep] = useState(1); // 1: ผู้ตรวจ&สถานประกอบการ, 2: ข้อมูลทั่วไป, 3: ตรวจสอบอุปกรณ์, 4: สรุปผล
 
@@ -849,6 +841,14 @@ function ElectricalAnnualInner() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
   const [data, setData] = useState(() => createInitialState(new Date().getFullYear()));
+
+  // Keep selectedTfForMdb synced with actual transformer keys whenever transformers load or change
+  useEffect(() => {
+    const validKeys = (data.transformers || []).map((tf, idx) => String(tf.no || idx + 1));
+    if (validKeys.length > 0 && !validKeys.includes(String(selectedTfForMdb))) {
+      setSelectedTfForMdb(validKeys[0]);
+    }
+  }, [data.transformers, selectedTfForMdb]);
   const [editReason, setEditReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
