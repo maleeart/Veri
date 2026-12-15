@@ -3229,24 +3229,8 @@ function ElectricalAnnualInner() {
 
                       <div className="field">
                         <label className="field-label-highlight">
-                          🏢 ประจำอยู่อาคาร (แตะบอลลูนอาคาร หรือเลือกจากรายการ) <span className="req">*</span>
+                          🏢 ประจำอยู่อาคาร <span className="req">*</span>
                         </label>
-                        {/* ══ บอลลูนอาคารด่วน (Interactive Building Bubble Balloons) ══ */}
-                        <div className="bld-bubble-cloud">
-                          {BUILDING_OPTIONS.slice(0, 10).map((b) => {
-                            const isSelected = msb.building === b.value;
-                            return (
-                              <button
-                                key={b.value}
-                                type="button"
-                                className={`bld-bubble-pill ${isSelected ? 'bld-bubble-pill--active' : ''}`}
-                                onClick={() => updateMainSwitchboard(mIdx, 'building', b.value)}
-                              >
-                                {isSelected ? '✓ ' : ''}{b.label}
-                              </button>
-                            );
-                          })}
-                        </div>
                         <select
                           className="select-highlight"
                           value={msb.building || ''}
@@ -3255,7 +3239,7 @@ function ElectricalAnnualInner() {
                             updateMainSwitchboard(mIdx, 'building', val);
                           }}
                         >
-                          <option value="">-- หรือเลือกอาคารทั้งหมด ({BUILDING_OPTIONS.length} อาคาร) --</option>
+                          <option value="">-- เลือกอาคาร ({BUILDING_OPTIONS.length} อาคาร) --</option>
                           {BUILDING_OPTIONS.map((b) => (
                             <option key={b.value} value={b.value}>{b.label}</option>
                           ))}
