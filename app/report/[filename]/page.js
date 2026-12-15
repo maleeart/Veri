@@ -46,12 +46,21 @@ function ReportInner() {
         <button className="btn-back" onClick={() => router.back()}>‹ กลับ</button>
         <span className="toolbar-title">ตัวอย่างก่อนพิมพ์ · {typeLabel}</span>
         {isElec && (
-          <button
-            className="btn-edit-report"
-            onClick={() => router.push(`/electrical-annual?filename=${encodeURIComponent(filename)}&edit=1${searchParams.get('path') ? `&path=${encodeURIComponent(searchParams.get('path'))}` : ''}`)}
-          >
-            ✏️ แก้ไขข้อมูล
-          </button>
+          <>
+            <button
+              className="btn-edit-report"
+              onClick={() => router.push(`/electrical-annual?filename=${encodeURIComponent(filename)}&edit=1${searchParams.get('path') ? `&path=${encodeURIComponent(searchParams.get('path'))}` : ''}`)}
+            >
+              ✏️ แก้ไขข้อมูล
+            </button>
+            <a
+              className="btn-excel-report"
+              href={`/api/export-elec?filename=${encodeURIComponent(filename)}${searchParams.get('path') ? `&path=${encodeURIComponent(searchParams.get('path'))}` : ''}`}
+              download
+            >
+              📊 Export Excel
+            </a>
+          </>
         )}
         <button className="btn-print" onClick={() => window.print()}>📄 ออกรายงาน PDF (A4)</button>
       </div>
@@ -110,6 +119,13 @@ function ReportInner() {
           cursor: pointer; white-space: nowrap; transition: background 0.15s;
         }
         .btn-edit-report:hover { background: #b45309; }
+        .btn-excel-report {
+          padding: 8px 14px; border-radius: 8px; border: 1px solid #059669;
+          background: #059669; color: #fff; font-size: 13px; font-weight: 700;
+          cursor: pointer; white-space: nowrap; text-decoration: none;
+          display: inline-flex; align-items: center; transition: background 0.15s;
+        }
+        .btn-excel-report:hover { background: #047857; }
         .btn-print {
           padding: 9px 18px; border-radius: 8px; border: none;
           background: #dc2626; color: #fff; font-size: 13px; font-weight: 700;

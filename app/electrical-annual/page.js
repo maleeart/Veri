@@ -889,6 +889,7 @@ function ElectricalAnnualInner() {
   }, [data.transformers, selectedTfForMdb]);
   const [editReason, setEditReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [exportingExcel, setExportingExcel] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [validationError, setValidationError] = useState('');
   const [hasDraft, setHasDraft] = useState(false);
@@ -1607,6 +1608,39 @@ function ElectricalAnnualInner() {
     setActiveEquipIdx(nextIdx);
   };
 
+  const handleExportExcel = async () => {
+    if (exportingExcel) return;
+    setExportingExcel(true);
+    setValidationError('');
+    try {
+      const inspectionDate = data.workplace.inspectionDate || new Date().toISOString().slice(0, 10);
+      const baseName = (data.workplace.name || 'บริภัณฑ์ไฟฟ้า').replace(/[/\\:*?"<>|]/g, '').slice(0, 30);
+      const stem = editFilename || `${inspectionDate}_${baseName}`;
+      const res = await fetch('/api/export-elec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ formData: data, date: inspectionDate, filename: stem }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'สร้างไฟล์ Excel ไม่สำเร็จ');
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ESPSIB001_${stem}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setValidationError('Export Excel ไม่สำเร็จ: ' + String(e.message || e));
+    } finally {
+      setExportingExcel(false);
+    }
+  };
+
   // Submit Handler -> opens Save Confirmation Modal (Overwrite vs New Revision R1, R2, ...)
   const handleSubmit = () => {
     if (!canWrite) {
@@ -2065,6 +2099,14 @@ function ElectricalAnnualInner() {
                 <span style={{ fontSize: 12, color: 'var(--ink-muted)', marginLeft: 8 }}>ตัวอย่างเอกสารฉบับเต็ม</span>
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn-modal-excel"
+                  disabled={exportingExcel}
+                  onClick={handleExportExcel}
+                >
+                  {exportingExcel ? '⏳ กำลังสร้าง...' : '📊 Export Excel'}
+                </button>
                 <button type="button" className="btn-modal-print" onClick={() => window.print()}>
                   🖨 พิมพ์ / ออก PDF
                 </button>
@@ -2185,13 +2227,23 @@ function ElectricalAnnualInner() {
                         <span className="erc-date">ตรวจเมื่อ: {rec.date}</span>
                         {rec.building && <span className="erc-bld">{rec.building}</span>}
                       </div>
-                      <button
-                        type="button"
-                        className="erc-item-btn"
-                        onClick={() => handleUseExisting({ year: yr, record: rec })}
-                      >
-                        ✏️ เปิดแก้ไข
-                      </button>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        <a
+                          className="erc-item-btn"
+                          style={{ background: 'rgba(16, 185, 129, 0.2)', borderColor: 'rgba(16, 185, 129, 0.45)', color: '#6ee7b7', textDecoration: 'none' }}
+                          href={`/api/export-elec?filename=${encodeURIComponent(rec.filename)}${rec._path ? `&path=${encodeURIComponent(rec._path)}` : ''}`}
+                          download
+                        >
+                          📊 Excel
+                        </a>
+                        <button
+                          type="button"
+                          className="erc-item-btn"
+                          onClick={() => handleUseExisting({ year: yr, record: rec })}
+                        >
+                          ✏️ เปิดแก้ไข
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -2228,6 +2280,15 @@ function ElectricalAnnualInner() {
                   🗑 ล้างร่าง
                 </button>
               )}
+              <button
+                type="button"
+                className="btn-excel-link"
+                disabled={exportingExcel}
+                onClick={handleExportExcel}
+                title="ส่งออกรายงานเป็นไฟล์ Excel (.xlsx)"
+              >
+                {exportingExcel ? '⏳ กำลังสร้าง...' : '📊 Export Excel'}
+              </button>
               <button
                 type="button"
                 className="btn-preview-link"
@@ -4732,6 +4793,14 @@ function ElectricalAnnualInner() {
             <button className="btn-secondary" onClick={() => setStep(3)}>‹ ย้อนกลับไปตรวจอุปกรณ์</button>
             <button
               type="button"
+              className="btn-excel-action"
+              disabled={exportingExcel}
+              onClick={handleExportExcel}
+            >
+              {exportingExcel ? '⏳ กำลังสร้าง Excel...' : '📊 Export Excel (.xlsx)'}
+            </button>
+            <button
+              type="button"
               className="btn-preview-action"
               onClick={() => setShowPreviewModal(true)}
             >
@@ -4834,6 +4903,27 @@ function ElectricalAnnualInner() {
           cursor: pointer;
           box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
           transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-excel-link, .btn-excel-action, .btn-modal-excel {
+          padding: 8px 16px;
+          border-radius: 9999px;
+          background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(6, 95, 70, 0.5) 100%);
+          border: 1.5px solid rgba(52, 211, 153, 0.55);
+          color: #6ee7b7;
+          font-size: 13px;
+          font-weight: 800;
+          cursor: pointer;
+          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+          transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-excel-link:hover, .btn-excel-action:hover, .btn-modal-excel:hover {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+          color: #ffffff;
+          transform: translateY(-1px);
+        }
+        .btn-excel-link:disabled, .btn-excel-action:disabled, .btn-modal-excel:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
         }
         .btn-preview-link:hover {
           background: #2563eb;
