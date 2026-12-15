@@ -828,6 +828,14 @@ function ElectricalAnnualInner() {
   const [activeSubPanelIdx, setActiveSubPanelIdx] = useState(0);
   const [activeEquipIdx, setActiveEquipIdx] = useState(0);
 
+  // Keep selectedTfForMdb synced with actual transformer keys whenever transformers load or change
+  useEffect(() => {
+    const validKeys = (data.transformers || []).map((tf, idx) => String(tf.no || idx + 1));
+    if (validKeys.length > 0 && !validKeys.includes(String(selectedTfForMdb))) {
+      setSelectedTfForMdb(validKeys[0]);
+    }
+  }, [data.transformers, selectedTfForMdb]);
+
   const DRAFT_KEY = 'draft:elec:annual';
   const [step, setStep] = useState(1); // 1: ผู้ตรวจ&สถานประกอบการ, 2: ข้อมูลทั่วไป, 3: ตรวจสอบอุปกรณ์, 4: สรุปผล
 
@@ -2622,7 +2630,22 @@ function ElectricalAnnualInner() {
                           type="text"
                           value={tf.no}
                           onChange={(e) => {
-                            const arr = [...data.transformers]; arr[idx].no = e.target.value; setData(d => ({ ...d, transformers: arr }));
+                            const oldNo = String(data.transformers[idx]?.no || `${idx + 1}`);
+                            const newNo = e.target.value;
+                            const nextNo = newNo || `${idx + 1}`;
+                            setData((d) => {
+                              const arr = [...d.transformers];
+                              arr[idx] = { ...arr[idx], no: newNo };
+                              const nextMsbs = d.mainSwitchboards.map((m) =>
+                                String(m.sourceTransformer || '1') === oldNo
+                                  ? { ...m, sourceTransformer: nextNo }
+                                  : m
+                              );
+                              return { ...d, transformers: arr, mainSwitchboards: nextMsbs };
+                            });
+                            if (String(selectedTfForMdb) === oldNo) {
+                              setSelectedTfForMdb(nextNo);
+                            }
                           }}
                         />
                       </div>
@@ -2944,15 +2967,20 @@ function ElectricalAnnualInner() {
                     ชุดตารางครบวงจรตั้งแต่ตู้เมนสวิตช์ วงจรเมน แผงย่อย และบริภัณฑ์ไฟฟ้า โดยเชื่อมโยงกับหม้อแปลงและระบุอาคาร
                   </p>
                 </div>
-                <button type="button" className="btn-add-item" onClick={addMainSwitchboard}>
+                <button type="button" className="btn-add-item" onClick={() => addMainSwitchboardForTransformer(selectedTfForMdb)}>
                   + เพิ่มตู้เมนสวิตช์ / ชุดอาคาร
                 </button>
               </div>
 
               {(() => {
+                const validTfKeys = data.transformers.map((tf, tIdx) => String(tf.no || tIdx + 1));
+                const effectiveTfForMdb = validTfKeys.includes(String(selectedTfForMdb))
+                  ? String(selectedTfForMdb)
+                  : (validTfKeys[0] || '1');
+
                 const mdbsForCurrentTf = data.mainSwitchboards
                   .map((m, idx) => ({ ...m, originalIdx: idx }))
-                  .filter(m => String(m.sourceTransformer || '1') === String(selectedTfForMdb));
+                  .filter(m => String(m.sourceTransformer || '1') === effectiveTfForMdb);
 
                 const currentMsbInTf = mdbsForCurrentTf.find(m => m.originalIdx === curMsb) || mdbsForCurrentTf[0];
                 const effectiveMsbIdx = currentMsbInTf ? currentMsbInTf.originalIdx : 0;
@@ -2983,7 +3011,7 @@ function ElectricalAnnualInner() {
                             <div className="mcs-select-wrapper">
                               <select
                                 className="mcs-select"
-                                value={selectedTfForMdb}
+                                value={effectiveTfForMdb}
                                 onChange={(e) => {
                                   const val = e.target.value;
                                   setSelectedTfForMdb(val);
@@ -3093,7 +3121,7 @@ function ElectricalAnnualInner() {
                               <button
                                 type="button"
                                 className="mcs-btn-action"
-                                onClick={() => addMainSwitchboardForTransformer(selectedTfForMdb, effectiveMsbIdx)}
+                                onClick={() => addMainSwitchboardForTransformer(effectiveTfForMdb, effectiveMsbIdx)}
                                 title="คัดลอกค่าจากตู้ MDB ที่กำลังดูอยู่เป็นตู้ใหม่"
                               >
                                 📋 คัดลอกตู้นี้
@@ -3102,8 +3130,8 @@ function ElectricalAnnualInner() {
                               <button
                                 type="button"
                                 className="mcs-btn-action"
-                                onClick={() => addMainSwitchboardForTransformer(selectedTfForMdb)}
-                                title={`เพิ่มตู้ MDB สำหรับ ${selectedTfForMdb}`}
+                                onClick={() => addMainSwitchboardForTransformer(effectiveTfForMdb)}
+                                title={`เพิ่มตู้ MDB สำหรับ ${effectiveTfForMdb}`}
                               >
                                 + เพิ่มตู้ MDB
                               </button>
@@ -3123,15 +3151,15 @@ function ElectricalAnnualInner() {
                             <div className="mcs-empty-balloon">
                               <span className="mcs-empty-icon">⚠️</span>
                               <div className="mcs-empty-text">
-                                <span>{selectedTfForMdb} ยังไม่มีตู้ MDB / อาคาร</span>
+                                <span>{effectiveTfForMdb} ยังไม่มีตู้ MDB / อาคาร</span>
                                 <small>กดปุ่มด้านขวาเพื่อเพิ่มตู้ MDB และเลือกว่าอยู่อาคารใด</small>
                               </div>
                               <button
                                 type="button"
                                 className="mcs-btn-create-first"
-                                onClick={() => addMainSwitchboardForTransformer(selectedTfForMdb)}
+                                onClick={() => addMainSwitchboardForTransformer(effectiveTfForMdb)}
                               >
-                                + เพิ่มตู้ MDB สำหรับ {selectedTfForMdb}
+                                + เพิ่มตู้ MDB สำหรับ {effectiveTfForMdb}
                               </button>
                             </div>
                           )}
@@ -3180,7 +3208,12 @@ function ElectricalAnnualInner() {
                         <select
                           className="select-highlight"
                           value={msb.sourceTransformer || (data.transformers[0]?.no || '1')}
-                          onChange={(e) => updateMainSwitchboard(mIdx, 'sourceTransformer', e.target.value)}
+                          onChange={(e) => {
+                            const newTf = e.target.value;
+                            updateMainSwitchboard(mIdx, 'sourceTransformer', newTf);
+                            setSelectedTfForMdb(newTf);
+                            setActiveMsbIdx(mIdx);
+                          }}
                         >
                           {data.transformers.map((tf, tIdx) => {
                             const val = tf.no || `${tIdx + 1}`;
@@ -3793,9 +3826,9 @@ function ElectricalAnnualInner() {
                       <button
                         type="button"
                         className="btn-add-item-bottom"
-                        onClick={() => addMainSwitchboardForTransformer(selectedTfForMdb)}
+                        onClick={() => addMainSwitchboardForTransformer(effectiveTfForMdb)}
                       >
-                        + เพิ่มตู้ MDB / อาคาร สำหรับ {selectedTfForMdb}
+                        + เพิ่มตู้ MDB / อาคาร สำหรับ {effectiveTfForMdb}
                       </button>
                     </div>
                   </>
