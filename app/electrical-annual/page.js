@@ -849,7 +849,7 @@ function ElectricalAnnualInner() {
   // Keep selectedTfForMdb synced with actual transformer keys whenever transformers load or change
   useEffect(() => {
     const validKeys = (data.transformers || []).map((tf, idx) => String(tf.no || idx + 1));
-    if (validKeys.length > 0 && !validKeys.includes(String(selectedTfForMdb))) {
+    if (selectedTfForMdb !== '__all__' && validKeys.length > 0 && !validKeys.includes(String(selectedTfForMdb))) {
       setSelectedTfForMdb(validKeys[0]);
     }
   }, [data.transformers, selectedTfForMdb]);
@@ -1254,7 +1254,9 @@ function ElectricalAnnualInner() {
   };
 
   const addMainSwitchboardForTransformer = (tfNo, sourceIdx = null) => {
-    const targetTf = String(tfNo || selectedTfForMdb || data.transformers[0]?.no || '1');
+    const rawTf = tfNo === '__all__' ? '' : tfNo;
+    const rawSelected = selectedTfForMdb === '__all__' ? '' : selectedTfForMdb;
+    const targetTf = String(rawTf || rawSelected || data.transformers[0]?.no || '1');
     setData((d) => {
       const nextIdx = d.mainSwitchboards.length + 1;
       const matchingMdbs = d.mainSwitchboards.filter((m) => String(m.sourceTransformer || '1') === targetTf);
@@ -3053,13 +3055,21 @@ function ElectricalAnnualInner() {
 
               {(() => {
                 const validTfKeys = data.transformers.map((tf, tIdx) => String(tf.no || tIdx + 1));
-                const effectiveTfForMdb = validTfKeys.includes(String(selectedTfForMdb))
-                  ? String(selectedTfForMdb)
-                  : (validTfKeys[0] || '1');
+                const effectiveTfForMdb =
+                  selectedTfForMdb === '__all__'
+                    ? '__all__'
+                    : validTfKeys.includes(String(selectedTfForMdb))
+                      ? String(selectedTfForMdb)
+                      : (validTfKeys[0] || '1');
 
-                const mdbsForCurrentTf = data.mainSwitchboards
-                  .map((m, idx) => ({ ...m, originalIdx: idx }))
-                  .filter(m => String(m.sourceTransformer || '1') === effectiveTfForMdb);
+                const indexedMsbs = data.mainSwitchboards.map((m, idx) => ({ ...m, originalIdx: idx }));
+                const orphanMdbs = indexedMsbs.filter(
+                  (m) => !validTfKeys.includes(String(m.sourceTransformer || '1'))
+                );
+                const mdbsForCurrentTf =
+                  effectiveTfForMdb === '__all__'
+                    ? indexedMsbs
+                    : indexedMsbs.filter((m) => String(m.sourceTransformer || '1') === effectiveTfForMdb);
 
                 const currentMsbInTf = mdbsForCurrentTf.find(m => m.originalIdx === curMsb) || mdbsForCurrentTf[0];
                 const effectiveMsbIdx = currentMsbInTf ? currentMsbInTf.originalIdx : 0;
@@ -3067,8 +3077,66 @@ function ElectricalAnnualInner() {
                   ? mdbsForCurrentTf.findIndex(m => m.originalIdx === effectiveMsbIdx)
                   : 0;
 
+                const removeOrphanMdbs = () => {
+                  setData((d) => {
+                    const keys = (d.transformers || []).map((tf, tIdx) => String(tf.no || tIdx + 1));
+                    const kept = (d.mainSwitchboards || []).filter((m) =>
+                      keys.includes(String(m.sourceTransformer || '1'))
+                    );
+                    const nextMsbs = kept.length > 0 ? kept : [createDefaultMainSwitchboard(1, keys[0] || '1')];
+                    return { ...d, mainSwitchboards: nextMsbs };
+                  });
+                  setActiveMsbIdx(0);
+                  setActiveCircuitIdx(0);
+                  setActiveSubPanelIdx(0);
+                  setActiveEquipIdx(0);
+                  if (selectedTfForMdb === '__all__' && validTfKeys[0]) {
+                    setSelectedTfForMdb(validTfKeys[0]);
+                  }
+                };
+
                 return (
                   <>
+                    {orphanMdbs.length > 0 && (
+                      <div style={{
+                        marginBottom: 14,
+                        padding: '12px 14px',
+                        borderRadius: 12,
+                        background: 'rgba(217, 119, 6, 0.14)',
+                        border: '1px solid rgba(245, 158, 11, 0.45)',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 10,
+                        color: '#fde68a',
+                        fontSize: 13,
+                      }}>
+                        <div>
+                          ⚠️ พบตู้ MDB ค้างอยู่ <strong>{orphanMdbs.length} ตู้</strong> ที่ไม่ได้ผูกกับหม้อแปลงปัจจุบัน (ทำให้ยอดรวมแสดง {data.mainSwitchboards.length} ตู้)
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            className="mcs-btn-action"
+                            onClick={() => {
+                              setSelectedTfForMdb('__all__');
+                              setActiveMsbIdx(orphanMdbs[0].originalIdx);
+                            }}
+                          >
+                            ดูทั้งหมด ({data.mainSwitchboards.length} ตู้)
+                          </button>
+                          <button
+                            type="button"
+                            className="mcs-btn-del"
+                            onClick={removeOrphanMdbs}
+                          >
+                            🗑 ลบตู้ที่ค้างอยู่ ({orphanMdbs.length} ตู้)
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Cascading 2-Step Dropdown Selector: เลือกหม้อแปลงก่อน -> แล้วเลือกตู้เมนสวิตช์ & อาคาร */}
                     <div className="mdb-cascading-panel">
                       <div className="mcs-banner-title">
@@ -3080,10 +3148,10 @@ function ElectricalAnnualInner() {
                       </div>
 
                       <div className="mcs-steps-container">
-                        {/* ขั้นตอนที่ ๑: เลือกหม้อแปลงไฟฟ้า */}
+                        {/* ขั้นตอนที่ 1: เลือกหม้อแปลงไฟฟ้า */}
                         <div className="mcs-step-box">
                           <div className="mcs-step-hdr">
-                            <span className="mcs-step-badge">ขั้นตอนที่ ๑</span>
+                            <span className="mcs-step-badge">ขั้นตอนที่ 1</span>
                             <span className="mcs-step-label">⚡ เลือกหม้อแปลงไฟฟ้า</span>
                           </div>
                           <div className="mcs-select-row">
@@ -3094,9 +3162,10 @@ function ElectricalAnnualInner() {
                                 onChange={(e) => {
                                   const val = e.target.value;
                                   setSelectedTfForMdb(val);
-                                  const matching = data.mainSwitchboards
-                                    .map((m, idx) => ({ ...m, originalIdx: idx }))
-                                    .filter(m => String(m.sourceTransformer || '1') === String(val));
+                                  const matching =
+                                    val === '__all__'
+                                      ? indexedMsbs
+                                      : indexedMsbs.filter(m => String(m.sourceTransformer || '1') === String(val));
                                   if (matching.length > 0) {
                                     setActiveMsbIdx(matching[0].originalIdx);
                                     setActiveCircuitIdx(0);
@@ -3114,6 +3183,7 @@ function ElectricalAnnualInner() {
                                     </option>
                                   );
                                 })}
+                                <option value="__all__">ทั้งหมดทุกหม้อแปลง — [รวม {data.mainSwitchboards.length} ตู้ MDB]</option>
                               </select>
                             </div>
                             <button
@@ -3127,10 +3197,10 @@ function ElectricalAnnualInner() {
                           </div>
                         </div>
 
-                        {/* ขั้นตอนที่ ๒: เลือกตู้เมนสวิตช์ & อาคาร */}
+                        {/* ขั้นตอนที่ 2: เลือกตู้เมนสวิตช์ & อาคาร */}
                         <div className="mcs-step-box">
                           <div className="mcs-step-hdr">
-                            <span className="mcs-step-badge mcs-step-badge--step2">ขั้นตอนที่ ๒</span>
+                            <span className="mcs-step-badge mcs-step-badge--step2">ขั้นตอนที่ 2</span>
                             <span className="mcs-step-label">🏢 เลือกตู้เมนสวิตช์ & อาคาร</span>
                             {mdbsForCurrentTf.length > 0 && (
                               <span className="mcs-count-badge">
@@ -3697,10 +3767,10 @@ function ElectricalAnnualInner() {
                       </div>
 
                       <div className="mcs-steps-container">
-                        {/* ขั้นตอนที่ ๑: เชื่อมโยงหม้อแปลง (ตัวกรอง) */}
+                        {/* ขั้นตอนที่ 1: เชื่อมโยงหม้อแปลง (ตัวกรอง) */}
                         <div className="mcs-step-box">
                           <div className="mcs-step-hdr">
-                            <span className="mcs-step-badge">ขั้นตอนที่ ๑</span>
+                            <span className="mcs-step-badge">ขั้นตอนที่ 1</span>
                             <span className="mcs-step-label">⚡ เชื่อมโยงหม้อแปลง (ตัวกรอง)</span>
                           </div>
                           <div className="mcs-select-row">
@@ -3736,10 +3806,10 @@ function ElectricalAnnualInner() {
                           </div>
                         </div>
 
-                        {/* ขั้นตอนที่ ๒: เชื่อมโยง MDB */}
+                        {/* ขั้นตอนที่ 2: เชื่อมโยง MDB */}
                         <div className="mcs-step-box">
                           <div className="mcs-step-hdr">
-                            <span className="mcs-step-badge">ขั้นตอนที่ ๒</span>
+                            <span className="mcs-step-badge mcs-step-badge--step2">ขั้นตอนที่ 2</span>
                             <span className="mcs-step-label">🏢 รับจากเมนสวิตช์ (MDB)</span>
                           </div>
                           {filteredMdbs.length > 0 ? (
@@ -4069,10 +4139,10 @@ function ElectricalAnnualInner() {
                       </div>
 
                       <div className="mcs-steps-container">
-                        {/* ขั้นตอนที่ ๑: เชื่อมโยงหม้อแปลง (ตัวกรอง) */}
+                        {/* ขั้นตอนที่ 1: เชื่อมโยงหม้อแปลง (ตัวกรอง) */}
                         <div className="mcs-step-box">
                           <div className="mcs-step-hdr">
-                            <span className="mcs-step-badge">ขั้นตอนที่ ๑</span>
+                            <span className="mcs-step-badge">ขั้นตอนที่ 1</span>
                             <span className="mcs-step-label">⚡ เชื่อมโยงหม้อแปลง (ตัวกรอง)</span>
                           </div>
                           <div className="mcs-select-row">
@@ -4108,10 +4178,10 @@ function ElectricalAnnualInner() {
                           </div>
                         </div>
 
-                        {/* ขั้นตอนที่ ๒: เชื่อมโยง MDB */}
+                        {/* ขั้นตอนที่ 2: เชื่อมโยง MDB */}
                         <div className="mcs-step-box">
                           <div className="mcs-step-hdr">
-                            <span className="mcs-step-badge">ขั้นตอนที่ ๒</span>
+                            <span className="mcs-step-badge mcs-step-badge--step2">ขั้นตอนที่ 2</span>
                             <span className="mcs-step-label">🏢 รับจากเมนสวิตช์ (MDB)</span>
                           </div>
                           {filteredMdbs.length > 0 ? (
