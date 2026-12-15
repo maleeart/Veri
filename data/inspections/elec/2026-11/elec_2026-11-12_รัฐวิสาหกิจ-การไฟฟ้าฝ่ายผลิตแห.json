@@ -604,31 +604,31 @@
         {
           "id": "tf_1794453702202_1",
           "no": "Station 1",
-          "kva": "",
-          "voltage": "",
-          "impedance": "",
+          "kva": "2500",
+          "voltage": "24000/416",
+          "impedance": "7.49",
           "type": "Oil",
           "typeOther": "",
           "installType": "yard",
           "installTypeOther": "",
           "primaryProtection": {
-            "type": "",
-            "amp": ""
+            "type": "RMU",
+            "amp": "200"
           },
           "items": {
             "wiring": {
               "status": "pass",
-              "note": "",
+              "note": "ตรงตามมาตรฐานของผู้ผลิต",
               "photo": null
             },
             "lightningArrester": {
-              "status": "pass",
-              "note": "",
+              "status": "",
+              "note": "ไม่มีการติดตั้ง",
               "photo": null
             },
             "dropFuse": {
-              "status": "pass",
-              "note": "",
+              "status": "",
+              "note": "ไม่มีการติดตั้ง",
               "photo": null
             },
             "touchProtection": {
@@ -645,17 +645,17 @@
               "status": "pass",
               "note": "",
               "photo": null,
-              "wireType": "",
-              "wireSize": ""
+              "wireType": "THW",
+              "wireSize": "95"
             },
             "externalCondition": {
               "status": "pass",
-              "note": "",
+              "note": "มีฝุ่น / ไม่มีรอยแตก ไม่พบการรั่วซึม ปกติ",
               "photo": null
             },
             "environment": {
               "status": "pass",
-              "note": "",
+              "note": "พื้นที่เปิดโล่งทําให้การ ระบายอากาศได้ดี พร้อมใช้งาน",
               "photo": null
             },
             "otherText": "",
@@ -1738,6 +1738,6 @@
         "inspectionDate": "2026-11-12"
       }
     },
-    "editReason": "เพิ่มข้อมูลสายอากาศ"
+    "editReason": "เพิ่มข้อมูลหม้อแปลง"
   }
 }
