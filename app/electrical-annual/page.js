@@ -816,13 +816,15 @@ function ElectricalAnnualInner() {
   const [templateModalOffer, setTemplateModalOffer] = useState(null);
     const [pageStep, setPageStep] = useState(() => (urlIsEdit || urlFilename ? 1 : 0));
   const [isMobile, setIsMobile] = useState(false);
-  const [catTab, setCatTab] = useState('hv'); // 'hv' | 'transformer' | 'mdb'
+  const [catTab, setCatTab] = useState('hv'); // 'hv' | 'transformer' | 'mdb' | 'db' | 'equip'
   const [fileSuffix, setFileSuffix] = useState('');
 
   // Active indices for Master-Detail Dropdown View (Single item at a time)
   const [activeHvIdx, setActiveHvIdx] = useState(0);
   const [activeTfIdx, setActiveTfIdx] = useState(0);
   const [selectedTfForMdb, setSelectedTfForMdb] = useState('1');
+  const [selectedMdbForDb, setSelectedMdbForDb] = useState(0);
+  const [selectedMdbForEquip, setSelectedMdbForEquip] = useState(0);
   const [activeMsbIdx, setActiveMsbIdx] = useState(0);
   const [activeCircuitIdx, setActiveCircuitIdx] = useState(0);
   const [activeSubPanelIdx, setActiveSubPanelIdx] = useState(0);
@@ -1431,6 +1433,30 @@ function ElectricalAnnualInner() {
     });
   };
 
+  const moveSubPanelToMdb = (fromMIdx, sIdx, toMIdx) => {
+    if (fromMIdx === toMIdx) return;
+    const nextIdx = (data.mainSwitchboards?.[toMIdx]?.subPanels || []).length;
+    setData((d) => {
+      const arr = [...d.mainSwitchboards];
+      const fromMsb = arr[fromMIdx];
+      const toMsb = arr[toMIdx];
+      if (!fromMsb || !toMsb) return d;
+      const fromPanels = [...(fromMsb.subPanels || [])];
+      const item = fromPanels[sIdx];
+      if (!item) return d;
+      fromPanels.splice(sIdx, 1);
+      const toPanels = [
+        ...(toMsb.subPanels || []),
+        { ...item, sourceMdb: toMsb.no || String(toMIdx + 1) },
+      ];
+      arr[fromMIdx] = { ...fromMsb, subPanels: fromPanels };
+      arr[toMIdx] = { ...toMsb, subPanels: toPanels };
+      return { ...d, mainSwitchboards: arr };
+    });
+    setSelectedMdbForDb(toMIdx);
+    setActiveSubPanelIdx(nextIdx);
+  };
+
   const addOtherEquipmentToMdb = (mIdx, sourceIdx = null) => {
     setData((d) => {
       const arr = [...d.mainSwitchboards];
@@ -1476,6 +1502,27 @@ function ElectricalAnnualInner() {
       arr[mIdx] = { ...msb, otherEquipments: equips };
       return { ...d, mainSwitchboards: arr };
     });
+  };
+
+  const moveOtherEquipmentToMdb = (fromMIdx, eIdx, toMIdx) => {
+    if (fromMIdx === toMIdx) return;
+    const nextIdx = (data.mainSwitchboards?.[toMIdx]?.otherEquipments || []).length;
+    setData((d) => {
+      const arr = [...d.mainSwitchboards];
+      const fromMsb = arr[fromMIdx];
+      const toMsb = arr[toMIdx];
+      if (!fromMsb || !toMsb) return d;
+      const fromEquips = [...(fromMsb.otherEquipments || [])];
+      const item = fromEquips[eIdx];
+      if (!item) return d;
+      fromEquips.splice(eIdx, 1);
+      const toEquips = [...(toMsb.otherEquipments || []), item];
+      arr[fromMIdx] = { ...fromMsb, otherEquipments: fromEquips };
+      arr[toMIdx] = { ...toMsb, otherEquipments: toEquips };
+      return { ...d, mainSwitchboards: arr };
+    });
+    setSelectedMdbForEquip(toMIdx);
+    setActiveEquipIdx(nextIdx);
   };
 
   // Submit Handler
@@ -2402,7 +2449,7 @@ function ElectricalAnnualInner() {
 
         return (
         <section className="form-section">
-          {/* ══ Category Sub-Tabs Navigation (3 หมวดหลัก) ══ */}
+          {/* ══ Category Sub-Tabs Navigation (5 หมวดหลัก) ══ */}
           <div className="cat-subnav-box">
             <div className="cat-subnav-pills">
               <button
@@ -2430,6 +2477,28 @@ function ElectricalAnnualInner() {
               >
                 <span className="cat-tab-title">ตู้เมนสวิตช์</span>
                 <span className="cat-tab-balloon-badge">{data.mainSwitchboards?.length || 0}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`cat-tab-btn cat-tab-btn--db ${catTab === 'db' ? 'cat-tab-btn--active' : ''}`}
+                onClick={() => setCatTab('db')}
+              >
+                <span className="cat-tab-title">แผงย่อย (DB)</span>
+                <span className="cat-tab-balloon-badge">
+                  {(data.mainSwitchboards || []).reduce((sum, m) => sum + (m.subPanels?.length || 0), 0)}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className={`cat-tab-btn cat-tab-btn--equip ${catTab === 'equip' ? 'cat-tab-btn--active' : ''}`}
+                onClick={() => setCatTab('equip')}
+              >
+                <span className="cat-tab-title">บริภัณฑ์ไฟฟ้า</span>
+                <span className="cat-tab-balloon-badge">
+                  {(data.mainSwitchboards || []).reduce((sum, m) => sum + (m.otherEquipments?.length || 0), 0)}
+                </span>
               </button>
             </div>
           </div>
@@ -2957,14 +3026,14 @@ function ElectricalAnnualInner() {
             </div>
           )}
 
-          {/* ════ หมวดที่ ๓: ตู้เมนสวิตช์และบริภัณฑ์ย่อยตามอาคาร ════ */}
+          {/* ════ หมวดที่ ๓: ตู้เมนสวิตช์ (MDB) และวงจรเมน ════ */}
           {catTab === 'mdb' && (
             <div className="section-block">
               <div className="section-block__hdr">
                 <div>
-                  <h2 className="section-block__title">ตู้เมนสวิตช์และบริภัณฑ์ย่อยตามอาคาร</h2>
+                  <h2 className="section-block__title">ตู้เมนสวิตช์ (MDB) และวงจรเมน</h2>
                   <p className="section-block__sub">
-                    ชุดตารางครบวงจรตั้งแต่ตู้เมนสวิตช์ วงจรเมน แผงย่อย และบริภัณฑ์ไฟฟ้า โดยเชื่อมโยงกับหม้อแปลงและระบุอาคาร
+                    ตรวจสอบตู้เมนสวิตช์และวงจรเมนประจำอาคาร โดยเชื่อมโยงกับหม้อแปลงที่จ่ายไฟ
                   </p>
                 </div>
                 <button type="button" className="btn-add-item" onClick={() => addMainSwitchboardForTransformer(selectedTfForMdb)}>
@@ -3175,14 +3244,6 @@ function ElectricalAnnualInner() {
                 const circuits = msb.mainCircuits || [];
                 const safeCIdx = Math.min(activeCircuitIdx, Math.max(0, circuits.length - 1));
                 const currentCircuit = circuits[safeCIdx];
-
-                const panels = msb.subPanels || [];
-                const safeSIdx = Math.min(activeSubPanelIdx, Math.max(0, panels.length - 1));
-                const currentPanel = panels[safeSIdx];
-
-                const equips = msb.otherEquipments || [];
-                const safeEIdx = Math.min(activeEquipIdx, Math.max(0, equips.length - 1));
-                const currentEquip = equips[safeEIdx];
 
                 return (
                   <div key={msb.id || mIdx} className="card-box card-box--nested mdb-unified-card">
@@ -3543,276 +3604,6 @@ function ElectricalAnnualInner() {
                         </button>
                       </div>
                     </div>
-
-                    {/* ── ตาราง ๒.๔.๒ แผงย่อย (Sub Panel / DB) ของตู้นี้ ── */}
-                    <div className="subgroup-card">
-                      <div className="subgroup-hdr-flex">
-                        <div>
-                          <h3 className="subgroup-title">แผงย่อย (Distribution Board - DB)</h3>
-                          <p className="subgroup-desc">แผงวงจรย่อยที่ต่อแยกจาก {getMdbDisplayName(msb)}</p>
-                        </div>
-                        <button type="button" className="btn-add-mini" onClick={() => addSubPanelToMdb(mIdx)}>
-                          + เพิ่มแผงย่อย (DB)
-                        </button>
-                      </div>
-
-                      {panels.length > 0 ? (
-                        <ItemSwitcher
-                          label="เลือกแผงย่อย (DB) ของตู้นี้"
-                          items={panels}
-                          currentIndex={safeSIdx}
-                          onSelect={setActiveSubPanelIdx}
-                          onAdd={() => addSubPanelToMdb(mIdx)}
-                          addLabel="+ เพิ่มแผงย่อย (DB)"
-                          onDuplicate={(sIdx) => addSubPanelToMdb(mIdx, sIdx)}
-                          duplicateLabel="📋 คัดลอกแผงนี้"
-                          onDelete={(sIdx) => removeSubPanelFromMdb(mIdx, sIdx)}
-                          deleteLabel="ลบแผงย่อยนี้"
-                          canDelete={panels.length > 0}
-                          badgeText={`แผงที่ ${safeSIdx + 1} จาก ${panels.length}`}
-                          renderOptionLabel={(sp, i) => `แผงย่อยที่ ${sp.no || i + 1}${sp.location ? ' - ' + sp.location : ''}`}
-                        />
-                      ) : (
-                        <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(15, 23, 42, 0.5)', border: '1px dashed rgba(148, 163, 184, 0.35)', color: '#94a3b8', fontSize: 13 }}>
-                          ไม่มีแผงย่อย (DB) ในตู้นี้ (จะไม่แสดงตารางแผงย่อยในรายงาน PDF) — กด &ldquo;+ เพิ่มแผงย่อย (DB)&rdquo; หากต้องการเพิ่ม
-                        </div>
-                      )}
-
-                      {currentPanel && (
-                        <div key={currentPanel.id || safeSIdx} className="nested-item-box">
-                          <div className="nested-item-hdr">
-                            <span className="nested-item-badge">แผงย่อยที่ {currentPanel.no || safeSIdx + 1}</span>
-                            {panels.length > 0 && (
-                              <button type="button" className="btn-del-mini" onClick={() => removeSubPanelFromMdb(mIdx, safeSIdx)}>
-                                🗑 ลบแผงนี้
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="field-grid field-grid--3">
-                            <div className="field">
-                              <label>แผงย่อยที่</label>
-                              <input
-                                type="text"
-                                placeholder="เช่น DB-1, LP-2..."
-                                value={currentPanel.no}
-                                onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'no', e.target.value)}
-                              />
-                            </div>
-                            <div className="field">
-                              <label>ตำแหน่ง / พื้นที่ติดตั้ง</label>
-                              <input
-                                type="text"
-                                placeholder="เช่น ชั้น 2 โซน A..."
-                                value={currentPanel.location}
-                                onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'location', e.target.value)}
-                              />
-                            </div>
-                            <div className="field">
-                              <label>การติดตั้ง</label>
-                              <select
-                                value={currentPanel.locationType}
-                                onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'locationType', e.target.value)}
-                              >
-                                <option value="indoor">ภายในอาคาร</option>
-                                <option value="outdoor">ภายนอกอาคาร</option>
-                                <option value="other">อื่นๆ</option>
-                              </select>
-                            </div>
-                          </div>
-
-                          <h5 className="group-sub-title" style={{ marginTop: 14 }}>รายการตรวจสอบสภาพแผงย่อย</h5>
-                          <ChecklistRow title="- สภาพทั่วไป" item={currentPanel.items.generalCondition} onChange={(it) => updateSubPanelInMdb(mIdx, safeSIdx, 'items', { ...currentPanel.items, generalCondition: it })} />
-                          <ChecklistRow title="- จุดต่อสาย และจุดต่อบัสบาร์" item={currentPanel.items.busbarJoints} onChange={(it) => updateSubPanelInMdb(mIdx, safeSIdx, 'items', { ...currentPanel.items, busbarJoints: it })} />
-                          <ChecklistRow title="- ที่ว่างเพื่อปฏิบัติงานที่จุดติดตั้งแผงย่อย" item={currentPanel.items.workingSpace} onChange={(it) => updateSubPanelInMdb(mIdx, safeSIdx, 'items', { ...currentPanel.items, workingSpace: it })} />
-                          <ChecklistRow title="- แสงสว่างเหนือที่ว่างเพื่อปฏิบัติงาน" item={currentPanel.items.lighting} onChange={(it) => updateSubPanelInMdb(mIdx, safeSIdx, 'items', { ...currentPanel.items, lighting: it })} />
-                          <ChecklistRow title="- การต่อฝาก" item={currentPanel.items.bonding} onChange={(it) => updateSubPanelInMdb(mIdx, safeSIdx, 'items', { ...currentPanel.items, bonding: it })} />
-                          <ChecklistRow title="- การป้องกันส่วนสัมผัสที่มีไฟฟ้า" item={currentPanel.items.livePartProtection} onChange={(it) => updateSubPanelInMdb(mIdx, safeSIdx, 'items', { ...currentPanel.items, livePartProtection: it })} />
-
-                          <h5 className="group-sub-title" style={{ marginTop: 16 }}>เครื่องป้องกันกระแสเกินของแผงย่อย</h5>
-                          <div className="field-grid field-grid--3">
-                            <div className="field">
-                              <label>ชนิด</label>
-                              <input
-                                type="text"
-                                value={currentPanel.overcurrentProtection?.type || ''}
-                                onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, type: e.target.value })}
-                              />
-                            </div>
-                            <div className="field">
-                              <label>IC (kA)</label>
-                              <input
-                                type="text"
-                                value={currentPanel.overcurrentProtection?.icKa || ''}
-                                onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, icKa: e.target.value })}
-                              />
-                            </div>
-                            <div className="field">
-                              <label>แรงดัน (V)</label>
-                              <input
-                                type="text"
-                                value={currentPanel.overcurrentProtection?.volt || ''}
-                                onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, volt: e.target.value })}
-                              />
-                            </div>
-                            <div className="field">
-                              <label>พิกัดกระแส AT (A)</label>
-                              <input
-                                type="text"
-                                value={currentPanel.overcurrentProtection?.atAmp || ''}
-                                onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, atAmp: e.target.value })}
-                              />
-                            </div>
-                            <div className="field">
-                              <label>AF (A)</label>
-                              <input
-                                type="text"
-                                value={currentPanel.overcurrentProtection?.afAmp || ''}
-                                onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, afAmp: e.target.value })}
-                              />
-                            </div>
-                          </div>
-
-                          <h5 className="group-sub-title" style={{ marginTop: 16 }}>สายดินของแผงย่อย</h5>
-                          <div className="field-row" style={{ margin: '8px 0' }}>
-                            <input
-                              type="text"
-                              placeholder="ชนิดสายดิน..."
-                              value={currentPanel.grounding?.wireType || ''}
-                              onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'grounding', { ...currentPanel.grounding, wireType: e.target.value })}
-                            />
-                            <input
-                              type="text"
-                              placeholder="ขนาด (mm²)..."
-                              value={currentPanel.grounding?.wireSize || ''}
-                              onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'grounding', { ...currentPanel.grounding, wireSize: e.target.value })}
-                            />
-                          </div>
-                          <ChecklistRow title="- สภาพสายดินและจุดต่อ" item={currentPanel.grounding} onChange={(it) => updateSubPanelInMdb(mIdx, safeSIdx, 'grounding', { ...currentPanel.grounding, ...it })} />
-
-                          <div className="field" style={{ marginTop: 12 }}>
-                            <label style={{ fontWeight: 700 }}>อุณหภูมิของอุปกรณ์</label>
-                            <div className="radio-group-box">
-                              <label className="radio-opt">
-                                <input
-                                  type="radio"
-                                  name={`temp_sp_${mIdx}_${safeSIdx}`}
-                                  checked={currentPanel.temperature === 'normal'}
-                                  onChange={() => updateSubPanelInMdb(mIdx, safeSIdx, 'temperature', 'normal')}
-                                />
-                                <span>✓ ปกติ</span>
-                              </label>
-                              <label className="radio-opt">
-                                <input
-                                  type="radio"
-                                  name={`temp_sp_${mIdx}_${safeSIdx}`}
-                                  checked={currentPanel.temperature === 'abnormal'}
-                                  onChange={() => updateSubPanelInMdb(mIdx, safeSIdx, 'temperature', 'abnormal')}
-                                />
-                                <span>✕ ผิดปกติ</span>
-                              </label>
-                            </div>
-                          </div>
-
-                          <h5 className="group-sub-title" style={{ marginTop: 16 }}>รายการอื่นๆ (แผงย่อย)</h5>
-                          <div className="field" style={{ marginBottom: 8 }}>
-                            <input
-                              type="text"
-                              placeholder="อื่นๆ (ระบุ)..."
-                              value={currentPanel.otherText || ''}
-                              onChange={(e) => updateSubPanelInMdb(mIdx, safeSIdx, 'otherText', e.target.value)}
-                            />
-                          </div>
-                          <ChecklistRow title="- รายการแผงย่อยอื่นๆ" item={currentPanel.other} onChange={(it) => updateSubPanelInMdb(mIdx, safeSIdx, 'other', it)} />
-                        </div>
-                      )}
-
-                      {/* Bottom Add SubPanel Button */}
-                      <div className="subgroup-bottom-add-bar">
-                        <button type="button" className="btn-add-mini-bottom" onClick={() => addSubPanelToMdb(mIdx)}>
-                          + เพิ่มแผงย่อยชุดใหม่
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* ── บริภัณฑ์ไฟฟ้าอื่นๆ ในอาคารนี้ ── */}
-                    <div className="subgroup-card">
-                      <div className="subgroup-hdr-flex">
-                        <div>
-                          <h3 className="subgroup-title">บริภัณฑ์ไฟฟ้าอื่นๆ</h3>
-                          <p className="subgroup-desc">เช่น มอเตอร์, ตู้เย็น/เครื่องทำน้ำดื่ม, เครื่องเชื่อม ภายใต้อาคารนี้</p>
-                        </div>
-                        <button type="button" className="btn-add-mini" onClick={() => addOtherEquipmentToMdb(mIdx)}>
-                          + เพิ่มบริภัณฑ์ไฟฟ้า
-                        </button>
-                      </div>
-
-                      {equips.length > 0 ? (
-                        <ItemSwitcher
-                          label="เลือกบริภัณฑ์ไฟฟ้าในอาคารนี้"
-                          items={equips}
-                          currentIndex={safeEIdx}
-                          onSelect={setActiveEquipIdx}
-                          onAdd={() => addOtherEquipmentToMdb(mIdx)}
-                          addLabel="+ เพิ่มบริภัณฑ์ไฟฟ้า"
-                          onDuplicate={(eIdx) => addOtherEquipmentToMdb(mIdx, eIdx)}
-                          duplicateLabel="📋 คัดลอกรายการนี้"
-                          onDelete={(eIdx) => removeOtherEquipmentFromMdb(mIdx, eIdx)}
-                          deleteLabel="ลบบริภัณฑ์นี้"
-                          canDelete={equips.length > 0}
-                          badgeText={`รายการที่ ${safeEIdx + 1} จาก ${equips.length}`}
-                          renderOptionLabel={(eq, i) => `บริภัณฑ์ที่ ${i + 1}${eq.name ? ' : ' + eq.name : ''}`}
-                        />
-                      ) : (
-                        <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(15, 23, 42, 0.5)', border: '1px dashed rgba(148, 163, 184, 0.35)', color: '#94a3b8', fontSize: 13 }}>
-                          ไม่มีบริภัณฑ์ไฟฟ้าอื่นๆ ในตู้นี้ (จะไม่แสดงตารางบริภัณฑ์อื่นๆ ในรายงาน PDF) — กด &ldquo;+ เพิ่มบริภัณฑ์ไฟฟ้า&rdquo; หากต้องการเพิ่ม
-                        </div>
-                      )}
-
-                      {currentEquip && (
-                        <div key={currentEquip.id || safeEIdx} className="nested-item-box">
-                          <div className="nested-item-hdr">
-                            <span className="nested-item-badge">บริภัณฑ์ที่ {safeEIdx + 1}</span>
-                            {equips.length > 0 && (
-                              <button type="button" className="btn-del-mini" onClick={() => removeOtherEquipmentFromMdb(mIdx, safeEIdx)}>
-                                🗑 ลบรายการนี้
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="field">
-                            <label>ชื่อบริภัณฑ์ไฟฟ้า</label>
-                            <input
-                              type="text"
-                              placeholder="เช่น มอเตอร์ปั๊มน้ำ, ตู้เย็น, แอร์, เครื่องเชื่อม..."
-                              value={currentEquip.name || ''}
-                              onChange={(e) => updateOtherEquipmentInMdb(mIdx, safeEIdx, 'name', e.target.value)}
-                            />
-                          </div>
-
-                          <ChecklistRow title="การติดตั้ง" item={currentEquip.installation} onChange={(it) => updateOtherEquipmentInMdb(mIdx, safeEIdx, 'installation', it)} />
-                          <ChecklistRow title="สภาพภายนอก" item={currentEquip.external} onChange={(it) => updateOtherEquipmentInMdb(mIdx, safeEIdx, 'external', it)} />
-
-                          <h5 className="group-sub-title" style={{ marginTop: 16 }}>รายการอื่นๆ (บริภัณฑ์ไฟฟ้า)</h5>
-                          <div className="field" style={{ marginTop: 8 }}>
-                            <input
-                              type="text"
-                              placeholder="อื่นๆ (ระบุ)..."
-                              value={currentEquip.otherText || ''}
-                              onChange={(e) => updateOtherEquipmentInMdb(mIdx, safeEIdx, 'otherText', e.target.value)}
-                            />
-                          </div>
-                          <ChecklistRow title="- สภาพรายการอื่นๆ" item={currentEquip.other} onChange={(it) => updateOtherEquipmentInMdb(mIdx, safeEIdx, 'other', it)} />
-                        </div>
-                      )}
-
-                      {/* Bottom Add Equipment Button */}
-                      <div className="subgroup-bottom-add-bar">
-                        <button type="button" className="btn-add-mini-bottom" onClick={() => addOtherEquipmentToMdb(mIdx)}>
-                          + เพิ่มบริภัณฑ์ไฟฟ้าชุดใหม่
-                        </button>
-                      </div>
-                    </div>
                   </div>
                 );
               })()}
@@ -3834,6 +3625,506 @@ function ElectricalAnnualInner() {
               <div className="cat-bottom-nav">
                 <button type="button" className="btn-secondary" onClick={() => setCatTab('transformer')}>
                   ‹ ก่อนหน้า: หม้อแปลงไฟฟ้า
+                </button>
+                <button type="button" className="btn-primary" onClick={() => setCatTab('db')}>
+                  ถัดไป: แผงย่อย (DB) ›
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ════ หมวดที่ ๔: แผงย่อย (Distribution Board - DB) ════ */}
+          {catTab === 'db' && (
+            <div className="section-block">
+              {(() => {
+                const msbList = data.mainSwitchboards || [];
+                const safeDbMdbIdx = Math.min(selectedMdbForDb, Math.max(0, msbList.length - 1));
+                const currentMdb = msbList[safeDbMdbIdx];
+                const panels = currentMdb?.subPanels || [];
+                const safeSIdx = Math.min(activeSubPanelIdx, Math.max(0, panels.length - 1));
+                const currentPanel = panels[safeSIdx];
+
+                return (
+                  <>
+                    <div className="section-block__hdr">
+                      <div>
+                        <h2 className="section-block__title">แผงย่อย (Distribution Board - DB)</h2>
+                        <p className="section-block__sub">
+                          แผงวงจรย่อยที่รับไฟจากตู้เมนสวิตช์ (MDB) สามารถเลือกตู้เมนสวิตช์ต้นทางและเพิ่ม/ลบแผงย่อยได้อิสระ
+                        </p>
+                      </div>
+                      {currentMdb && (
+                        <button type="button" className="btn-add-item" onClick={() => addSubPanelToMdb(safeDbMdbIdx)}>
+                          + เพิ่มแผงย่อย (DB)
+                        </button>
+                      )}
+                    </div>
+
+                    {/* เลือกตู้เมนสวิตช์ (MDB) ต้นทาง */}
+                    <div className="mdb-cascading-panel">
+                      <div className="mcs-banner-title">
+                        <span className="mcs-main-icon">⚡</span>
+                        <div>
+                          <h3 className="mcs-title">รับจากเมนสวิตช์ (MDB)</h3>
+                          <p className="mcs-sub">เลือกตู้เมนสวิตช์ต้นทางเพื่อดูหรือเพิ่มรายการแผงย่อย (DB) ที่ต่อแยกออกมา</p>
+                        </div>
+                      </div>
+
+                      <div className="mcs-steps-container">
+                        <div className="mcs-step-box">
+                          <div className="mcs-step-hdr">
+                            <span className="mcs-step-badge">เชื่อมโยง MDB</span>
+                            <span className="mcs-step-label">⚡ รับจากเมนสวิตช์ (MDB)</span>
+                          </div>
+                          {msbList.length > 0 ? (
+                            <div className="mcs-select-row">
+                              <div className="mcs-select-wrapper">
+                                <select
+                                  className="mcs-select"
+                                  value={safeDbMdbIdx}
+                                  onChange={(e) => {
+                                    setSelectedMdbForDb(Number(e.target.value));
+                                    setActiveSubPanelIdx(0);
+                                  }}
+                                >
+                                  {msbList.map((m, idx) => (
+                                    <option key={m.id || idx} value={idx}>
+                                      {getMdbDisplayName(m)} — [มี {m.subPanels?.length || 0} แผงย่อย]
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <button
+                                type="button"
+                                className="mcs-btn-action"
+                                onClick={() => setCatTab('mdb')}
+                                title="ไปจัดการรายการตู้เมนสวิตช์ (MDB)"
+                              >
+                                → ไปจัดการตู้ MDB
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="mcs-empty-balloon">
+                              <span className="mcs-empty-icon">⚠️</span>
+                              <div className="mcs-empty-text">
+                                <span>ยังไม่มีตู้เมนสวิตช์ (MDB)</span>
+                                <small>กรุณาเพิ่มตู้เมนสวิตช์ก่อน เพื่อเชื่อมโยงแผงย่อย (DB)</small>
+                              </div>
+                              <button type="button" className="mcs-btn-create-first" onClick={() => setCatTab('mdb')}>
+                                → ไปเพิ่มตู้ MDB
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {currentMdb && (
+                      <div className="subgroup-card">
+                        <div className="subgroup-hdr-flex">
+                          <div>
+                            <h3 className="subgroup-title">แผงย่อย (DB) — รับจาก {getMdbDisplayName(currentMdb)}</h3>
+                            <p className="subgroup-desc">แผงวงจรย่อยที่ต่อแยกจาก {getMdbDisplayName(currentMdb)}</p>
+                          </div>
+                          <button type="button" className="btn-add-mini" onClick={() => addSubPanelToMdb(safeDbMdbIdx)}>
+                            + เพิ่มแผงย่อย (DB)
+                          </button>
+                        </div>
+
+                        {panels.length > 0 ? (
+                          <ItemSwitcher
+                            label="เลือกแผงย่อย (DB) ของตู้นี้"
+                            items={panels}
+                            currentIndex={safeSIdx}
+                            onSelect={setActiveSubPanelIdx}
+                            onAdd={() => addSubPanelToMdb(safeDbMdbIdx)}
+                            addLabel="+ เพิ่มแผงย่อย (DB)"
+                            onDuplicate={(sIdx) => addSubPanelToMdb(safeDbMdbIdx, sIdx)}
+                            duplicateLabel="📋 คัดลอกแผงนี้"
+                            onDelete={(sIdx) => removeSubPanelFromMdb(safeDbMdbIdx, sIdx)}
+                            deleteLabel="ลบแผงย่อยนี้"
+                            canDelete={panels.length > 0}
+                            badgeText={`แผงที่ ${safeSIdx + 1} จาก ${panels.length}`}
+                            renderOptionLabel={(sp, i) => `แผงย่อยที่ ${sp.no || i + 1}${sp.location ? ' - ' + sp.location : ''}`}
+                          />
+                        ) : (
+                          <div style={{ padding: '14px 16px', borderRadius: 10, background: 'rgba(15, 23, 42, 0.5)', border: '1px dashed rgba(148, 163, 184, 0.35)', color: '#94a3b8', fontSize: 13 }}>
+                            ยังไม่มีแผงย่อย (DB) สำหรับ {getMdbDisplayName(currentMdb)} (จะไม่แสดงตารางแผงย่อยในรายงาน PDF) — กด &ldquo;+ เพิ่มแผงย่อย (DB)&rdquo; หากต้องการเพิ่ม
+                          </div>
+                        )}
+
+                        {currentPanel && (
+                          <div key={currentPanel.id || `${safeDbMdbIdx}_${safeSIdx}`} className="nested-item-box">
+                            <div className="nested-item-hdr">
+                              <span className="nested-item-badge">แผงย่อยที่ {currentPanel.no || safeSIdx + 1}</span>
+                              {panels.length > 0 && (
+                                <button type="button" className="btn-del-mini" onClick={() => removeSubPanelFromMdb(safeDbMdbIdx, safeSIdx)}>
+                                  🗑 ลบแผงนี้
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="field" style={{ marginBottom: 14 }}>
+                              <label className="field-label-highlight">⚡ รับจากเมนสวิตช์ (MDB)</label>
+                              <select
+                                className="select-highlight"
+                                value={safeDbMdbIdx}
+                                onChange={(e) => moveSubPanelToMdb(safeDbMdbIdx, safeSIdx, Number(e.target.value))}
+                              >
+                                {msbList.map((m, idx) => (
+                                  <option key={m.id || idx} value={idx}>
+                                    {getMdbDisplayName(m)}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div className="field-grid field-grid--3">
+                              <div className="field">
+                                <label>แผงย่อยที่</label>
+                                <input
+                                  type="text"
+                                  placeholder="เช่น DB-1, LP-2..."
+                                  value={currentPanel.no}
+                                  onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'no', e.target.value)}
+                                />
+                              </div>
+                              <div className="field">
+                                <label>ตำแหน่ง / พื้นที่ติดตั้ง</label>
+                                <input
+                                  type="text"
+                                  placeholder="เช่น ชั้น 2 โซน A..."
+                                  value={currentPanel.location}
+                                  onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'location', e.target.value)}
+                                />
+                              </div>
+                              <div className="field">
+                                <label>การติดตั้ง</label>
+                                <select
+                                  value={currentPanel.locationType}
+                                  onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'locationType', e.target.value)}
+                                >
+                                  <option value="indoor">ภายในอาคาร</option>
+                                  <option value="outdoor">ภายนอกอาคาร</option>
+                                  <option value="other">อื่นๆ</option>
+                                </select>
+                              </div>
+                            </div>
+
+                            <h5 className="group-sub-title" style={{ marginTop: 14 }}>รายการตรวจสอบสภาพแผงย่อย</h5>
+                            <ChecklistRow title="- สภาพทั่วไป" item={currentPanel.items.generalCondition} onChange={(it) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'items', { ...currentPanel.items, generalCondition: it })} />
+                            <ChecklistRow title="- จุดต่อสาย และจุดต่อบัสบาร์" item={currentPanel.items.busbarJoints} onChange={(it) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'items', { ...currentPanel.items, busbarJoints: it })} />
+                            <ChecklistRow title="- ที่ว่างเพื่อปฏิบัติงานที่จุดติดตั้งแผงย่อย" item={currentPanel.items.workingSpace} onChange={(it) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'items', { ...currentPanel.items, workingSpace: it })} />
+                            <ChecklistRow title="- แสงสว่างเหนือที่ว่างเพื่อปฏิบัติงาน" item={currentPanel.items.lighting} onChange={(it) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'items', { ...currentPanel.items, lighting: it })} />
+                            <ChecklistRow title="- การต่อฝาก" item={currentPanel.items.bonding} onChange={(it) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'items', { ...currentPanel.items, bonding: it })} />
+                            <ChecklistRow title="- การป้องกันส่วนสัมผัสที่มีไฟฟ้า" item={currentPanel.items.livePartProtection} onChange={(it) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'items', { ...currentPanel.items, livePartProtection: it })} />
+
+                            <h5 className="group-sub-title" style={{ marginTop: 16 }}>เครื่องป้องกันกระแสเกินของแผงย่อย</h5>
+                            <div className="field-grid field-grid--3">
+                              <div className="field">
+                                <label>ชนิด</label>
+                                <input
+                                  type="text"
+                                  value={currentPanel.overcurrentProtection?.type || ''}
+                                  onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, type: e.target.value })}
+                                />
+                              </div>
+                              <div className="field">
+                                <label>IC (kA)</label>
+                                <input
+                                  type="text"
+                                  value={currentPanel.overcurrentProtection?.icKa || ''}
+                                  onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, icKa: e.target.value })}
+                                />
+                              </div>
+                              <div className="field">
+                                <label>แรงดัน (V)</label>
+                                <input
+                                  type="text"
+                                  value={currentPanel.overcurrentProtection?.volt || ''}
+                                  onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, volt: e.target.value })}
+                                />
+                              </div>
+                              <div className="field">
+                                <label>พิกัดกระแส AT (A)</label>
+                                <input
+                                  type="text"
+                                  value={currentPanel.overcurrentProtection?.atAmp || ''}
+                                  onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, atAmp: e.target.value })}
+                                />
+                              </div>
+                              <div className="field">
+                                <label>AF (A)</label>
+                                <input
+                                  type="text"
+                                  value={currentPanel.overcurrentProtection?.afAmp || ''}
+                                  onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'overcurrentProtection', { ...currentPanel.overcurrentProtection, afAmp: e.target.value })}
+                                />
+                              </div>
+                            </div>
+
+                            <h5 className="group-sub-title" style={{ marginTop: 16 }}>สายดินของแผงย่อย</h5>
+                            <div className="field-row" style={{ margin: '8px 0' }}>
+                              <input
+                                type="text"
+                                placeholder="ชนิดสายดิน..."
+                                value={currentPanel.grounding?.wireType || ''}
+                                onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'grounding', { ...currentPanel.grounding, wireType: e.target.value })}
+                              />
+                              <input
+                                type="text"
+                                placeholder="ขนาด (mm²)..."
+                                value={currentPanel.grounding?.wireSize || ''}
+                                onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'grounding', { ...currentPanel.grounding, wireSize: e.target.value })}
+                              />
+                            </div>
+                            <ChecklistRow title="- สภาพสายดินและจุดต่อ" item={currentPanel.grounding} onChange={(it) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'grounding', { ...currentPanel.grounding, ...it })} />
+
+                            <div className="field" style={{ marginTop: 12 }}>
+                              <label style={{ fontWeight: 700 }}>อุณหภูมิของอุปกรณ์</label>
+                              <div className="radio-group-box">
+                                <label className="radio-opt">
+                                  <input
+                                    type="radio"
+                                    name={`temp_sp_${safeDbMdbIdx}_${safeSIdx}`}
+                                    checked={currentPanel.temperature === 'normal'}
+                                    onChange={() => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'temperature', 'normal')}
+                                  />
+                                  <span>✓ ปกติ</span>
+                                </label>
+                                <label className="radio-opt">
+                                  <input
+                                    type="radio"
+                                    name={`temp_sp_${safeDbMdbIdx}_${safeSIdx}`}
+                                    checked={currentPanel.temperature === 'abnormal'}
+                                    onChange={() => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'temperature', 'abnormal')}
+                                  />
+                                  <span>✕ ผิดปกติ</span>
+                                </label>
+                              </div>
+                            </div>
+
+                            <h5 className="group-sub-title" style={{ marginTop: 16 }}>รายการอื่นๆ (แผงย่อย)</h5>
+                            <div className="field" style={{ marginBottom: 8 }}>
+                              <input
+                                type="text"
+                                placeholder="อื่นๆ (ระบุ)..."
+                                value={currentPanel.otherText || ''}
+                                onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'otherText', e.target.value)}
+                              />
+                            </div>
+                            <ChecklistRow title="- รายการแผงย่อยอื่นๆ" item={currentPanel.other} onChange={(it) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'other', it)} />
+                          </div>
+                        )}
+
+                        <div className="subgroup-bottom-add-bar">
+                          <button type="button" className="btn-add-mini-bottom" onClick={() => addSubPanelToMdb(safeDbMdbIdx)}>
+                            + เพิ่มแผงย่อยชุดใหม่
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+
+              <div className="cat-bottom-nav">
+                <button type="button" className="btn-secondary" onClick={() => setCatTab('mdb')}>
+                  ‹ ก่อนหน้า: ตู้เมนสวิตช์
+                </button>
+                <button type="button" className="btn-primary" onClick={() => setCatTab('equip')}>
+                  ถัดไป: บริภัณฑ์ไฟฟ้าอื่นๆ ›
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ════ หมวดที่ ๕: บริภัณฑ์ไฟฟ้าอื่นๆ ════ */}
+          {catTab === 'equip' && (
+            <div className="section-block">
+              {(() => {
+                const msbList = data.mainSwitchboards || [];
+                const safeEquipMdbIdx = Math.min(selectedMdbForEquip, Math.max(0, msbList.length - 1));
+                const currentMdb = msbList[safeEquipMdbIdx];
+                const equips = currentMdb?.otherEquipments || [];
+                const safeEIdx = Math.min(activeEquipIdx, Math.max(0, equips.length - 1));
+                const currentEquip = equips[safeEIdx];
+
+                return (
+                  <>
+                    <div className="section-block__hdr">
+                      <div>
+                        <h2 className="section-block__title">บริภัณฑ์ไฟฟ้าอื่นๆ</h2>
+                        <p className="section-block__sub">
+                          เช่น มอเตอร์, ตู้เย็น/เครื่องทำน้ำดื่ม, เครื่องเชื่อม โดยเชื่อมโยงกับตู้เมนสวิตช์ (MDB) ประจำอาคาร
+                        </p>
+                      </div>
+                      {currentMdb && (
+                        <button type="button" className="btn-add-item" onClick={() => addOtherEquipmentToMdb(safeEquipMdbIdx)}>
+                          + เพิ่มบริภัณฑ์ไฟฟ้า
+                        </button>
+                      )}
+                    </div>
+
+                    {/* เลือกตู้เมนสวิตช์ (MDB) ต้นทาง */}
+                    <div className="mdb-cascading-panel">
+                      <div className="mcs-banner-title">
+                        <span className="mcs-main-icon">⚡</span>
+                        <div>
+                          <h3 className="mcs-title">รับจากเมนสวิตช์ (MDB)</h3>
+                          <p className="mcs-sub">เลือกตู้เมนสวิตช์ / อาคารต้นทางเพื่อดูหรือเพิ่มรายการบริภัณฑ์ไฟฟ้าอื่นๆ</p>
+                        </div>
+                      </div>
+
+                      <div className="mcs-steps-container">
+                        <div className="mcs-step-box">
+                          <div className="mcs-step-hdr">
+                            <span className="mcs-step-badge">เชื่อมโยง MDB</span>
+                            <span className="mcs-step-label">⚡ รับจากเมนสวิตช์ (MDB)</span>
+                          </div>
+                          {msbList.length > 0 ? (
+                            <div className="mcs-select-row">
+                              <div className="mcs-select-wrapper">
+                                <select
+                                  className="mcs-select"
+                                  value={safeEquipMdbIdx}
+                                  onChange={(e) => {
+                                    setSelectedMdbForEquip(Number(e.target.value));
+                                    setActiveEquipIdx(0);
+                                  }}
+                                >
+                                  {msbList.map((m, idx) => (
+                                    <option key={m.id || idx} value={idx}>
+                                      {getMdbDisplayName(m)} — [มี {m.otherEquipments?.length || 0} รายการ]
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <button
+                                type="button"
+                                className="mcs-btn-action"
+                                onClick={() => setCatTab('mdb')}
+                                title="ไปจัดการรายการตู้เมนสวิตช์ (MDB)"
+                              >
+                                → ไปจัดการตู้ MDB
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="mcs-empty-balloon">
+                              <span className="mcs-empty-icon">⚠️</span>
+                              <div className="mcs-empty-text">
+                                <span>ยังไม่มีตู้เมนสวิตช์ (MDB)</span>
+                                <small>กรุณาเพิ่มตู้เมนสวิตช์ก่อน เพื่อเชื่อมโยงบริภัณฑ์ไฟฟ้าอื่นๆ</small>
+                              </div>
+                              <button type="button" className="mcs-btn-create-first" onClick={() => setCatTab('mdb')}>
+                                → ไปเพิ่มตู้ MDB
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {currentMdb && (
+                      <div className="subgroup-card">
+                        <div className="subgroup-hdr-flex">
+                          <div>
+                            <h3 className="subgroup-title">บริภัณฑ์ไฟฟ้าอื่นๆ — รับจาก {getMdbDisplayName(currentMdb)}</h3>
+                            <p className="subgroup-desc">บริภัณฑ์ไฟฟ้าที่รับไฟจาก {getMdbDisplayName(currentMdb)}</p>
+                          </div>
+                          <button type="button" className="btn-add-mini" onClick={() => addOtherEquipmentToMdb(safeEquipMdbIdx)}>
+                            + เพิ่มบริภัณฑ์ไฟฟ้า
+                          </button>
+                        </div>
+
+                        {equips.length > 0 ? (
+                          <ItemSwitcher
+                            label="เลือกบริภัณฑ์ไฟฟ้าของตู้นี้"
+                            items={equips}
+                            currentIndex={safeEIdx}
+                            onSelect={setActiveEquipIdx}
+                            onAdd={() => addOtherEquipmentToMdb(safeEquipMdbIdx)}
+                            addLabel="+ เพิ่มบริภัณฑ์ไฟฟ้า"
+                            onDuplicate={(eIdx) => addOtherEquipmentToMdb(safeEquipMdbIdx, eIdx)}
+                            duplicateLabel="📋 คัดลอกรายการนี้"
+                            onDelete={(eIdx) => removeOtherEquipmentFromMdb(safeEquipMdbIdx, eIdx)}
+                            deleteLabel="ลบบริภัณฑ์นี้"
+                            canDelete={equips.length > 0}
+                            badgeText={`รายการที่ ${safeEIdx + 1} จาก ${equips.length}`}
+                            renderOptionLabel={(eq, i) => `บริภัณฑ์ที่ ${i + 1}${eq.name ? ' : ' + eq.name : ''}`}
+                          />
+                        ) : (
+                          <div style={{ padding: '14px 16px', borderRadius: 10, background: 'rgba(15, 23, 42, 0.5)', border: '1px dashed rgba(148, 163, 184, 0.35)', color: '#94a3b8', fontSize: 13 }}>
+                            ยังไม่มีบริภัณฑ์ไฟฟ้าอื่นๆ สำหรับ {getMdbDisplayName(currentMdb)} (จะไม่แสดงตารางบริภัณฑ์อื่นๆ ในรายงาน PDF) — กด &ldquo;+ เพิ่มบริภัณฑ์ไฟฟ้า&rdquo; หากต้องการเพิ่ม
+                          </div>
+                        )}
+
+                        {currentEquip && (
+                          <div key={currentEquip.id || `${safeEquipMdbIdx}_${safeEIdx}`} className="nested-item-box">
+                            <div className="nested-item-hdr">
+                              <span className="nested-item-badge">บริภัณฑ์ที่ {safeEIdx + 1}</span>
+                              {equips.length > 0 && (
+                                <button type="button" className="btn-del-mini" onClick={() => removeOtherEquipmentFromMdb(safeEquipMdbIdx, safeEIdx)}>
+                                  🗑 ลบรายการนี้
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="field" style={{ marginBottom: 14 }}>
+                              <label className="field-label-highlight">⚡ รับจากเมนสวิตช์ (MDB)</label>
+                              <select
+                                className="select-highlight"
+                                value={safeEquipMdbIdx}
+                                onChange={(e) => moveOtherEquipmentToMdb(safeEquipMdbIdx, safeEIdx, Number(e.target.value))}
+                              >
+                                {msbList.map((m, idx) => (
+                                  <option key={m.id || idx} value={idx}>
+                                    {getMdbDisplayName(m)}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div className="field">
+                              <label>ชื่อบริภัณฑ์ไฟฟ้า</label>
+                              <input
+                                type="text"
+                                placeholder="เช่น มอเตอร์ปั๊มน้ำ, ตู้เย็น, แอร์, เครื่องเชื่อม..."
+                                value={currentEquip.name || ''}
+                                onChange={(e) => updateOtherEquipmentInMdb(safeEquipMdbIdx, safeEIdx, 'name', e.target.value)}
+                              />
+                            </div>
+
+                            <ChecklistRow title="การติดตั้ง" item={currentEquip.installation} onChange={(it) => updateOtherEquipmentInMdb(safeEquipMdbIdx, safeEIdx, 'installation', it)} />
+                            <ChecklistRow title="สภาพภายนอก" item={currentEquip.external} onChange={(it) => updateOtherEquipmentInMdb(safeEquipMdbIdx, safeEIdx, 'external', it)} />
+
+                            <h5 className="group-sub-title" style={{ marginTop: 16 }}>รายการอื่นๆ (บริภัณฑ์ไฟฟ้า)</h5>
+                            <div className="field" style={{ marginTop: 8 }}>
+                              <input
+                                type="text"
+                                placeholder="อื่นๆ (ระบุ)..."
+                                value={currentEquip.otherText || ''}
+                                onChange={(e) => updateOtherEquipmentInMdb(safeEquipMdbIdx, safeEIdx, 'otherText', e.target.value)}
+                              />
+                            </div>
+                            <ChecklistRow title="- สภาพรายการอื่นๆ" item={currentEquip.other} onChange={(it) => updateOtherEquipmentInMdb(safeEquipMdbIdx, safeEIdx, 'other', it)} />
+                          </div>
+                        )}
+
+                        <div className="subgroup-bottom-add-bar">
+                          <button type="button" className="btn-add-mini-bottom" onClick={() => addOtherEquipmentToMdb(safeEquipMdbIdx)}>
+                            + เพิ่มบริภัณฑ์ไฟฟ้าชุดใหม่
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+
+              <div className="cat-bottom-nav">
+                <button type="button" className="btn-secondary" onClick={() => setCatTab('db')}>
+                  ‹ ก่อนหน้า: แผงย่อย (DB)
                 </button>
                 <button type="button" className="btn-primary" onClick={() => setStep(4)}>
                   ถัดไป: สรุปผล & บันทึก ›
@@ -4723,13 +5014,13 @@ function ElectricalAnnualInner() {
             padding: 5px;
           }
           .cat-subnav-pills {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            display: flex;
+            flex-wrap: wrap;
             gap: 5px;
           }
           .cat-tab-btn {
-            width: 100%;
-            min-width: 0;
+            flex: 1 1 calc(33.333% - 5px);
+            min-width: 100px;
             padding: 8px 6px;
             border-radius: 10px;
             gap: 5px;
@@ -5814,7 +6105,7 @@ function ElectricalAnnualInner() {
           }
         }
       
-        /* ── Subcategory Tabs Bar (3 หมวดหลัก — เข้าธีมเมนูหลัก) ── */
+        /* ── Subcategory Tabs Bar (5 หมวดหลัก — เข้าธีมเมนูหลัก) ── */
         .cat-subnav-box {
           margin-bottom: 20px;
           background: rgba(17, 29, 50, 0.9);
@@ -5825,7 +6116,7 @@ function ElectricalAnnualInner() {
         }
         .cat-subnav-pills {
           display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-template-columns: repeat(5, minmax(0, 1fr));
           gap: 6px;
         }
         .cat-tab-btn {
@@ -5902,6 +6193,42 @@ function ElectricalAnnualInner() {
           border: 1px solid rgba(199, 210, 254, 0.4) !important;
           color: #ffffff !important;
           box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35) !important;
+        }
+        /* Tab 4: แผงย่อย (DB) — Emerald */
+        .cat-tab-btn--db {
+          background: rgba(23, 35, 64, 0.65) !important;
+          border: 1px solid rgba(16, 185, 129, 0.28) !important;
+          color: #6ee7b7 !important;
+          box-shadow: none !important;
+        }
+        .cat-tab-btn--db:hover:not(.cat-tab-btn--active) {
+          background: rgba(16, 185, 129, 0.16) !important;
+          border-color: rgba(52, 211, 153, 0.45) !important;
+          color: #ffffff !important;
+        }
+        .cat-tab-btn--db.cat-tab-btn--active {
+          background: linear-gradient(135deg, #065f46 0%, #10b981 100%) !important;
+          border: 1px solid rgba(167, 243, 208, 0.4) !important;
+          color: #ffffff !important;
+          box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+        }
+        /* Tab 5: บริภัณฑ์ไฟฟ้าอื่นๆ — Cyan/Teal */
+        .cat-tab-btn--equip {
+          background: rgba(23, 35, 64, 0.65) !important;
+          border: 1px solid rgba(6, 182, 212, 0.28) !important;
+          color: #67e8f9 !important;
+          box-shadow: none !important;
+        }
+        .cat-tab-btn--equip:hover:not(.cat-tab-btn--active) {
+          background: rgba(6, 182, 212, 0.16) !important;
+          border-color: rgba(34, 211, 238, 0.45) !important;
+          color: #ffffff !important;
+        }
+        .cat-tab-btn--equip.cat-tab-btn--active {
+          background: linear-gradient(135deg, #155e75 0%, #0891b2 100%) !important;
+          border: 1px solid rgba(165, 243, 252, 0.4) !important;
+          color: #ffffff !important;
+          box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35) !important;
         }
         .cat-tab-icon {
           font-size: 16px;
