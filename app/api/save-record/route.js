@@ -33,10 +33,10 @@ export async function POST(request) {
 
     // Option A: session (records object)
     if (body.records) {
-      const { date, records, type = 'fpg', building = '', floor = '', originalFilename = null } = body;
+      const { date, records, type = 'fpg', building = '', floor = '', originalFilename = null, overwriteExisting = false } = body;
       if (!date || !records) return NextResponse.json({ error: 'ต้องระบุ date และ records' }, { status: 400 });
 
-      const result = await saveInspectionRecord('__session__', date, { date, type, records }, type, building, floor, originalFilename);
+      const result = await saveInspectionRecord('__session__', date, { date, type, records }, type, building, floor, originalFilename, Boolean(overwriteExisting));
 
       // บันทึก edit log ถ้ามี editReason (top-level หรือใน records)
       const editReason = body.editReason || records?.editReason || null;

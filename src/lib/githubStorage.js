@@ -111,14 +111,22 @@ async function loadSessionByDate(date, type = 'fpg', building = '', floor = '') 
  *  originalFilename = stem ของไฟล์ที่กำลัง edit (ไม่มี .json)
  *  ถ้า path ใหม่ != path เดิม และ path ใหม่มีไฟล์อยู่แล้ว → ใช้ชื่อ <stem>_edited-from-<origDate>.json
  */
-async function saveSessionByDate(date, dayData, type = 'fpg', building = '', floor = '', originalFilename = null) {
+async function saveSessionByDate(date, dayData, type = 'fpg', building = '', floor = '', originalFilename = null, overwriteExisting = false) {
   const { owner, repo, branch } = cfg();
   await ensureDataBranch();
 
   let targetPath = datePath(date, type, building, floor);
 
-  // ถ้ามี originalFilename ให้เช็คว่า path เปลี่ยนไปไหม
-  if (originalFilename) {
+  // ถ้าเลือกบันทึกทับไฟล์เดิมโดยตรง ให้เขียนทับ path เดิมทันที
+  if (overwriteExisting && originalFilename) {
+    const origParts = originalFilename.split('_');
+    const origType  = origParts[0] || type;
+    const origDate  = origParts[1] || '';
+    const origYM    = origDate.slice(0, 7);
+    if (origType && origYM) {
+      targetPath = `data/inspections/${origType}/${origYM}/${originalFilename}.json`;
+    }
+  } else if (originalFilename) {
     const origParts  = originalFilename.split('_');
     const origType   = origParts[0] || type;
     const origDate   = origParts[1] || '';
@@ -167,14 +175,14 @@ async function saveSessionByDate(date, dayData, type = 'fpg', building = '', flo
 }
 
 /** บันทึกข้อมูลเครื่องเดียว (merge เข้ากับ records ที่มีอยู่) */
-async function saveInspectionRecord(machineId, date, machineData, type = 'fpg', building = '', floor = '', originalFilename = null) {
+async function saveInspectionRecord(machineId, date, machineData, type = 'fpg', building = '', floor = '', originalFilename = null, overwriteExisting = false) {
   const existing = await loadSessionByDate(date, type, building, floor).catch(() => null);
   const dayData = existing || { date, type, records: {} };
   if (machineId === '__session__') {
-    return saveSessionByDate(date, { ...machineData, type }, type, building, floor, originalFilename);
+    return saveSessionByDate(date, { ...machineData, type }, type, building, floor, originalFilename, overwriteExisting);
   }
   dayData.records[machineId] = machineData;
-  return saveSessionByDate(date, dayData, type, building, floor, originalFilename);
+  return saveSessionByDate(date, dayData, type, building, floor, originalFilename, overwriteExisting);
 }
 
 /**
@@ -350,7 +358,7 @@ async function saveFileViaGitTrees(owner, repo, branch, filePath, data, message)
   const updateRes = await ghReq(`/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sha: newCommitSha, force: true }),
+    body: JSON.stringify({ sha: newCommitSha, force: false }),
   });
   if (!updateRes.ok) {
     const txt = await updateRes.text();
@@ -416,7 +424,7 @@ async function deleteFilesViaGitTrees(owner, repo, branch, filePaths, message) {
   const updateRes = await ghReq(`/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sha: newCommitSha, force: true }),
+    body: JSON.stringify({ sha: newCommitSha, force: false }),
   });
   if (!updateRes.ok) {
     const txt = await updateRes.text();

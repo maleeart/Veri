@@ -26,6 +26,39 @@ const getMdbDisplayName = (msb) => {
   return bld ? `ตู้ MDB ${bld}` : 'ตู้ MDB (ยังไม่ระบุอาคาร)';
 };
 
+const formatElecRecordLabel = (rec) => {
+  if (!rec) return '';
+  const yr = parseInt(rec.date?.slice(0, 4)) || 0;
+  const bYear = yr ? `พ.ศ. ${yr + 543}` : '';
+  const name = rec.building || rec.filename || 'บริภัณฑ์ไฟฟ้า';
+  return [bYear, name, rec.date ? `(${rec.date})` : ''].filter(Boolean).join(' · ');
+};
+
+const computeNextRevisionNumber = (recordsForYear = []) => {
+  let maxRev = 0;
+  for (const r of recordsForYear) {
+    const candidates = [r?.filename || '', r?.building || ''];
+    for (const txt of candidates) {
+      const m = String(txt).match(/(?:^|[\s_-])R(\d+)$/i);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (!isNaN(n) && n > maxRev) maxRev = n;
+      }
+    }
+  }
+  return maxRev + 1;
+};
+
+const buildRevisionBuildingName = (baseName, revNum) => {
+  const cleaned = String(baseName || 'บริภัณฑ์ไฟฟ้า')
+    .replace(/[/\\:*?"<>|]/g, '')
+    .replace(/(?:[\s_-]+R\d+|[\s_-]+ฉบับที่-\d+)$/i, '')
+    .trim();
+  const suffix = `R${revNum}`;
+  const maxBaseLen = Math.max(1, 30 - suffix.length - 1);
+  return `${cleaned.slice(0, maxBaseLen)}-${suffix}`;
+};
+
 // ── Default Initial Form Data ────────────────────────────────────────────────
 const createDefaultHighVoltage = (idx = 1) => ({
   id: `hv_${Date.now()}_${idx}`,
@@ -814,6 +847,7 @@ function ElectricalAnnualInner() {
   const [allElecRecords, setAllElecRecords] = useState([]);
   const [duplicateModalRecord, setDuplicateModalRecord] = useState(null);
   const [templateModalOffer, setTemplateModalOffer] = useState(null);
+  const [saveConfirmModal, setSaveConfirmModal] = useState(null);
     const [pageStep, setPageStep] = useState(() => (urlIsEdit || urlFilename ? 1 : 0));
   const [isMobile, setIsMobile] = useState(false);
   const [catTab, setCatTab] = useState('hv'); // 'hv' | 'transformer' | 'mdb' | 'db' | 'equip'
@@ -942,10 +976,21 @@ function ElectricalAnnualInner() {
 
   // Year check & proceed logic (used by both Screen 0 proceed button and form year select)
   const handleProceedFromYearSelect = (targetYear) => {
-    // 1. Duplicate check: does targetYear have an existing saved report?
-    const match = allElecRecords.find((r) => r.date?.startsWith(String(targetYear)));
-    if (match) {
-      setDuplicateModalRecord({ year: targetYear, record: match });
+    // 1. Duplicate check: collect ALL existing saved reports for targetYear
+    const matches = allElecRecords.filter((r) => r.date?.startsWith(String(targetYear)));
+    if (matches.length > 0) {
+      const priorRecords = allElecRecords
+        .map((r) => ({ ...r, year: parseInt(r.date?.slice(0, 4)) }))
+        .filter((r) => !isNaN(r.year) && r.year < targetYear)
+        .sort((a, b) => b.year - a.year);
+      const defaultTemplate = priorRecords[0] || matches[0];
+      setDuplicateModalRecord({
+        year: targetYear,
+        records: matches,
+        record: matches[0],
+        selectedFilename: matches[0].filename,
+        templateFilename: defaultTemplate?.filename || matches[0].filename,
+      });
       return;
     }
 
@@ -958,11 +1003,17 @@ function ElectricalAnnualInner() {
     const latestPrior = priorRecords[0] || (allElecRecords.length > 0 ? allElecRecords[0] : null);
     if (latestPrior) {
       const priorYr = parseInt(latestPrior.date?.slice(0, 4)) || latestPrior.year;
-      setTemplateModalOffer({ targetYear, priorRecord: latestPrior, priorYear: priorYr });
+      setTemplateModalOffer({
+        targetYear,
+        priorRecord: latestPrior,
+        priorYear: priorYr,
+        allRecords: allElecRecords,
+        selectedFilename: latestPrior.filename,
+      });
       return;
     }
 
-        // 3. No existing records anywhere -> apply directly and enter form
+    // 3. No existing records anywhere -> apply directly and enter form
     applyYearDirectly(targetYear);
     setPageStep(1);
     setStep(isMobile ? 3 : 1);
@@ -994,13 +1045,16 @@ function ElectricalAnnualInner() {
 
   // Duplicate Modal Handlers
   const handleUseExisting = async (modalData) => {
-    const rec = modalData.record;
+    const rec =
+      (modalData.records || []).find((r) => r.filename === modalData.selectedFilename) ||
+      modalData.record;
+    if (!rec) return;
     const url = rec._path
       ? `/api/inspections?path=${encodeURIComponent(rec._path)}`
       : `/api/inspections?filename=${encodeURIComponent(rec.filename)}`;
     try {
       const res = await fetch(url).then((r) => r.json());
-            if (res?.records?.formData) {
+      if (res?.records?.formData) {
         setData(normalizeFormData(res.records.formData, modalData.year));
         if (res.records.editReason) setEditReason(res.records.editReason);
         setIsEditMode(true);
@@ -1018,31 +1072,34 @@ function ElectricalAnnualInner() {
     setDuplicateModalRecord(null);
   };
 
-    const handleCreateFreshForDuplicateYear = async (modalData) => {
-    const rec = modalData.record;
+  const handleCreateFreshForDuplicateYear = async (modalData) => {
+    const rec =
+      (modalData.records || []).find((r) => r.filename === modalData.selectedFilename) ||
+      modalData.record;
     const existingForYear = allElecRecords.filter((r) => r.date?.startsWith(String(modalData.year)));
-    const revNum = existingForYear.length + 1;
-    const suffix = `ฉบับที่-${revNum}`;
+    const nextRev = computeNextRevisionNumber(existingForYear);
+    const suffix = `R${nextRev}`;
     setFileSuffix(suffix);
 
-    const url = rec._path
-      ? `/api/inspections?path=${encodeURIComponent(rec._path)}`
-      : `/api/inspections?filename=${encodeURIComponent(rec.filename)}`;
-
     let fresh = createInitialState(modalData.year);
-    try {
-      const res = await fetch(url).then((r) => r.json());
-      if (res?.records?.formData) {
-        // ยกข้อมูลผู้ตรวจ & ข้อมูลทั่วไปมาแบบเดิม ส่วนอุปกรณ์เป็นฟอร์มเปล่า
-        fresh = createBlankWithGeneralOnly(res.records.formData, modalData.year);
-      }
-    } catch {}
+    if (rec) {
+      const url = rec._path
+        ? `/api/inspections?path=${encodeURIComponent(rec._path)}`
+        : `/api/inspections?filename=${encodeURIComponent(rec.filename)}`;
+      try {
+        const res = await fetch(url).then((r) => r.json());
+        if (res?.records?.formData) {
+          // ยกข้อมูลผู้ตรวจ & ข้อมูลทั่วไปมาแบบเดิม ส่วนอุปกรณ์เป็นฟอร์มเปล่า
+          fresh = createBlankWithGeneralOnly(res.records.formData, modalData.year);
+        }
+      } catch {}
+    }
 
     setData(fresh);
     setIsEditMode(false);
     setEditFilename(null);
     setSelectedYear(modalData.year);
-    setPrefilledFrom(`ดึงข้อมูลทั่วไปปี พ.ศ. ${modalData.year + 543} (${suffix})`);
+    setPrefilledFrom(`สร้างใหม่ (${suffix}) · ฟอร์มเปล่า`);
     try {
       localStorage.removeItem(DRAFT_KEY);
     } catch {}
@@ -1056,9 +1113,15 @@ function ElectricalAnnualInner() {
     setDuplicateModalRecord(null);
   };
 
-    // Template Offer Modal Handlers
+  // Template Offer Modal Handlers
   const handleApplyTemplate = async (offerData) => {
-    const prior = offerData.priorRecord;
+    const prior =
+      (offerData.allRecords || allElecRecords).find((r) => r.filename === offerData.selectedFilename) ||
+      offerData.priorRecord;
+    if (!prior) return;
+    const priorYr = parseInt(prior.date?.slice(0, 4)) || offerData.priorYear || new Date().getFullYear();
+    const existingForTargetYear = allElecRecords.filter((r) => r.date?.startsWith(String(offerData.targetYear)));
+    const nextRev = existingForTargetYear.length > 0 ? computeNextRevisionNumber(existingForTargetYear) : 0;
     const url = prior._path
       ? `/api/inspections?path=${encodeURIComponent(prior._path)}`
       : `/api/inspections?filename=${encodeURIComponent(prior.filename)}`;
@@ -1070,7 +1133,8 @@ function ElectricalAnnualInner() {
         setSelectedYear(offerData.targetYear);
         setIsEditMode(false);
         setEditFilename(null);
-        setPrefilledFrom(`พ.ศ. ${offerData.priorYear + 543} (${offerData.priorYear})`);
+        setFileSuffix(nextRev > 0 ? `R${nextRev}` : '');
+        setPrefilledFrom(`${prior.building || prior.filename} (พ.ศ. ${priorYr + 543})`);
         setPageStep(1);
         setStep(isMobile ? 3 : 1);
         router.replace('/electrical-annual');
@@ -1086,24 +1150,30 @@ function ElectricalAnnualInner() {
   };
 
   const handleDeclineTemplate = async (offerData) => {
-    const prior = offerData.priorRecord;
-    const url = prior._path
-      ? `/api/inspections?path=${encodeURIComponent(prior._path)}`
-      : `/api/inspections?filename=${encodeURIComponent(prior.filename)}`;
+    const prior =
+      (offerData.allRecords || allElecRecords).find((r) => r.filename === offerData.selectedFilename) ||
+      offerData.priorRecord;
+    const priorYr = parseInt(prior?.date?.slice(0, 4)) || offerData.priorYear || new Date().getFullYear();
     let fresh = createInitialState(offerData.targetYear);
-    try {
-      const res = await fetch(url).then((r) => r.json());
-      if (res?.records?.formData) {
-        // ผู้ตรวจ & ข้อมูลทั่วไป ยังคงยกมาใช้แบบเดิม ส่วนเมนูอื่นเป็นฟอร์มเปล่า
-        fresh = createBlankWithGeneralOnly(res.records.formData, offerData.targetYear);
-      }
-    } catch {}
+    if (prior) {
+      const url = prior._path
+        ? `/api/inspections?path=${encodeURIComponent(prior._path)}`
+        : `/api/inspections?filename=${encodeURIComponent(prior.filename)}`;
+      try {
+        const res = await fetch(url).then((r) => r.json());
+        if (res?.records?.formData) {
+          // ผู้ตรวจ & ข้อมูลทั่วไป ยังคงยกมาใช้แบบเดิม ส่วนเมนูอื่นเป็นฟอร์มเปล่า
+          fresh = createBlankWithGeneralOnly(res.records.formData, offerData.targetYear);
+        }
+      } catch {}
+    }
 
     setData(fresh);
     setSelectedYear(offerData.targetYear);
     setIsEditMode(false);
     setEditFilename(null);
-    setPrefilledFrom(`ดึงข้อมูลผู้ตรวจ & ข้อมูลทั่วไปจากปี พ.ศ. ${offerData.priorYear + 543}`);
+    setFileSuffix('');
+    setPrefilledFrom(`ดึงข้อมูลผู้ตรวจ & ข้อมูลทั่วไปจากปี พ.ศ. ${priorYr + 543}`);
     setPageStep(1);
     setStep(isMobile ? 3 : 1);
     setTemplateModalOffer(null);
@@ -1537,8 +1607,8 @@ function ElectricalAnnualInner() {
     setActiveEquipIdx(nextIdx);
   };
 
-  // Submit Handler
-  const handleSubmit = async () => {
+  // Submit Handler -> opens Save Confirmation Modal (Overwrite vs New Revision R1, R2, ...)
+  const handleSubmit = () => {
     if (!canWrite) {
       setValidationError('บัญชีผู้เยี่ยมชมไม่สามารถบันทึกข้อมูลได้');
       return;
@@ -1553,19 +1623,61 @@ function ElectricalAnnualInner() {
       setStep(1);
       return;
     }
-    if (isEditMode && !editReason?.trim()) {
-      setValidationError('กรุณาระบุเหตุผลในการแก้ไขข้อมูล');
+
+    setValidationError('');
+    const inspectionDate = data.workplace.inspectionDate || new Date().toISOString().slice(0, 10);
+    const targetYear = inspectionDate.slice(0, 4);
+    const baseName = (data.workplace.name || 'บริภัณฑ์ไฟฟ้า').replace(/[/\\]/g, '-');
+    const existingForYear = allElecRecords.filter((r) => r.date?.startsWith(targetYear));
+    const existingFiles = [...existingForYear];
+    if (isEditMode && editFilename && !existingFiles.some((r) => r.filename === editFilename)) {
+      existingFiles.unshift({ filename: editFilename, date: inspectionDate, building: baseName });
+    }
+    const nextRev = computeNextRevisionNumber(existingFiles);
+    const nextRevLabel = buildRevisionBuildingName(baseName, nextRev);
+    const defaultOverwrite = (isEditMode && editFilename)
+      ? editFilename
+      : (existingFiles[0]?.filename || '');
+
+    setSaveConfirmModal({
+      inspectionDate,
+      targetYear,
+      baseName,
+      existingFiles,
+      selectedOverwriteFilename: defaultOverwrite,
+      nextRev,
+      nextRevLabel,
+    });
+  };
+
+  const executeSave = async ({ mode, overwriteFilename = '', revNum = 1 }) => {
+    if (!saveConfirmModal) return;
+    if (mode === 'overwrite' && isEditMode && !editReason?.trim()) {
+      setValidationError('กรุณาระบุเหตุผลในการแก้ไขข้อมูลก่อนบันทึกทับไฟล์เดิม');
+      setSaveConfirmModal(null);
       return;
     }
 
+    const { inspectionDate, baseName } = saveConfirmModal;
+    setSaveConfirmModal(null);
     setValidationError('');
     setSubmitting(true);
 
     try {
-      const inspectionDate = data.workplace.inspectionDate || new Date().toISOString().slice(0, 10);
-      let buildingName = (data.workplace.name || 'บริภัณฑ์ไฟฟ้า').replace(/[/\\]/g, '-');
-      if (!isEditMode && fileSuffix) {
-        buildingName = `${buildingName}_${fileSuffix}`;
+      let buildingName = baseName;
+      let originalFilenamePayload = null;
+      let overwriteExistingPayload = false;
+
+      if (mode === 'overwrite' && overwriteFilename) {
+        originalFilenamePayload = overwriteFilename;
+        overwriteExistingPayload = true;
+      } else if (mode === 'new_rev') {
+        buildingName = buildRevisionBuildingName(baseName, revNum);
+        originalFilenamePayload = null;
+        overwriteExistingPayload = false;
+      } else {
+        // mode === 'new_base' (first report of the year)
+        buildingName = baseName;
       }
 
       // Flatten arrays for backwards compatibility
@@ -1585,9 +1697,10 @@ function ElectricalAnnualInner() {
             subPanels: flattenedPanels,
             otherEquipments: flattenedEquipments,
           },
-          editReason: isEditMode ? editReason.trim() : undefined,
+          editReason: mode === 'overwrite' && editReason?.trim() ? editReason.trim() : undefined,
         },
-        ...(isEditMode && editFilename ? { originalFilename: editFilename } : {}),
+        ...(originalFilenamePayload ? { originalFilename: originalFilenamePayload } : {}),
+        ...(overwriteExistingPayload ? { overwriteExisting: true } : {}),
       };
 
       const res = await fetch('/api/save-record', {
@@ -1629,146 +1742,313 @@ function ElectricalAnnualInner() {
       <Sidenav />
       <div className="sn-shell-main">
         <div className="elec-page">
-      {/* ── Modal: Duplicate Year Detected (Firepump bubble style) ── */}
-      {duplicateModalRecord && (
-        <div className="elec-modal-overlay" onClick={handleCancelDuplicateModal}>
+      {/* ── Modal: Duplicate Year Detected (เลือกไฟล์ที่ต้องการเปิด หรือเลือกไฟล์แม่แบบ) ── */}
+      {duplicateModalRecord && (() => {
+        const yearFiles = duplicateModalRecord.records || [duplicateModalRecord.record].filter(Boolean);
+        const selectedOpenFile = yearFiles.find((r) => r.filename === duplicateModalRecord.selectedFilename) || yearFiles[0];
+        const selectedTemplateFile = allElecRecords.find((r) => r.filename === duplicateModalRecord.templateFilename) || selectedOpenFile;
+        const nextRev = computeNextRevisionNumber(yearFiles);
+
+        return (
+          <div className="elec-modal-overlay" onClick={handleCancelDuplicateModal}>
+            <div className="elec-modal-box" onClick={(e) => e.stopPropagation()}>
+              <div className="elec-modal-icon-wrap elec-modal-icon-wrap--amber">
+                <span>📁</span>
+              </div>
+              <h2 className="elec-modal-title">
+                พบรายงานปี พ.ศ. {duplicateModalRecord.year + 543} ({yearFiles.length} ฉบับ)
+              </h2>
+              <p className="elec-modal-msg">
+                เลือกไฟล์ที่ต้องการเปิดแก้ไข หรือสร้างเล่มใหม่โดยเลือกไฟล์แม่แบบที่ต้องการ
+              </p>
+
+              {/* เลือกไฟล์สำหรับเปิดดู / แก้ไข */}
+              <div style={{ textAlign: 'left', marginBottom: 14 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#93c5fd', marginBottom: 6 }}>
+                  📂 เลือกไฟล์ที่ต้องการเปิดดู / แก้ไข
+                </label>
+                <select
+                  className="mcs-select"
+                  style={{ width: '100%' }}
+                  value={selectedOpenFile?.filename || ''}
+                  onChange={(e) => setDuplicateModalRecord((prev) => ({ ...prev, selectedFilename: e.target.value }))}
+                >
+                  {yearFiles.map((rec, idx) => (
+                    <option key={rec.filename || idx} value={rec.filename}>
+                      {formatElecRecordLabel(rec)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="elec-modal-actions">
+                <button
+                  type="button"
+                  className="elec-modal-card-btn elec-modal-card-btn--primary"
+                  onClick={() => handleUseExisting(duplicateModalRecord)}
+                >
+                  <span className="elec-modal-card-icon">✏️</span>
+                  <div className="elec-modal-card-text">
+                    <span className="elec-modal-card-title">เปิดดู / แก้ไขไฟล์ที่เลือก</span>
+                    <span className="elec-modal-card-sub">
+                      {selectedOpenFile ? `${selectedOpenFile.building || selectedOpenFile.filename} (${selectedOpenFile.date})` : ''}
+                    </span>
+                  </div>
+                </button>
+
+                {/* เลือกไฟล์ต้นแบบ (Template) สำหรับสร้างใหม่ */}
+                {allElecRecords.length > 0 && (
+                  <div style={{ textAlign: 'left', marginTop: 6, padding: '10px 12px', borderRadius: 12, background: 'rgba(15, 23, 42, 0.55)', border: '1px solid rgba(59, 130, 246, 0.25)' }}>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#6ee7b7', marginBottom: 6 }}>
+                      📋 สร้างใหม่ (ต่อท้าย R{nextRev}) — เลือกไฟล์ต้นแบบ (Template)
+                    </label>
+                    <select
+                      className="mcs-select"
+                      style={{ width: '100%', marginBottom: 8 }}
+                      value={selectedTemplateFile?.filename || ''}
+                      onChange={(e) => setDuplicateModalRecord((prev) => ({ ...prev, templateFilename: e.target.value }))}
+                    >
+                      {allElecRecords.map((rec, idx) => (
+                        <option key={rec.filename || idx} value={rec.filename}>
+                          {formatElecRecordLabel(rec)}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="elec-modal-card-btn elec-modal-card-btn--template"
+                      style={{ width: '100%' }}
+                      onClick={() => handleApplyTemplate({
+                        targetYear: duplicateModalRecord.year,
+                        allRecords: allElecRecords,
+                        selectedFilename: selectedTemplateFile?.filename,
+                        priorRecord: selectedTemplateFile,
+                      })}
+                    >
+                      <span className="elec-modal-card-icon">📋</span>
+                      <div className="elec-modal-card-text">
+                        <span className="elec-modal-card-title">ใช้ไฟล์นี้เป็นแม่แบบ (สร้างใหม่ R{nextRev})</span>
+                        <span className="elec-modal-card-sub">
+                          คัดลอกหม้อแปลง ตู้สวิตช์ วงจรเมน แผงย่อย และรีเซ็ตผลตรวจใหม่
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="elec-modal-card-btn elec-modal-card-btn--secondary"
+                  onClick={() => handleCreateFreshForDuplicateYear(duplicateModalRecord)}
+                >
+                  <span className="elec-modal-card-icon">➕</span>
+                  <div className="elec-modal-card-text">
+                    <span className="elec-modal-card-title">สร้างใหม่แบบฟอร์มเปล่า (R{nextRev})</span>
+                    <span className="elec-modal-card-sub">
+                      เริ่มกรอกแบบฟอร์มเปล่าใหม่ทั้งหมดสำหรับปีนี้ (ไม่ดึงรายการอุปกรณ์เดิม)
+                    </span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className="elec-modal-btn--cancel"
+                  onClick={handleCancelDuplicateModal}
+                >
+                  ✕ ยกเลิก / เลือกปีอื่น
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── Modal: Offer Existing Files as Template (เลือกไฟล์แม่แบบตอนสร้างเล่มใหม่) ── */}
+      {templateModalOffer && (() => {
+        const templateChoices = templateModalOffer.allRecords || allElecRecords;
+        const selectedTmpl = templateChoices.find((r) => r.filename === templateModalOffer.selectedFilename) || templateModalOffer.priorRecord;
+        return (
+          <div className="elec-modal-overlay" onClick={handleCancelTemplateModal}>
+            <div className="elec-modal-box" onClick={(e) => e.stopPropagation()}>
+              <div className="elec-modal-icon-wrap elec-modal-icon-wrap--blue">
+                <span>📋</span>
+              </div>
+              <h2 className="elec-modal-title">
+                สร้างเล่มใหม่ปี พ.ศ. {templateModalOffer.targetYear + 543}
+              </h2>
+              <p className="elec-modal-msg">
+                เลือกไฟล์รายงานเดิมที่ต้องการนำมาเป็นแม่แบบเริ่มต้น หรือเริ่มจากแบบฟอร์มเปล่า
+              </p>
+
+              <div style={{ textAlign: 'left', marginBottom: 14 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#6ee7b7', marginBottom: 6 }}>
+                  📂 เลือกไฟล์ต้นแบบ (Template)
+                </label>
+                <select
+                  className="mcs-select"
+                  style={{ width: '100%' }}
+                  value={selectedTmpl?.filename || ''}
+                  onChange={(e) => setTemplateModalOffer((prev) => ({ ...prev, selectedFilename: e.target.value }))}
+                >
+                  {templateChoices.map((rec, idx) => (
+                    <option key={rec.filename || idx} value={rec.filename}>
+                      {formatElecRecordLabel(rec)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="elec-modal-actions">
+                <button
+                  type="button"
+                  className="elec-modal-card-btn elec-modal-card-btn--template"
+                  onClick={() => handleApplyTemplate(templateModalOffer)}
+                >
+                  <span className="elec-modal-card-icon">📋</span>
+                  <div className="elec-modal-card-text">
+                    <span className="elec-modal-card-title">ใช้ไฟล์ที่เลือกเป็นแม่แบบเริ่มต้น</span>
+                    <span className="elec-modal-card-sub">
+                      คัดลอกหม้อแปลง ตู้สวิตช์ วงจรเมน และแผงย่อย · รีเซ็ตผลตรวจและรูปภาพใหม่
+                    </span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className="elec-modal-card-btn elec-modal-card-btn--secondary"
+                  onClick={() => handleDeclineTemplate(templateModalOffer)}
+                >
+                  <span className="elec-modal-card-icon">✨</span>
+                  <div className="elec-modal-card-text">
+                    <span className="elec-modal-card-title">เริ่มจากแบบฟอร์มเปล่าใหม่</span>
+                    <span className="elec-modal-card-sub">
+                      ไม่ใช้แม่แบบอุปกรณ์ เริ่มกรอกข้อมูลอุปกรณ์และผลตรวจใหม่ทั้งหมด
+                    </span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className="elec-modal-btn--cancel"
+                  onClick={handleCancelTemplateModal}
+                >
+                  ✕ ยกเลิก / เลือกปีอื่น
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── Modal: Save Confirmation (ทับไฟล์เดิม vs สร้างไฟล์ใหม่ต่อท้าย R1, R2, ...) ── */}
+      {saveConfirmModal && (
+        <div className="elec-modal-overlay" onClick={() => setSaveConfirmModal(null)}>
           <div className="elec-modal-box" onClick={(e) => e.stopPropagation()}>
-            <div className="elec-modal-icon-wrap elec-modal-icon-wrap--amber">
-              <span>📁</span>
+            <div className="elec-modal-icon-wrap elec-modal-icon-wrap--blue">
+              <span>💾</span>
             </div>
-            <h2 className="elec-modal-title">
-              พบรายงานปี พ.ศ. {duplicateModalRecord.year + 543} ({duplicateModalRecord.year})
-            </h2>
+            <h2 className="elec-modal-title">ยืนยันการบันทึกเล่มรายงาน</h2>
             <p className="elec-modal-msg">
-              มีบันทึกการตรวจสอบของปีนี้อยู่ในระบบแล้ว กรุณาเลือกรูปแบบที่ต้องการดำเนินการ
+              {saveConfirmModal.existingFiles.length > 0
+                ? 'เลือกว่าต้องการบันทึกทับไฟล์เดิม หรือสร้างเป็นไฟล์ใหม่ต่อท้ายด้วยเลขฉบับ (R1, R2, ...)'
+                : 'ยืนยันการบันทึกเล่มรายงานใหม่ลงในระบบ'}
             </p>
-            <div className="elec-modal-badge">
-              <span>🏢 {duplicateModalRecord.record.building || duplicateModalRecord.record.label || 'บริภัณฑ์ไฟฟ้าประจำปี'}</span>
-              <span>·</span>
-              <span>บันทึกเมื่อ {duplicateModalRecord.record.date}</span>
-            </div>
+
+            {saveConfirmModal.existingFiles.length > 0 && (
+              <div style={{ textAlign: 'left', marginBottom: 14 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#fcd34d', marginBottom: 6 }}>
+                  📂 ไฟล์เดิมสำหรับบันทึกทับ
+                </label>
+                <select
+                  className="mcs-select"
+                  style={{ width: '100%' }}
+                  value={saveConfirmModal.selectedOverwriteFilename}
+                  onChange={(e) => setSaveConfirmModal((prev) => ({ ...prev, selectedOverwriteFilename: e.target.value }))}
+                >
+                  {saveConfirmModal.existingFiles.map((rec, idx) => (
+                    <option key={rec.filename || idx} value={rec.filename}>
+                      {formatElecRecordLabel(rec)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="elec-modal-actions">
-              <button
-                type="button"
-                className="elec-modal-card-btn elec-modal-card-btn--primary"
-                onClick={() => handleUseExisting(duplicateModalRecord)}
-              >
-                <span className="elec-modal-card-icon">✏️</span>
-                <div className="elec-modal-card-text">
-                  <span className="elec-modal-card-title">เข้าไปแก้ไขข้อมูลเดิม</span>
-                  <span className="elec-modal-card-sub">
-                    เปิดไฟล์รายงานเดิม ({duplicateModalRecord.record.date}) เพื่อปรับปรุงหรือแก้ไข
-                  </span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className="elec-modal-card-btn elec-modal-card-btn--secondary"
-                onClick={() => handleCreateFreshForDuplicateYear(duplicateModalRecord)}
-              >
-                <span className="elec-modal-card-icon">➕</span>
-                <div className="elec-modal-card-text">
-                  <span className="elec-modal-card-title">สร้างใหม่สำหรับปีนี้</span>
-                  <span className="elec-modal-card-sub">
-                    เริ่มกรอกแบบฟอร์มเปล่าใหม่ทั้งหมดสำหรับปีนี้ (ไม่ใช้ข้อมูลเดิม)
-                  </span>
-                </div>
-              </button>
-
-              {(() => {
-                const prior = allElecRecords
-                  .map((r) => ({ ...r, year: parseInt(r.date?.slice(0, 4)) }))
-                  .filter((r) => !isNaN(r.year) && r.year < duplicateModalRecord.year)
-                  .sort((a, b) => b.year - a.year)[0];
-                if (!prior) return null;
-                const priorYr = parseInt(prior.date?.slice(0, 4)) || prior.year;
-                return (
+              {saveConfirmModal.existingFiles.length > 0 ? (
+                <>
                   <button
                     type="button"
-                    className="elec-modal-card-btn elec-modal-card-btn--template"
-                    onClick={() => handleApplyTemplate({
-                      targetYear: duplicateModalRecord.year,
-                      priorRecord: prior,
-                      priorYear: priorYr,
+                    className="elec-modal-card-btn elec-modal-card-btn--primary"
+                    onClick={() => executeSave({
+                      mode: 'overwrite',
+                      overwriteFilename: saveConfirmModal.selectedOverwriteFilename,
                     })}
                   >
-                    <span className="elec-modal-card-icon">📋</span>
+                    <span className="elec-modal-card-icon">🔄</span>
                     <div className="elec-modal-card-text">
-                      <span className="elec-modal-card-title">ใช้ข้อมูลปีก่อน ({priorYr + 543}) เป็นแม่แบบ</span>
+                      <span className="elec-modal-card-title">บันทึกทับไฟล์เดิม</span>
                       <span className="elec-modal-card-sub">
-                        คัดลอกหม้อแปลง ตู้สวิตช์ วงจรเมน แผงย่อย และรีเซ็ตผลตรวจใหม่
+                        อัปเดตข้อมูลทับไฟล์: {saveConfirmModal.selectedOverwriteFilename}
                       </span>
                     </div>
                   </button>
-                );
-              })()}
+
+                  <button
+                    type="button"
+                    className="elec-modal-card-btn elec-modal-card-btn--template"
+                    onClick={() => executeSave({
+                      mode: 'new_rev',
+                      revNum: saveConfirmModal.nextRev,
+                    })}
+                  >
+                    <span className="elec-modal-card-icon">📄</span>
+                    <div className="elec-modal-card-text">
+                      <span className="elec-modal-card-title">สร้างไฟล์ใหม่ (ต่อท้าย R{saveConfirmModal.nextRev})</span>
+                      <span className="elec-modal-card-sub">
+                        บันทึกเป็นไฟล์ใหม่: {saveConfirmModal.nextRevLabel} (ไม่ทับไฟล์เดิม)
+                      </span>
+                    </div>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="elec-modal-card-btn elec-modal-card-btn--primary"
+                    onClick={() => executeSave({ mode: 'new_base' })}
+                  >
+                    <span className="elec-modal-card-icon">💾</span>
+                    <div className="elec-modal-card-text">
+                      <span className="elec-modal-card-title">บันทึกเป็นไฟล์ใหม่</span>
+                      <span className="elec-modal-card-sub">
+                        ชื่อไฟล์: {saveConfirmModal.baseName} ({saveConfirmModal.inspectionDate})
+                      </span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="elec-modal-card-btn elec-modal-card-btn--template"
+                    onClick={() => executeSave({ mode: 'new_rev', revNum: saveConfirmModal.nextRev })}
+                  >
+                    <span className="elec-modal-card-icon">📄</span>
+                    <div className="elec-modal-card-text">
+                      <span className="elec-modal-card-title">บันทึกเป็นไฟล์ใหม่ (ต่อท้าย R{saveConfirmModal.nextRev})</span>
+                      <span className="elec-modal-card-sub">
+                        ชื่อไฟล์: {saveConfirmModal.nextRevLabel}
+                      </span>
+                    </div>
+                  </button>
+                </>
+              )}
 
               <button
                 type="button"
                 className="elec-modal-btn--cancel"
-                onClick={handleCancelDuplicateModal}
+                onClick={() => setSaveConfirmModal(null)}
               >
-                ✕ ยกเลิก / เลือกปีอื่น
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Modal: Offer Previous Year as Template (Firepump bubble style) ── */}
-      {templateModalOffer && (
-        <div className="elec-modal-overlay" onClick={handleCancelTemplateModal}>
-          <div className="elec-modal-box" onClick={(e) => e.stopPropagation()}>
-            <div className="elec-modal-icon-wrap elec-modal-icon-wrap--blue">
-              <span>📋</span>
-            </div>
-            <h2 className="elec-modal-title">
-              พบข้อมูลรายงานปี พ.ศ. {templateModalOffer.priorYear + 543}
-            </h2>
-            <p className="elec-modal-msg">
-              ต้องการดึงข้อมูลอุปกรณ์เดิมมาเป็นแม่แบบเริ่มต้นสำหรับปี พ.ศ. {templateModalOffer.targetYear + 543} หรือไม่?
-            </p>
-            <div className="elec-modal-badge">
-              คัดลอกหม้อแปลง ตู้สวิตช์ วงจรเมน และแผงย่อย · รีเซ็ตผลตรวจและรูปภาพใหม่
-            </div>
-
-            <div className="elec-modal-actions">
-              <button
-                type="button"
-                className="elec-modal-card-btn elec-modal-card-btn--template"
-                onClick={() => handleApplyTemplate(templateModalOffer)}
-              >
-                <span className="elec-modal-card-icon">📋</span>
-                <div className="elec-modal-card-text">
-                  <span className="elec-modal-card-title">ใช้ข้อมูลเดิมเป็นแม่แบบเริ่มต้น</span>
-                  <span className="elec-modal-card-sub">
-                    ดึงสเปกและรายการอุปกรณ์เดิมมาใช้ ช่วยประหยัดเวลาไม่ต้องกรอกใหม่
-                  </span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className="elec-modal-card-btn elec-modal-card-btn--secondary"
-                onClick={() => handleDeclineTemplate(templateModalOffer)}
-              >
-                <span className="elec-modal-card-icon">✨</span>
-                <div className="elec-modal-card-text">
-                  <span className="elec-modal-card-title">เริ่มจากแบบฟอร์มเปล่าใหม่</span>
-                  <span className="elec-modal-card-sub">
-                    ไม่ใช้แม่แบบ เริ่มกรอกข้อมูลอุปกรณ์และผลตรวจใหม่ทั้งหมด
-                  </span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className="elec-modal-btn--cancel"
-                onClick={handleCancelTemplateModal}
-              >
-                ✕ ยกเลิก / เลือกปีอื่น
+                ✕ ยกเลิก
               </button>
             </div>
           </div>
@@ -1825,7 +2105,8 @@ function ElectricalAnnualInner() {
           <div className="year-bubble-grid">
             {[currentYear + 1, currentYear, currentYear - 1, currentYear - 2, currentYear - 3].map((yr) => {
               const bYear = yr + 543;
-              const match = allElecRecords.find((r) => r.date?.startsWith(String(yr)));
+              const matches = allElecRecords.filter((r) => r.date?.startsWith(String(yr)));
+              const match = matches[0];
               return (
                 <button
                   key={yr}
@@ -1838,7 +2119,7 @@ function ElectricalAnnualInner() {
                 >
                   {/* Floating Top Balloon Badge (บอลลูนลอยด้านบน) */}
                   <span className={`year-floating-balloon ${match ? 'year-floating-balloon--amber' : 'year-floating-balloon--green'}`}>
-                    {match ? '📝 มีข้อมูลเดิม' : '✨ เล่มใหม่'}
+                    {matches.length > 1 ? `📝 มี ${matches.length} ฉบับ` : match ? '📝 มีข้อมูลเดิม' : '✨ เล่มใหม่'}
                   </span>
 
                   <div className="ybc-balloon-body">
@@ -1848,7 +2129,13 @@ function ElectricalAnnualInner() {
                   </div>
 
                   <div className="ybc-action-bubble">
-                    <span>{match ? `แตะเปิดดู / แก้ไข (${match.date}) ›` : 'แตะเริ่มจัดทำเล่มใหม่ ›'}</span>
+                    <span>
+                      {matches.length > 1
+                        ? `แตะเลือกเปิดจาก ${matches.length} ไฟล์ ›`
+                        : match
+                          ? `แตะเปิดดู / แก้ไข (${match.date}) ›`
+                          : 'แตะเริ่มจัดทำเล่มใหม่ ›'}
+                    </span>
                   </div>
                 </button>
               );
