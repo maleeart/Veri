@@ -1,0 +1,3908 @@
+{
+  "date": "2026-12-15",
+  "type": "elec",
+  "records": {
+    "formData": {
+      "inspector": {
+        "name": "นายตวงเพชร ชัยยานนท์",
+        "age": "31",
+        "address": "123/256 ",
+        "moo": "3",
+        "soi": "-",
+        "road": "บางกรวย-ไทรน้อย",
+        "subdistrict": "ไทรน้อย",
+        "district": "ไทรน้อย",
+        "province": "นนทบุรี",
+        "phone": "0871818884",
+        "licenseLevel": "ภาคีวิศวกร",
+        "licenseBranch": "วิศวกรรมไฟฟ้า แขนงไฟฟ้ากำลัง",
+        "licenseNo": "ภกฟ.51921",
+        "licenseStart": "2024-01-17",
+        "licenseEnd": "2029-01-16",
+        "certType": "sec9",
+        "juristicName": "",
+        "certNo": "03020125683373",
+        "certStart": "2025-06-30",
+        "certEnd": "",
+        "signature": ""
+      },
+      "workplace": {
+        "name": "รัฐวิสาหกิจ-การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย สำนักงานไทรน้อย",
+        "businessType": "ผลิต จัดให้ได้มาและจำหน่ายพลังงานไฟฟ้าพร้อมทั้งธุรกิจอื่นๆที่เกี่ยวเนื่องกับการไฟฟ้า",
+        "employerName": "นายมรินทร์ ปฐมชัยอัมพร",
+        "address": "81",
+        "moo": "-",
+        "soi": "-",
+        "road": "บางกรวย-ไทรน้อย",
+        "subdistrict": "ไทรน้อย",
+        "district": "ไทรน้อย",
+        "province": "นนทบุรี",
+        "phone": "02469911",
+        "inspectionDate": "2026-12-15",
+        "employerSignature": ""
+      },
+      "general": {
+        "voltage": "24000/416/240",
+        "phase": "3",
+        "wires": "4",
+        "meterAmp": "212",
+        "meterVolt": "24000",
+        "meterPhase": "3",
+        "meterWires": "3",
+        "meterNo": "72008665",
+        "peakKw12Months": "",
+        "transformerCount": "7",
+        "transformerTotalKva": "11500",
+        "generatorCount": "",
+        "generatorTotalKva": "-",
+        "responsiblePerson1": {
+          "name": "นายตวงเพชร ชัยยานนท์",
+          "position": "วิศวกรไฟฟ้า"
+        },
+        "responsiblePerson2": {
+          "name": "",
+          "position": ""
+        },
+        "asBuiltDrawing": "yes",
+        "asBuiltReason": ""
+      },
+      "highVoltageSystems": [
+        {
+          "id": "hv_1797324028187_1",
+          "title": "ระบบแรงสูง ชุดที่ 1",
+          "aerialName": "ต้น High Tension Meter",
+          "aerial": {
+            "pole": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "poleTop": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "guyWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "stringing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "clearance": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightning": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "grounding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "disconnectors": {
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "disconnectSwitch": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "rmu": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "otherText": "Meter No. 72008665",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "hv_1797324028187_2",
+          "title": "ระบบแรงสูง ชุดที่ 8",
+          "aerialName": "ต้น Main ด้านหน้า",
+          "aerial": {
+            "pole": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "poleTop": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "guyWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "stringing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "clearance": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightning": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "grounding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "disconnectors": {
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "disconnectSwitch": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "rmu": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "hv_1797324028187_3",
+          "title": "ระบบแรงสูง ชุดที่ 9",
+          "aerialName": "ต้น Power Quality Meter",
+          "aerial": {
+            "pole": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "poleTop": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "guyWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "stringing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "clearance": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightning": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "grounding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "disconnectors": {
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "disconnectSwitch": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "rmu": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "hv_1797324028187_4",
+          "title": "ระบบแรงสูง ชุดที่ 10",
+          "aerialName": "ต้น ลาน Turbine",
+          "aerial": {
+            "pole": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "poleTop": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "guyWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "stringing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "clearance": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightning": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "grounding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "disconnectors": {
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "disconnectSwitch": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "rmu": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "hv_1797324028187_5",
+          "title": "ระบบแรงสูง ชุดที่ 11",
+          "aerialName": "ต้น Feeder ข้างอาคาร ท.0007",
+          "aerial": {
+            "pole": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "poleTop": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "guyWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "stringing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "clearance": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightning": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "grounding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "disconnectors": {
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "disconnectSwitch": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "rmu": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "hv_1797324028187_6",
+          "title": "ระบบแรงสูง ชุดที่ 12",
+          "aerialName": "ต้น Meter ฝั่งขนส่ง",
+          "aerial": {
+            "pole": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "poleTop": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "guyWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "stringing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "clearance": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightning": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "grounding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "disconnectors": {
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "disconnectSwitch": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "rmu": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "hv_1797324028187_7",
+          "title": "ระบบแรงสูง ชุดที่ 13",
+          "aerialName": "ต้น Feeder ฝั่งขนส่ง",
+          "aerial": {
+            "pole": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "poleTop": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "guyWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "stringing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "clearance": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightning": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "grounding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "disconnectors": {
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "disconnectSwitch": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "rmu": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        }
+      ],
+      "transformers": [
+        {
+          "id": "tf_1797324028187_1",
+          "no": "Station 1 (TR. 5)",
+          "kva": "2500",
+          "voltage": "24000/416",
+          "impedance": "7.49",
+          "type": "Oil",
+          "typeOther": "",
+          "installType": "yard",
+          "installTypeOther": "",
+          "primaryProtection": {
+            "type": "RMU",
+            "amp": "200"
+          },
+          "items": {
+            "wiring": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightningArrester": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "touchProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bodyGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundRod": {
+              "status": "pass",
+              "note": "",
+              "photo": null,
+              "wireType": "THW",
+              "wireSize": "95"
+            },
+            "groundRodWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundWireCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "externalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "desiccant": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bushing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "oilLevel": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "transformerTemp": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "environment": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "ventilation": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "humidity": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "fenceGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          }
+        },
+        {
+          "id": "tf_1797324028187_2",
+          "no": "Station 2 (TR.4)",
+          "kva": "2500",
+          "voltage": "24000/416",
+          "impedance": "7.58",
+          "type": "Oil",
+          "typeOther": "",
+          "installType": "yard",
+          "installTypeOther": "",
+          "primaryProtection": {
+            "type": "RMU",
+            "amp": "630"
+          },
+          "items": {
+            "wiring": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightningArrester": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "touchProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bodyGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundRod": {
+              "status": "pass",
+              "note": "",
+              "photo": null,
+              "wireType": "THW",
+              "wireSize": "95"
+            },
+            "groundRodWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundWireCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "externalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "desiccant": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bushing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "oilLevel": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "transformerTemp": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "environment": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "ventilation": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "humidity": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "fenceGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          }
+        },
+        {
+          "id": "tf_1797324028187_3",
+          "no": "Station 3 (TR. 3)",
+          "kva": "1500",
+          "voltage": "24000/416",
+          "impedance": "5.99",
+          "type": "Oil",
+          "typeOther": "",
+          "installType": "yard",
+          "installTypeOther": "",
+          "primaryProtection": {
+            "type": "RMU",
+            "amp": "200"
+          },
+          "items": {
+            "wiring": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightningArrester": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "touchProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bodyGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundRod": {
+              "status": "pass",
+              "note": "",
+              "photo": null,
+              "wireType": "THW",
+              "wireSize": "95"
+            },
+            "groundRodWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundWireCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "externalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "desiccant": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bushing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "oilLevel": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "transformerTemp": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "environment": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "ventilation": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "humidity": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "fenceGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          }
+        },
+        {
+          "id": "tf_1797324028187_4",
+          "no": "Station 4 (TR. 2)",
+          "kva": "1500",
+          "voltage": "24000/416",
+          "impedance": "5.84",
+          "type": "Oil",
+          "typeOther": "",
+          "installType": "yard",
+          "installTypeOther": "",
+          "primaryProtection": {
+            "type": "RMU",
+            "amp": "200"
+          },
+          "items": {
+            "wiring": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightningArrester": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "touchProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bodyGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundRod": {
+              "status": "pass",
+              "note": "",
+              "photo": null,
+              "wireType": "THW",
+              "wireSize": "95"
+            },
+            "groundRodWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundWireCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "externalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "desiccant": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bushing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "oilLevel": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "transformerTemp": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "environment": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "ventilation": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "humidity": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "fenceGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          }
+        },
+        {
+          "id": "tf_1797324028187_5",
+          "no": "Station 5 (TR. 1)",
+          "kva": "1000",
+          "voltage": "24000/416",
+          "impedance": "6.26",
+          "type": "Oil",
+          "typeOther": "",
+          "installType": "yard",
+          "installTypeOther": "",
+          "primaryProtection": {
+            "type": "RMU",
+            "amp": "200"
+          },
+          "items": {
+            "wiring": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightningArrester": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "touchProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bodyGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundRod": {
+              "status": "pass",
+              "note": "",
+              "photo": null,
+              "wireType": "THW",
+              "wireSize": "70"
+            },
+            "groundRodWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundWireCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "externalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "desiccant": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bushing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "oilLevel": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "transformerTemp": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "environment": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "ventilation": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "humidity": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "fenceGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          }
+        },
+        {
+          "id": "tf_1797324028187_6",
+          "no": "Station 6 (TR. 6)",
+          "kva": "1000",
+          "voltage": "24000/416",
+          "impedance": "6.32",
+          "type": "Oil",
+          "typeOther": "",
+          "installType": "yard",
+          "installTypeOther": "",
+          "primaryProtection": {
+            "type": "RMU",
+            "amp": "200"
+          },
+          "items": {
+            "wiring": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightningArrester": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "touchProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bodyGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundRod": {
+              "status": "pass",
+              "note": "",
+              "photo": null,
+              "wireType": "THW",
+              "wireSize": "50"
+            },
+            "groundRodWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundWireCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "externalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "desiccant": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bushing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "oilLevel": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "transformerTemp": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "environment": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "ventilation": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "humidity": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "fenceGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          }
+        },
+        {
+          "id": "tf_1797324028187_7",
+          "no": "Station 7 (TR. 7)",
+          "kva": "1500",
+          "voltage": "24000/416",
+          "impedance": "6.79",
+          "type": "Oil",
+          "typeOther": "",
+          "installType": "yard",
+          "installTypeOther": "",
+          "primaryProtection": {
+            "type": "RMU",
+            "amp": "200"
+          },
+          "items": {
+            "wiring": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lightningArrester": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "dropFuse": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "touchProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bodyGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundRod": {
+              "status": "pass",
+              "note": "",
+              "photo": null,
+              "wireType": "THW",
+              "wireSize": "70"
+            },
+            "groundRodWire": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "groundWireCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "externalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "desiccant": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bushing": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "oilLevel": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "transformerTemp": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "environment": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "ventilation": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "humidity": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "fenceGround": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "otherText": "",
+            "other": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          }
+        }
+      ],
+      "mainSwitchboards": [
+        {
+          "id": "msb_1797324028187_1",
+          "no": "Main MDB Station 1 (TR.5)",
+          "sourceTransformer": "Station 1 (TR. 5)",
+          "locationType": "outdoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "singleLineDiagram": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "ACB",
+            "icKa": "85",
+            "volt": "400",
+            "atAmp": "4000",
+            "afAmp": "4000"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "95"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "mainCircuits": [
+            {
+              "id": "mc_1797324028187_1",
+              "title": "วงจรเมน ชุดที่ 1",
+              "phaseWire": {
+                "type": "Busbar",
+                "size": "2 x (5\"3/4)"
+              },
+              "neutralWire": {
+                "type": "Busbar",
+                "size": "2 x (5\"3/4)"
+              },
+              "raceway": "other",
+              "racewayOther": "",
+              "items": {
+                "racewayCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "insulation": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "joints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "inductionHeatProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "source": "",
+              "mainSwitchFuse": {},
+              "circuitBreaker": {},
+              "overcurrentProtection": {}
+            }
+          ],
+          "subPanels": [],
+          "building": "Main MDB Station 1 (TR.5)",
+          "otherEquipments": [],
+          "customBuilding": "Main MDB Station 1 (TR.5)",
+          "name": ""
+        },
+        {
+          "id": "msb_1797324028187_2",
+          "no": "MDB ต.0019",
+          "sourceTransformer": "Station 1 (TR. 5)",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "singleLineDiagram": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "ACB",
+            "icKa": "50",
+            "volt": "440/220",
+            "atAmp": "1600",
+            "afAmp": "1600"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "95"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "mainCircuits": [
+            {
+              "id": "mc_1797324028187_1",
+              "title": "วงจรเมน ชุดที่ 2",
+              "phaseWire": {
+                "type": "NYY",
+                "size": "185 x 4"
+              },
+              "neutralWire": {
+                "type": "NYY",
+                "size": "185 x 4"
+              },
+              "raceway": "conduit",
+              "racewayOther": "",
+              "items": {
+                "racewayCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "insulation": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "joints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "inductionHeatProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "source": "",
+              "mainSwitchFuse": {},
+              "circuitBreaker": {},
+              "overcurrentProtection": {}
+            }
+          ],
+          "subPanels": [
+            {
+              "id": "sp_1797324028187_1",
+              "no": "LP1C",
+              "location": "ในอาคาร ต.0019 ชั้น 1",
+              "sourceMdb": "5",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "60",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028187_2",
+              "no": "LP1B",
+              "location": "ในอาคาร ต.0019 ชั้น 1",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "40",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "4"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028187_3",
+              "no": "LP1A",
+              "location": "ในอาคาร ต.0019 ชั้น 1",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "60",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028187_4",
+              "no": "SDB1-2",
+              "location": "ในอาคาร ต.0019 ชั้น 1",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "25",
+                "volt": "380",
+                "atAmp": "50",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028187_5",
+              "no": "SD3",
+              "location": "ในอาคาร ต.0019 ชั้น 3",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "25",
+                "volt": "380",
+                "atAmp": "63",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028187_6",
+              "no": "LP3A",
+              "location": "ในอาคาร ต.0019 ชั้น 3",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "50",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028187_7",
+              "no": "LP3B",
+              "location": "ในอาคาร ต.0019 ชั้น 3",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "30",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "4"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028188_8",
+              "no": "SDB5",
+              "location": "ในอาคาร ต.0019 ชั้น 5",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "25",
+                "volt": "380",
+                "atAmp": "63",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028188_9",
+              "no": "LP5A",
+              "location": "ในอาคาร ต.0019 ชั้น 5",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "36",
+                "volt": "400",
+                "atAmp": "100",
+                "afAmp": "250"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "10"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028188_10",
+              "no": "LP5B",
+              "location": "ในอาคาร ต.0019 ชั้น 5",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "50",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028188_11",
+              "no": "LP5C",
+              "location": "ในอาคาร ต.0019 ชั้น 5",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "60",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028188_12",
+              "no": "SDB6-1",
+              "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "36",
+                "volt": "380",
+                "atAmp": "500",
+                "afAmp": "630"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "35"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028188_13",
+              "no": "LP6",
+              "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "20",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "2.5"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028188_14",
+              "no": "SDB1-1",
+              "location": "ในอาคาร ต.0019 ห้อง PUMP",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "25",
+                "volt": "380",
+                "atAmp": "80",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            },
+            {
+              "id": "sp_1797324028188_15",
+              "no": "PB1",
+              "location": "ในอาคาร ต.0019 ห้อง PUMP",
+              "sourceMdb": "MDB ต.0019",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "N/A",
+                "volt": "N/A",
+                "atAmp": "20",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "2.5"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "subCircuitOf": "",
+              "source": "",
+              "conductors": {},
+              "raceway": {},
+              "circuitBreaker": {},
+              "fuseSwitch": {},
+              "receptacles": {},
+              "enclosureGrounding": {}
+            }
+          ],
+          "building": "ต.0019 : อาคารโรงอาหาร ( โรงเย็น )",
+          "otherEquipments": [
+            {
+              "id": "eq_1797324028188_1",
+              "name": "EXHAUST FAN",
+              "installation": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "external": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            }
+          ],
+          "customBuilding": "Main MDB Station 1 (TR.5)",
+          "name": ""
+        }
+      ],
+      "mainCircuits": [
+        {
+          "id": "mc_1797324028187_1",
+          "title": "วงจรเมน ชุดที่ 1",
+          "phaseWire": {
+            "type": "Busbar",
+            "size": "2 x (5\"3/4)"
+          },
+          "neutralWire": {
+            "type": "Busbar",
+            "size": "2 x (5\"3/4)"
+          },
+          "raceway": "other",
+          "racewayOther": "",
+          "items": {
+            "racewayCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "insulation": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "inductionHeatProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "source": "",
+          "mainSwitchFuse": {},
+          "circuitBreaker": {},
+          "overcurrentProtection": {}
+        },
+        {
+          "id": "mc_1797324028187_1",
+          "title": "วงจรเมน ชุดที่ 2",
+          "phaseWire": {
+            "type": "NYY",
+            "size": "185 x 4"
+          },
+          "neutralWire": {
+            "type": "NYY",
+            "size": "185 x 4"
+          },
+          "raceway": "conduit",
+          "racewayOther": "",
+          "items": {
+            "racewayCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "insulation": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "inductionHeatProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "source": "",
+          "mainSwitchFuse": {},
+          "circuitBreaker": {},
+          "overcurrentProtection": {}
+        }
+      ],
+      "subPanels": [
+        {
+          "id": "sp_1797324028187_1",
+          "no": "LP1C",
+          "location": "ในอาคาร ต.0019 ชั้น 1",
+          "sourceMdb": "5",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "60",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028187_2",
+          "no": "LP1B",
+          "location": "ในอาคาร ต.0019 ชั้น 1",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "40",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "4"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028187_3",
+          "no": "LP1A",
+          "location": "ในอาคาร ต.0019 ชั้น 1",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "60",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028187_4",
+          "no": "SDB1-2",
+          "location": "ในอาคาร ต.0019 ชั้น 1",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "25",
+            "volt": "380",
+            "atAmp": "50",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028187_5",
+          "no": "SD3",
+          "location": "ในอาคาร ต.0019 ชั้น 3",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "25",
+            "volt": "380",
+            "atAmp": "63",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028187_6",
+          "no": "LP3A",
+          "location": "ในอาคาร ต.0019 ชั้น 3",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "50",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028187_7",
+          "no": "LP3B",
+          "location": "ในอาคาร ต.0019 ชั้น 3",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "30",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "4"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028188_8",
+          "no": "SDB5",
+          "location": "ในอาคาร ต.0019 ชั้น 5",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "25",
+            "volt": "380",
+            "atAmp": "63",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028188_9",
+          "no": "LP5A",
+          "location": "ในอาคาร ต.0019 ชั้น 5",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "36",
+            "volt": "400",
+            "atAmp": "100",
+            "afAmp": "250"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "10"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028188_10",
+          "no": "LP5B",
+          "location": "ในอาคาร ต.0019 ชั้น 5",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "50",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028188_11",
+          "no": "LP5C",
+          "location": "ในอาคาร ต.0019 ชั้น 5",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "60",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028188_12",
+          "no": "SDB6-1",
+          "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "36",
+            "volt": "380",
+            "atAmp": "500",
+            "afAmp": "630"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "35"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028188_13",
+          "no": "LP6",
+          "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "20",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "2.5"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028188_14",
+          "no": "SDB1-1",
+          "location": "ในอาคาร ต.0019 ห้อง PUMP",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "25",
+            "volt": "380",
+            "atAmp": "80",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        },
+        {
+          "id": "sp_1797324028188_15",
+          "no": "PB1",
+          "location": "ในอาคาร ต.0019 ห้อง PUMP",
+          "sourceMdb": "MDB ต.0019",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "N/A",
+            "volt": "N/A",
+            "atAmp": "20",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "2.5"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "subCircuitOf": "",
+          "source": "",
+          "conductors": {},
+          "raceway": {},
+          "circuitBreaker": {},
+          "fuseSwitch": {},
+          "receptacles": {},
+          "enclosureGrounding": {}
+        }
+      ],
+      "otherEquipments": [
+        {
+          "id": "eq_1797324028188_1",
+          "name": "EXHAUST FAN",
+          "installation": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "external": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        }
+      ],
+      "conclusion": {
+        "result": "pass",
+        "repairDays": "",
+        "suggestions": "",
+        "inspectorSignature": "data:image/png;base64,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",
+        "inspectionDate": "2026-12-15"
+      }
+    }
+  }
+}
