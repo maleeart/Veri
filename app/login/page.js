@@ -22,15 +22,15 @@ function LoginInner() {
 
   const handlePinSignIn = async (e) => {
     if (e) e.preventDefault();
-    if (pin.trim() !== '8888') {
-      setPinErr('รหัสผ่าน PIN ไม่ถูกต้อง');
+    if (!pin.trim()) {
+      setPinErr('กรุณากรอกรหัสผ่าน PIN');
       return;
     }
     setLoading(true);
     setPinErr('');
     const res = await signIn('pin', { pin: pin.trim(), callbackUrl, redirect: false });
     if (res?.error) {
-      setPinErr('เข้าสู่ระบบไม่สำเร็จ');
+      setPinErr('รหัสผ่าน PIN ไม่ถูกต้อง หรือปิดใช้งานการเข้าสู่ระบบด้วย PIN');
       setLoading(false);
     } else {
       window.location.href = callbackUrl;
@@ -105,7 +105,7 @@ function LoginInner() {
           <span>{loading ? 'กำลังเข้าสู่ระบบ…' : 'Sign in with Google'}</span>
         </button>
 
-        {/* PIN 8888 Admin Quick Login Toggle */}
+        {/* Admin PIN Quick Login Toggle */}
         <div className="admin-pin-sec">
           {!showPinModal ? (
             <button
@@ -122,7 +122,7 @@ function LoginInner() {
                   type="password"
                   inputMode="numeric"
                   maxLength={6}
-                  placeholder="ใส่ PIN 8888"
+                  placeholder="ใส่รหัส Admin PIN"
                   value={pin}
                   onChange={(e) => { setPin(e.target.value); setPinErr(''); }}
                   className="pin-input"
@@ -148,7 +148,7 @@ function LoginInner() {
           )}
         </div>
 
-        <p className="note">ผู้ใช้ใหม่จะได้สิทธิ์ &ldquo;ผู้เยี่ยมชม&rdquo; หรือเข้าสู่ระบบด้วย PIN 8888 สำหรับ Admin</p>
+        <p className="note">ผู้ใช้ใหม่จะได้สิทธิ์ &ldquo;ผู้เยี่ยมชม&rdquo;</p>
         <p className="admin-line">ผู้ดูแลระบบ : นายตวงเพชร ชัยยานนท์ &middot; วศ.4 หบท-ธ. กบห-ธ. ชธธ.</p>
       </div>
 
