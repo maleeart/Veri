@@ -1980,61 +1980,61 @@
           ]
         },
         {
-          "id": "msb_1797318841043_4",
-          "no": "4",
+          "id": "msb_1797319551597_4",
+          "no": "Main MDB Station 1 (TR.5)",
           "sourceTransformer": "Station 1 (TR. 5)",
-          "locationType": "indoor",
+          "locationType": "outdoor",
           "locationOther": "",
           "items": {
             "generalCondition": {
               "status": "pass",
-              "note": "",
+              "note": "มีฝุ่นสกปรก",
               "photo": null
             },
             "busbarJoints": {
               "status": "pass",
-              "note": "",
+              "note": "แข็งแรงไม่โยก",
               "photo": null
             },
             "workingSpace": {
               "status": "pass",
-              "note": "",
+              "note": "มีที่ว่างเพียงพอต่อการปฏิบัติงาน",
               "photo": null
             },
             "lighting": {
               "status": "pass",
-              "note": "",
+              "note": "มีแสงสว่างเพียงพอ",
               "photo": null
             },
             "bonding": {
               "status": "pass",
-              "note": "",
+              "note": "มีการต่อฝากถึงกัน",
               "photo": null
             },
             "livePartProtection": {
               "status": "pass",
-              "note": "",
+              "note": "ฝาตู้ปิดมิดชิด",
               "photo": null
             },
             "singleLineDiagram": {
               "status": "pass",
-              "note": "",
+              "note": "มี Single Line Diagram บริเวณตู้",
               "photo": null
             }
           },
           "overcurrentProtection": {
-            "type": "",
-            "icKa": "",
-            "volt": "",
-            "atAmp": "",
-            "afAmp": ""
+            "type": "ACB",
+            "icKa": "85",
+            "volt": "400",
+            "atAmp": "4000",
+            "afAmp": "4000"
           },
           "grounding": {
             "status": "pass",
-            "note": "",
+            "note": "ปกติ",
             "photo": null,
-            "wireType": "",
-            "wireSize": ""
+            "wireType": "THW",
+            "wireSize": "95"
           },
           "temperature": "normal",
           "temperatureNote": "",
@@ -2047,17 +2047,17 @@
           },
           "mainCircuits": [
             {
-              "id": "mc_1797318841043_4_1",
+              "id": "mc_1797319551597_4_1",
               "title": "วงจรเมน ชุดที่ 1",
               "phaseWire": {
-                "type": "",
-                "size": ""
+                "type": "Busbar",
+                "size": "2 x (5\"3/4)"
               },
               "neutralWire": {
-                "type": "",
-                "size": ""
+                "type": "Busbar",
+                "size": "2 x (5\"3/4)"
               },
-              "raceway": "conduit",
+              "raceway": "other",
               "racewayOther": "",
               "items": {
                 "racewayCondition": {
@@ -2067,17 +2067,17 @@
                 },
                 "insulation": {
                   "status": "pass",
-                  "note": "",
+                  "note": "สภาพดี ไม่พบความเสียหาย",
                   "photo": null
                 },
                 "joints": {
                   "status": "pass",
-                  "note": "",
+                  "note": "เรียบร้อยดีไม่มีรอยไหม้",
                   "photo": null
                 },
                 "inductionHeatProtection": {
                   "status": "pass",
-                  "note": "",
+                  "note": "มีการเดินสายอย่างเหมาะสม",
                   "photo": null
                 }
               },
@@ -2087,14 +2087,14 @@
               "otherText": "",
               "other": {
                 "status": "pass",
-                "note": "",
+                "note": "สภาพพร้อมใช้งาน",
                 "photo": null
               }
             }
           ],
           "subPanels": [
             {
-              "id": "sp_1797318841043_4_1",
+              "id": "sp_1797319551597_4_1",
               "no": "1",
               "location": "",
               "sourceMdb": "4",
@@ -2157,10 +2157,10 @@
               }
             }
           ],
-          "building": "",
+          "building": "Main MDB Station 1 (TR.5)",
           "otherEquipments": [
             {
-              "id": "eq_1797318841043_4_1",
+              "id": "eq_1797319551597_4_1",
               "name": "",
               "installation": {
                 "status": "pass",
@@ -2179,64 +2179,65 @@
                 "photo": null
               }
             }
-          ]
+          ],
+          "customBuilding": "Main MDB Station 1 (TR.5)"
         },
         {
-          "id": "msb_1797318865577_5",
-          "no": "5",
+          "id": "msb_1797320017936_5",
+          "no": "MDB ต.0019",
           "sourceTransformer": "Station 1 (TR. 5)",
           "locationType": "indoor",
           "locationOther": "",
           "items": {
             "generalCondition": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี",
               "photo": null
             },
             "busbarJoints": {
               "status": "pass",
-              "note": "",
+              "note": "แข็งแรงไม่โยก",
               "photo": null
             },
             "workingSpace": {
               "status": "pass",
-              "note": "",
+              "note": "มีที่ว่างเพียงพอต่อการปฏิบัติงาน",
               "photo": null
             },
             "lighting": {
               "status": "pass",
-              "note": "",
+              "note": "มีแสงสว่างเพียงพอ",
               "photo": null
             },
             "bonding": {
               "status": "pass",
-              "note": "",
+              "note": "มีการต่อฝากถึงกัน",
               "photo": null
             },
             "livePartProtection": {
               "status": "pass",
-              "note": "",
+              "note": "ฝาตู้ปิดมิดชิด",
               "photo": null
             },
             "singleLineDiagram": {
               "status": "pass",
-              "note": "",
+              "note": "มี Single Line Diagram บริเวณตู้",
               "photo": null
             }
           },
           "overcurrentProtection": {
-            "type": "",
-            "icKa": "",
-            "volt": "",
-            "atAmp": "",
-            "afAmp": ""
+            "type": "ACB",
+            "icKa": "50",
+            "volt": "440/220",
+            "atAmp": "1600",
+            "afAmp": "1600"
           },
           "grounding": {
             "status": "pass",
-            "note": "",
+            "note": "ปกติ",
             "photo": null,
-            "wireType": "",
-            "wireSize": ""
+            "wireType": "THW",
+            "wireSize": "95"
           },
           "temperature": "normal",
           "temperatureNote": "",
@@ -2249,17 +2250,17 @@
           },
           "mainCircuits": [
             {
-              "id": "mc_1797318865577_5_1",
+              "id": "mc_1797320017936_5_1",
               "title": "วงจรเมน ชุดที่ 1",
               "phaseWire": {
-                "type": "",
-                "size": ""
+                "type": "Busbar",
+                "size": "2 x (5\"3/4)"
               },
               "neutralWire": {
-                "type": "",
-                "size": ""
+                "type": "Busbar",
+                "size": "2 x (5\"3/4)"
               },
-              "raceway": "conduit",
+              "raceway": "other",
               "racewayOther": "",
               "items": {
                 "racewayCondition": {
@@ -2269,17 +2270,17 @@
                 },
                 "insulation": {
                   "status": "pass",
-                  "note": "",
+                  "note": "สภาพดี ไม่พบความเสียหาย",
                   "photo": null
                 },
                 "joints": {
                   "status": "pass",
-                  "note": "",
+                  "note": "เรียบร้อยดีไม่มีรอยไหม้",
                   "photo": null
                 },
                 "inductionHeatProtection": {
                   "status": "pass",
-                  "note": "",
+                  "note": "มีการเดินสายอย่างเหมาะสม",
                   "photo": null
                 }
               },
@@ -2289,14 +2290,59 @@
               "otherText": "",
               "other": {
                 "status": "pass",
-                "note": "",
+                "note": "สภาพพร้อมใช้งาน",
+                "photo": null
+              }
+            },
+            {
+              "id": "mc_1797320110480_2",
+              "title": "วงจรเมน ชุดที่ 2",
+              "phaseWire": {
+                "type": "NYY",
+                "size": "185 x 4"
+              },
+              "neutralWire": {
+                "type": "NYY",
+                "size": "185 x 4"
+              },
+              "raceway": "conduit",
+              "racewayOther": "",
+              "items": {
+                "racewayCondition": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "insulation": {
+                  "status": "pass",
+                  "note": "สภาพดี ไม่พบความเสียหาย",
+                  "photo": null
+                },
+                "joints": {
+                  "status": "pass",
+                  "note": "เรียบร้อยดีไม่มีรอยไหม้",
+                  "photo": null
+                },
+                "inductionHeatProtection": {
+                  "status": "pass",
+                  "note": "มีการเดินสายอย่างเหมาะสม",
+                  "photo": null
+                }
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "สภาพพร้อมใช้งาน",
                 "photo": null
               }
             }
           ],
           "subPanels": [
             {
-              "id": "sp_1797318865577_5_1",
+              "id": "sp_1797320017936_5_1",
               "no": "1",
               "location": "",
               "sourceMdb": "5",
@@ -2359,10 +2405,10 @@
               }
             }
           ],
-          "building": "",
+          "building": "ต.0019 : อาคารโรงอาหาร ( โรงเย็น )",
           "otherEquipments": [
             {
-              "id": "eq_1797318865577_5_1",
+              "id": "eq_1797320017936_5_1",
               "name": "",
               "installation": {
                 "status": "pass",
@@ -2381,411 +2427,8 @@
                 "photo": null
               }
             }
-          ]
-        },
-        {
-          "id": "msb_1797318893919_6",
-          "no": "6",
-          "sourceTransformer": "Station 1 (TR. 5)",
-          "locationType": "indoor",
-          "locationOther": "",
-          "items": {
-            "generalCondition": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "busbarJoints": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "workingSpace": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "lighting": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "bonding": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "livePartProtection": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "singleLineDiagram": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            }
-          },
-          "overcurrentProtection": {
-            "type": "",
-            "icKa": "",
-            "volt": "",
-            "atAmp": "",
-            "afAmp": ""
-          },
-          "grounding": {
-            "status": "pass",
-            "note": "",
-            "photo": null,
-            "wireType": "",
-            "wireSize": ""
-          },
-          "temperature": "normal",
-          "temperatureNote": "",
-          "temperaturePhoto": null,
-          "otherText": "",
-          "other": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          },
-          "mainCircuits": [
-            {
-              "id": "mc_1797318893919_6_1",
-              "title": "วงจรเมน ชุดที่ 1",
-              "phaseWire": {
-                "type": "",
-                "size": ""
-              },
-              "neutralWire": {
-                "type": "",
-                "size": ""
-              },
-              "raceway": "conduit",
-              "racewayOther": "",
-              "items": {
-                "racewayCondition": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "insulation": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "joints": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "inductionHeatProtection": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                }
-              },
-              "temperature": "normal",
-              "temperatureNote": "",
-              "temperaturePhoto": null,
-              "otherText": "",
-              "other": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              }
-            }
           ],
-          "subPanels": [
-            {
-              "id": "sp_1797318893919_6_1",
-              "no": "1",
-              "location": "",
-              "sourceMdb": "6",
-              "locationType": "indoor",
-              "locationOther": "",
-              "items": {
-                "generalCondition": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "busbarJoints": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "workingSpace": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "lighting": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "bonding": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "livePartProtection": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                }
-              },
-              "overcurrentProtection": {
-                "type": "",
-                "icKa": "",
-                "volt": "",
-                "atAmp": "",
-                "afAmp": ""
-              },
-              "grounding": {
-                "status": "pass",
-                "note": "",
-                "photo": null,
-                "wireType": "",
-                "wireSize": ""
-              },
-              "temperature": "normal",
-              "temperatureNote": "",
-              "temperaturePhoto": null,
-              "otherText": "",
-              "other": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              }
-            }
-          ],
-          "building": "",
-          "otherEquipments": [
-            {
-              "id": "eq_1797318893919_6_1",
-              "name": "",
-              "installation": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              },
-              "external": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              },
-              "otherText": "",
-              "other": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              }
-            }
-          ]
-        },
-        {
-          "id": "msb_1797318896665_7",
-          "no": "7",
-          "sourceTransformer": "Station 1 (TR. 5)",
-          "locationType": "indoor",
-          "locationOther": "",
-          "items": {
-            "generalCondition": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "busbarJoints": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "workingSpace": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "lighting": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "bonding": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "livePartProtection": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "singleLineDiagram": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            }
-          },
-          "overcurrentProtection": {
-            "type": "",
-            "icKa": "",
-            "volt": "",
-            "atAmp": "",
-            "afAmp": ""
-          },
-          "grounding": {
-            "status": "pass",
-            "note": "",
-            "photo": null,
-            "wireType": "",
-            "wireSize": ""
-          },
-          "temperature": "normal",
-          "temperatureNote": "",
-          "temperaturePhoto": null,
-          "otherText": "",
-          "other": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          },
-          "mainCircuits": [
-            {
-              "id": "mc_1797318896665_7_1",
-              "title": "วงจรเมน ชุดที่ 1",
-              "phaseWire": {
-                "type": "",
-                "size": ""
-              },
-              "neutralWire": {
-                "type": "",
-                "size": ""
-              },
-              "raceway": "conduit",
-              "racewayOther": "",
-              "items": {
-                "racewayCondition": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "insulation": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "joints": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "inductionHeatProtection": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                }
-              },
-              "temperature": "normal",
-              "temperatureNote": "",
-              "temperaturePhoto": null,
-              "otherText": "",
-              "other": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              }
-            }
-          ],
-          "subPanels": [
-            {
-              "id": "sp_1797318896665_7_1",
-              "no": "1",
-              "location": "",
-              "sourceMdb": "7",
-              "locationType": "indoor",
-              "locationOther": "",
-              "items": {
-                "generalCondition": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "busbarJoints": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "workingSpace": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "lighting": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "bonding": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                },
-                "livePartProtection": {
-                  "status": "pass",
-                  "note": "",
-                  "photo": null
-                }
-              },
-              "overcurrentProtection": {
-                "type": "",
-                "icKa": "",
-                "volt": "",
-                "atAmp": "",
-                "afAmp": ""
-              },
-              "grounding": {
-                "status": "pass",
-                "note": "",
-                "photo": null,
-                "wireType": "",
-                "wireSize": ""
-              },
-              "temperature": "normal",
-              "temperatureNote": "",
-              "temperaturePhoto": null,
-              "otherText": "",
-              "other": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              }
-            }
-          ],
-          "building": "",
-          "otherEquipments": [
-            {
-              "id": "eq_1797318896665_7_1",
-              "name": "",
-              "installation": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              },
-              "external": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              },
-              "otherText": "",
-              "other": {
-                "status": "pass",
-                "note": "",
-                "photo": null
-              }
-            }
-          ]
+          "customBuilding": "Main MDB Station 1 (TR.5)"
         }
       ],
       "mainCircuits": [
@@ -2925,17 +2568,17 @@
           }
         },
         {
-          "id": "mc_1797318841043_4_1",
+          "id": "mc_1797319551597_4_1",
           "title": "วงจรเมน ชุดที่ 1",
           "phaseWire": {
-            "type": "",
-            "size": ""
+            "type": "Busbar",
+            "size": "2 x (5\"3/4)"
           },
           "neutralWire": {
-            "type": "",
-            "size": ""
+            "type": "Busbar",
+            "size": "2 x (5\"3/4)"
           },
-          "raceway": "conduit",
+          "raceway": "other",
           "racewayOther": "",
           "items": {
             "racewayCondition": {
@@ -2945,17 +2588,17 @@
             },
             "insulation": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่พบความเสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "เรียบร้อยดีไม่มีรอยไหม้",
               "photo": null
             },
             "inductionHeatProtection": {
               "status": "pass",
-              "note": "",
+              "note": "มีการเดินสายอย่างเหมาะสม",
               "photo": null
             }
           },
@@ -2965,22 +2608,22 @@
           "otherText": "",
           "other": {
             "status": "pass",
-            "note": "",
+            "note": "สภาพพร้อมใช้งาน",
             "photo": null
           }
         },
         {
-          "id": "mc_1797318865577_5_1",
+          "id": "mc_1797320017936_5_1",
           "title": "วงจรเมน ชุดที่ 1",
           "phaseWire": {
-            "type": "",
-            "size": ""
+            "type": "Busbar",
+            "size": "2 x (5\"3/4)"
           },
           "neutralWire": {
-            "type": "",
-            "size": ""
+            "type": "Busbar",
+            "size": "2 x (5\"3/4)"
           },
-          "raceway": "conduit",
+          "raceway": "other",
           "racewayOther": "",
           "items": {
             "racewayCondition": {
@@ -2990,17 +2633,17 @@
             },
             "insulation": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่พบความเสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "เรียบร้อยดีไม่มีรอยไหม้",
               "photo": null
             },
             "inductionHeatProtection": {
               "status": "pass",
-              "note": "",
+              "note": "มีการเดินสายอย่างเหมาะสม",
               "photo": null
             }
           },
@@ -3010,42 +2653,42 @@
           "otherText": "",
           "other": {
             "status": "pass",
-            "note": "",
+            "note": "สภาพพร้อมใช้งาน",
             "photo": null
           }
         },
         {
-          "id": "mc_1797318893919_6_1",
-          "title": "วงจรเมน ชุดที่ 1",
+          "id": "mc_1797320110480_2",
+          "title": "วงจรเมน ชุดที่ 2",
           "phaseWire": {
-            "type": "",
-            "size": ""
+            "type": "NYY",
+            "size": "185 x 4"
           },
           "neutralWire": {
-            "type": "",
-            "size": ""
+            "type": "NYY",
+            "size": "185 x 4"
           },
           "raceway": "conduit",
           "racewayOther": "",
           "items": {
             "racewayCondition": {
-              "status": "pass",
+              "status": "",
               "note": "",
               "photo": null
             },
             "insulation": {
               "status": "pass",
-              "note": "",
+              "note": "สภาพดี ไม่พบความเสียหาย",
               "photo": null
             },
             "joints": {
               "status": "pass",
-              "note": "",
+              "note": "เรียบร้อยดีไม่มีรอยไหม้",
               "photo": null
             },
             "inductionHeatProtection": {
               "status": "pass",
-              "note": "",
+              "note": "มีการเดินสายอย่างเหมาะสม",
               "photo": null
             }
           },
@@ -3055,52 +2698,7 @@
           "otherText": "",
           "other": {
             "status": "pass",
-            "note": "",
-            "photo": null
-          }
-        },
-        {
-          "id": "mc_1797318896665_7_1",
-          "title": "วงจรเมน ชุดที่ 1",
-          "phaseWire": {
-            "type": "",
-            "size": ""
-          },
-          "neutralWire": {
-            "type": "",
-            "size": ""
-          },
-          "raceway": "conduit",
-          "racewayOther": "",
-          "items": {
-            "racewayCondition": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "insulation": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "joints": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "inductionHeatProtection": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            }
-          },
-          "temperature": "normal",
-          "temperatureNote": "",
-          "temperaturePhoto": null,
-          "otherText": "",
-          "other": {
-            "status": "pass",
-            "note": "",
+            "note": "สภาพพร้อมใช้งาน",
             "photo": null
           }
         }
@@ -3296,7 +2894,7 @@
           }
         },
         {
-          "id": "sp_1797318841043_4_1",
+          "id": "sp_1797319551597_4_1",
           "no": "1",
           "location": "",
           "sourceMdb": "4",
@@ -3359,136 +2957,10 @@
           }
         },
         {
-          "id": "sp_1797318865577_5_1",
+          "id": "sp_1797320017936_5_1",
           "no": "1",
           "location": "",
           "sourceMdb": "5",
-          "locationType": "indoor",
-          "locationOther": "",
-          "items": {
-            "generalCondition": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "busbarJoints": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "workingSpace": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "lighting": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "bonding": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "livePartProtection": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            }
-          },
-          "overcurrentProtection": {
-            "type": "",
-            "icKa": "",
-            "volt": "",
-            "atAmp": "",
-            "afAmp": ""
-          },
-          "grounding": {
-            "status": "pass",
-            "note": "",
-            "photo": null,
-            "wireType": "",
-            "wireSize": ""
-          },
-          "temperature": "normal",
-          "temperatureNote": "",
-          "temperaturePhoto": null,
-          "otherText": "",
-          "other": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          }
-        },
-        {
-          "id": "sp_1797318893919_6_1",
-          "no": "1",
-          "location": "",
-          "sourceMdb": "6",
-          "locationType": "indoor",
-          "locationOther": "",
-          "items": {
-            "generalCondition": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "busbarJoints": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "workingSpace": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "lighting": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "bonding": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            },
-            "livePartProtection": {
-              "status": "pass",
-              "note": "",
-              "photo": null
-            }
-          },
-          "overcurrentProtection": {
-            "type": "",
-            "icKa": "",
-            "volt": "",
-            "atAmp": "",
-            "afAmp": ""
-          },
-          "grounding": {
-            "status": "pass",
-            "note": "",
-            "photo": null,
-            "wireType": "",
-            "wireSize": ""
-          },
-          "temperature": "normal",
-          "temperatureNote": "",
-          "temperaturePhoto": null,
-          "otherText": "",
-          "other": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          }
-        },
-        {
-          "id": "sp_1797318896665_7_1",
-          "no": "1",
-          "location": "",
-          "sourceMdb": "7",
           "locationType": "indoor",
           "locationOther": "",
           "items": {
@@ -3610,7 +3082,7 @@
           }
         },
         {
-          "id": "eq_1797318841043_4_1",
+          "id": "eq_1797319551597_4_1",
           "name": "",
           "installation": {
             "status": "pass",
@@ -3630,47 +3102,7 @@
           }
         },
         {
-          "id": "eq_1797318865577_5_1",
-          "name": "",
-          "installation": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          },
-          "external": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          },
-          "otherText": "",
-          "other": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          }
-        },
-        {
-          "id": "eq_1797318893919_6_1",
-          "name": "",
-          "installation": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          },
-          "external": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          },
-          "otherText": "",
-          "other": {
-            "status": "pass",
-            "note": "",
-            "photo": null
-          }
-        },
-        {
-          "id": "eq_1797318896665_7_1",
+          "id": "eq_1797320017936_5_1",
           "name": "",
           "installation": {
             "status": "pass",
@@ -3698,6 +3130,6 @@
         "inspectionDate": "2026-11-12"
       }
     },
-    "editReason": "เพิ่มข้อมูลหม้อแปลง"
+    "editReason": "เพิ่มข้อมูลMDB"
   }
 }
