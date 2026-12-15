@@ -297,22 +297,22 @@ const normalizeFormData = (loaded, targetYear) => {
   const msbs = (loaded.mainSwitchboards && loaded.mainSwitchboards.length > 0 ? loaded.mainSwitchboards : base.mainSwitchboards).map((msb, mIdx) => {
     const mNo = msb.no || String(mIdx + 1);
 
-    let circuits = Array.isArray(msb.mainCircuits) && msb.mainCircuits.length > 0 ? msb.mainCircuits : null;
-    if (!circuits && legacyCircuits) {
+    let circuits = Array.isArray(msb.mainCircuits) ? msb.mainCircuits : null;
+    if (circuits === null && legacyCircuits) {
       circuits = legacyCircuits;
     }
-    if (!circuits || circuits.length === 0) circuits = [createDefaultMainCircuit(1)];
+    if (circuits === null) circuits = [createDefaultMainCircuit(1)];
 
-    let panels = Array.isArray(msb.subPanels) && msb.subPanels.length > 0 ? msb.subPanels : null;
-    if (!panels && legacyPanels) {
+    let panels = Array.isArray(msb.subPanels) ? msb.subPanels : null;
+    if (panels === null && legacyPanels) {
       const matched = legacyPanels.filter(p => !p.sourceMdb || String(p.sourceMdb) === String(mNo));
-      panels = matched.length > 0 ? matched : (mIdx === 0 ? legacyPanels : [createDefaultSubPanel(1)]);
+      panels = matched.length > 0 ? matched : (mIdx === 0 ? legacyPanels : []);
     }
-    if (!panels || panels.length === 0) panels = [createDefaultSubPanel(1)];
+    if (panels === null) panels = [createDefaultSubPanel(1)];
 
-    let equips = Array.isArray(msb.otherEquipments) && msb.otherEquipments.length > 0 ? msb.otherEquipments : null;
-    if (!equips && legacyEquips && mIdx === 0) equips = legacyEquips;
-    if (!equips || equips.length === 0) equips = [createDefaultOtherEquipment(1)];
+    let equips = Array.isArray(msb.otherEquipments) ? msb.otherEquipments : null;
+    if (equips === null && legacyEquips && mIdx === 0) equips = legacyEquips;
+    if (equips === null) equips = [];
 
     return {
       ...createDefaultMainSwitchboard(mIdx + 1, tfs[0]?.no || '1'),
@@ -1361,7 +1361,7 @@ function ElectricalAnnualInner() {
     setData((d) => {
       const arr = [...d.mainSwitchboards];
       const msb = arr[mIdx];
-      if ((msb.mainCircuits || []).length <= 1) return d;
+      if (!msb || (msb.mainCircuits || []).length === 0) return d;
       arr[mIdx] = {
         ...msb,
         mainCircuits: msb.mainCircuits.filter((_, i) => i !== cIdx),
@@ -1410,7 +1410,7 @@ function ElectricalAnnualInner() {
     setData((d) => {
       const arr = [...d.mainSwitchboards];
       const msb = arr[mIdx];
-      if ((msb.subPanels || []).length <= 1) return d;
+      if (!msb || (msb.subPanels || []).length === 0) return d;
       arr[mIdx] = {
         ...msb,
         subPanels: msb.subPanels.filter((_, i) => i !== sIdx),
@@ -1457,7 +1457,7 @@ function ElectricalAnnualInner() {
     setData((d) => {
       const arr = [...d.mainSwitchboards];
       const msb = arr[mIdx];
-      if ((msb.otherEquipments || []).length <= 1) return d;
+      if (!msb || (msb.otherEquipments || []).length === 0) return d;
       arr[mIdx] = {
         ...msb,
         otherEquipments: msb.otherEquipments.filter((_, i) => i !== eIdx),
@@ -3423,7 +3423,7 @@ function ElectricalAnnualInner() {
                         </button>
                       </div>
 
-                      {circuits.length > 0 && (
+                      {circuits.length > 0 ? (
                         <ItemSwitcher
                           label="เลือกวงจรเมนของตู้นี้"
                           items={circuits}
@@ -3435,17 +3435,21 @@ function ElectricalAnnualInner() {
                           duplicateLabel="📋 คัดลอกวงจรนี้"
                           onDelete={(cIdx) => removeMainCircuitFromMdb(mIdx, cIdx)}
                           deleteLabel="ลบวงจรเมนชุดนี้"
-                          canDelete={circuits.length > 1}
+                          canDelete={circuits.length > 0}
                           badgeText={`วงจรที่ ${safeCIdx + 1} จาก ${circuits.length}`}
                           renderOptionLabel={(mc, i) => `วงจรเมน ชุดที่ ${i + 1}${mc.phaseWire?.type ? ' (' + mc.phaseWire.type + ' ' + (mc.phaseWire.size || '') + ')' : ''}`}
                         />
+                      ) : (
+                        <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(15, 23, 42, 0.5)', border: '1px dashed rgba(148, 163, 184, 0.35)', color: '#94a3b8', fontSize: 13 }}>
+                          ไม่มีวงจรเมนในตู้นี้ (จะไม่แสดงตารางวงจรเมนในรายงาน PDF) — กด &ldquo;+ เพิ่มวงจรเมน&rdquo; หากต้องการเพิ่ม
+                        </div>
                       )}
 
                       {currentCircuit && (
                         <div key={currentCircuit.id || safeCIdx} className="nested-item-box">
                           <div className="nested-item-hdr">
                             <span className="nested-item-badge">วงจรเมน ชุดที่ {safeCIdx + 1}</span>
-                            {circuits.length > 1 && (
+                            {circuits.length > 0 && (
                               <button type="button" className="btn-del-mini" onClick={() => removeMainCircuitFromMdb(mIdx, safeCIdx)}>
                                 🗑 ลบชุดนี้
                               </button>
@@ -3568,7 +3572,7 @@ function ElectricalAnnualInner() {
                         </button>
                       </div>
 
-                      {panels.length > 0 && (
+                      {panels.length > 0 ? (
                         <ItemSwitcher
                           label="เลือกแผงย่อย (DB) ของตู้นี้"
                           items={panels}
@@ -3580,17 +3584,21 @@ function ElectricalAnnualInner() {
                           duplicateLabel="📋 คัดลอกแผงนี้"
                           onDelete={(sIdx) => removeSubPanelFromMdb(mIdx, sIdx)}
                           deleteLabel="ลบแผงย่อยนี้"
-                          canDelete={panels.length > 1}
+                          canDelete={panels.length > 0}
                           badgeText={`แผงที่ ${safeSIdx + 1} จาก ${panels.length}`}
                           renderOptionLabel={(sp, i) => `แผงย่อยที่ ${sp.no || i + 1}${sp.location ? ' - ' + sp.location : ''}`}
                         />
+                      ) : (
+                        <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(15, 23, 42, 0.5)', border: '1px dashed rgba(148, 163, 184, 0.35)', color: '#94a3b8', fontSize: 13 }}>
+                          ไม่มีแผงย่อย (DB) ในตู้นี้ (จะไม่แสดงตารางแผงย่อยในรายงาน PDF) — กด &ldquo;+ เพิ่มแผงย่อย (DB)&rdquo; หากต้องการเพิ่ม
+                        </div>
                       )}
 
                       {currentPanel && (
                         <div key={currentPanel.id || safeSIdx} className="nested-item-box">
                           <div className="nested-item-hdr">
                             <span className="nested-item-badge">แผงย่อยที่ {currentPanel.no || safeSIdx + 1}</span>
-                            {panels.length > 1 && (
+                            {panels.length > 0 && (
                               <button type="button" className="btn-del-mini" onClick={() => removeSubPanelFromMdb(mIdx, safeSIdx)}>
                                 🗑 ลบแผงนี้
                               </button>
@@ -3755,7 +3763,7 @@ function ElectricalAnnualInner() {
                         </button>
                       </div>
 
-                      {equips.length > 0 && (
+                      {equips.length > 0 ? (
                         <ItemSwitcher
                           label="เลือกบริภัณฑ์ไฟฟ้าในอาคารนี้"
                           items={equips}
@@ -3767,17 +3775,21 @@ function ElectricalAnnualInner() {
                           duplicateLabel="📋 คัดลอกรายการนี้"
                           onDelete={(eIdx) => removeOtherEquipmentFromMdb(mIdx, eIdx)}
                           deleteLabel="ลบบริภัณฑ์นี้"
-                          canDelete={equips.length > 1}
+                          canDelete={equips.length > 0}
                           badgeText={`รายการที่ ${safeEIdx + 1} จาก ${equips.length}`}
                           renderOptionLabel={(eq, i) => `บริภัณฑ์ที่ ${i + 1}${eq.name ? ' : ' + eq.name : ''}`}
                         />
+                      ) : (
+                        <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(15, 23, 42, 0.5)', border: '1px dashed rgba(148, 163, 184, 0.35)', color: '#94a3b8', fontSize: 13 }}>
+                          ไม่มีบริภัณฑ์ไฟฟ้าอื่นๆ ในตู้นี้ (จะไม่แสดงตารางบริภัณฑ์อื่นๆ ในรายงาน PDF) — กด &ldquo;+ เพิ่มบริภัณฑ์ไฟฟ้า&rdquo; หากต้องการเพิ่ม
+                        </div>
                       )}
 
                       {currentEquip && (
                         <div key={currentEquip.id || safeEIdx} className="nested-item-box">
                           <div className="nested-item-hdr">
                             <span className="nested-item-badge">บริภัณฑ์ที่ {safeEIdx + 1}</span>
-                            {equips.length > 1 && (
+                            {equips.length > 0 && (
                               <button type="button" className="btn-del-mini" onClick={() => removeOtherEquipmentFromMdb(mIdx, safeEIdx)}>
                                 🗑 ลบรายการนี้
                               </button>

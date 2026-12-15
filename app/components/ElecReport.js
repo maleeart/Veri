@@ -54,20 +54,20 @@ export default function ElecReport({ data }) {
   const normalizedMsbs = rawMsbs.map((msb, mIdx) => {
     const mNo = msb.no || String(mIdx + 1);
 
-    let circuits = Array.isArray(msb.mainCircuits) && msb.mainCircuits.length > 0 ? msb.mainCircuits : null;
-    if (!circuits && Array.isArray(f.mainCircuits) && f.mainCircuits.length > 0) circuits = f.mainCircuits;
-    if (!circuits || circuits.length === 0) circuits = [{}];
+    let circuits = Array.isArray(msb.mainCircuits) ? msb.mainCircuits : null;
+    if (circuits === null && Array.isArray(f.mainCircuits) && f.mainCircuits.length > 0) circuits = f.mainCircuits;
+    if (circuits === null) circuits = [{}];
 
-    let panels = Array.isArray(msb.subPanels) && msb.subPanels.length > 0 ? msb.subPanels : null;
-    if (!panels && Array.isArray(f.subPanels) && f.subPanels.length > 0) {
+    let panels = Array.isArray(msb.subPanels) ? msb.subPanels : null;
+    if (panels === null && Array.isArray(f.subPanels) && f.subPanels.length > 0) {
       const matched = f.subPanels.filter(p => !p.sourceMdb || String(p.sourceMdb) === String(mNo));
       panels = matched.length > 0 ? matched : (mIdx === 0 ? f.subPanels : []);
     }
-    if (!panels || panels.length === 0) panels = [{}];
+    if (panels === null) panels = [{}];
 
-    let equips = Array.isArray(msb.otherEquipments) && msb.otherEquipments.length > 0 ? msb.otherEquipments : null;
-    if (!equips && Array.isArray(f.otherEquipments) && f.otherEquipments.length > 0 && mIdx === 0) equips = f.otherEquipments;
-    if (!equips) equips = [];
+    let equips = Array.isArray(msb.otherEquipments) ? msb.otherEquipments : null;
+    if (equips === null && Array.isArray(f.otherEquipments) && f.otherEquipments.length > 0 && mIdx === 0) equips = f.otherEquipments;
+    if (equips === null) equips = [];
 
     return {
       ...msb,
