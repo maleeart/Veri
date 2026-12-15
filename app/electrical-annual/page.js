@@ -70,8 +70,17 @@ const createDefaultTransformer = (idx = 1) => ({
     touchProtection: { status: 'pass', note: '', photo: null },
     bodyGround: { status: 'pass', note: '', photo: null },
     groundRod: { status: 'pass', note: '', photo: null, wireType: '', wireSize: '' },
+    groundRodWire: { status: 'pass', note: '', photo: null },
+    groundWireCondition: { status: 'pass', note: '', photo: null },
     externalCondition: { status: 'pass', note: '', photo: null },
+    desiccant: { status: 'pass', note: '', photo: null },
+    bushing: { status: 'pass', note: '', photo: null },
+    oilLevel: { status: 'pass', note: '', photo: null },
+    transformerTemp: { status: 'pass', note: '', photo: null },
     environment: { status: 'pass', note: '', photo: null },
+    ventilation: { status: 'pass', note: '', photo: null },
+    humidity: { status: 'pass', note: '', photo: null },
+    fenceGround: { status: 'pass', note: '', photo: null },
     otherText: '',
     other: { status: 'pass', note: '', photo: null },
   }
@@ -2757,10 +2766,11 @@ function ElectricalAnnualInner() {
                       }}
                     />
 
-                    {/* สายดินของหม้อแปลง */}
-                    <div className="subgroup-card" style={{ marginTop: 8, marginBottom: 8 }}>
+                    {/* 2.2.9 สายดินของหม้อแปลง */}
+                    <div className="subgroup-card" style={{ marginTop: 10, marginBottom: 10 }}>
+                      <h4 className="group-sub-title" style={{ marginTop: 0, marginBottom: 8 }}>2.2.9 สายดินของหม้อแปลง</h4>
                       <ChecklistRow
-                        title="สายดินของหม้อแปลง (สภาพหลักดินและจุดต่อ)"
+                        title="- สภาพหลักดินและจุดต่อ"
                         item={tf.items?.groundRod}
                         onChange={(it) => {
                           const arr = [...data.transformers];
@@ -2775,7 +2785,7 @@ function ElectricalAnnualInner() {
                           setData(d => ({ ...d, transformers: arr }));
                         }}
                       />
-                      <div className="field-grid field-grid--2" style={{ marginTop: 8 }}>
+                      <div className="field-grid field-grid--2" style={{ marginTop: 8, marginBottom: 8 }}>
                         <div className="field">
                           <label>สายต่อหลักดิน ชนิด</label>
                           <input
@@ -2817,26 +2827,68 @@ function ElectricalAnnualInner() {
                           />
                         </div>
                       </div>
+                      <ChecklistRow
+                        title="- สายต่อหลักดิน (ชนิด/ขนาด)"
+                        item={tf.items?.groundRodWire || tf.items?.groundRod}
+                        onChange={(it) => {
+                          const arr = [...data.transformers];
+                          arr[idx] = { ...arr[idx], items: { ...(arr[idx].items || {}), groundRodWire: it } };
+                          setData(d => ({ ...d, transformers: arr }));
+                        }}
+                      />
+                      <ChecklistRow
+                        title="- สภาพสายดินและจุดต่อ"
+                        item={tf.items?.groundWireCondition || tf.items?.groundRod}
+                        onChange={(it) => {
+                          const arr = [...data.transformers];
+                          arr[idx] = { ...arr[idx], items: { ...(arr[idx].items || {}), groundWireCondition: it } };
+                          setData(d => ({ ...d, transformers: arr }));
+                        }}
+                      />
                     </div>
 
-                    <ChecklistRow
-                      title="สภาพภายนอกหม้อแปลง (สารดูดความชื้น, บุชชิ่ง, รั่วซึม, อุณหภูมิ)"
-                      item={tf.items?.externalCondition}
-                      onChange={(it) => {
-                        const arr = [...data.transformers];
-                        arr[idx] = { ...arr[idx], items: { ...(arr[idx].items || {}), externalCondition: it } };
-                        setData(d => ({ ...d, transformers: arr }));
-                      }}
-                    />
-                    <ChecklistRow
-                      title="สภาพแวดล้อมหม้อแปลง (การระบายอากาศ, ความชื้น, รั้วกั้น, สภาพทั่วไป)"
-                      item={tf.items?.environment}
-                      onChange={(it) => {
-                        const arr = [...data.transformers];
-                        arr[idx] = { ...arr[idx], items: { ...(arr[idx].items || {}), environment: it } };
-                        setData(d => ({ ...d, transformers: arr }));
-                      }}
-                    />
+                    {/* 2.2.10 สภาพภายนอกหม้อแปลง */}
+                    <div className="subgroup-card" style={{ marginTop: 10, marginBottom: 10 }}>
+                      <h4 className="group-sub-title" style={{ marginTop: 0, marginBottom: 8 }}>2.2.10 สภาพภายนอกหม้อแปลง</h4>
+                      {[
+                        ['desiccant', '- สารดูดความชื้น'],
+                        ['bushing', '- สภาพบุชชิ่ง'],
+                        ['oilLevel', '- ปริมาณและการรั่วซึมของน้ำมันหม้อแปลง'],
+                        ['transformerTemp', '- อุณหภูมิหม้อแปลง'],
+                      ].map(([subKey, subTitle]) => (
+                        <ChecklistRow
+                          key={subKey}
+                          title={subTitle}
+                          item={tf.items?.[subKey] || tf.items?.externalCondition}
+                          onChange={(it) => {
+                            const arr = [...data.transformers];
+                            arr[idx] = { ...arr[idx], items: { ...(arr[idx].items || {}), [subKey]: it } };
+                            setData(d => ({ ...d, transformers: arr }));
+                          }}
+                        />
+                      ))}
+                    </div>
+
+                    {/* 2.2.11 สภาพแวดล้อมหม้อแปลง */}
+                    <div className="subgroup-card" style={{ marginTop: 10, marginBottom: 10 }}>
+                      <h4 className="group-sub-title" style={{ marginTop: 0, marginBottom: 8 }}>2.2.11 สภาพแวดล้อมหม้อแปลง</h4>
+                      {[
+                        ['ventilation', '- การระบายอากาศ'],
+                        ['humidity', '- ความชื้น'],
+                        ['fenceGround', '- สภาพรั้วกั้น/ลานและการต่อลงดิน'],
+                      ].map(([subKey, subTitle]) => (
+                        <ChecklistRow
+                          key={subKey}
+                          title={subTitle}
+                          item={tf.items?.[subKey] || tf.items?.environment}
+                          onChange={(it) => {
+                            const arr = [...data.transformers];
+                            arr[idx] = { ...arr[idx], items: { ...(arr[idx].items || {}), [subKey]: it } };
+                            setData(d => ({ ...d, transformers: arr }));
+                          }}
+                        />
+                      ))}
+                    </div>
 
                     <h4 className="group-sub-title" style={{ marginTop: 16 }}>รายการอื่นๆ (หม้อแปลงไฟฟ้า)</h4>
                     <div className="field" style={{ marginTop: 8, marginBottom: 8 }}>

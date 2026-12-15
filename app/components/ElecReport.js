@@ -1226,17 +1226,17 @@ export default function ElecReport({ data }) {
                   <td style={{ paddingLeft: '14pt' }}>
                     - สายต่อหลักดิน ชนิด <Dot value={it.groundRod?.wireType} minWidth={60} /> ขนาด <Dot value={it.groundRod?.wireSize} minWidth={50} /> mm²
                   </td>
-                  <td className="c">✓</td>
-                  <td className="c"></td>
-                  <td className="c"></td>
-                  <td className="note-cell"></td>
+                  <td className="c"><StatusMark status={(it.groundRodWire || it.groundRod)?.status} target="pass" /></td>
+                  <td className="c"><StatusMark status={(it.groundRodWire || it.groundRod)?.status} target="improve" /></td>
+                  <td className="c"><StatusMark status={(it.groundRodWire || it.groundRod)?.status} target="fix" /></td>
+                  <td className="note-cell">{it.groundRodWire?.note || ''}</td>
                 </tr>
                 <tr>
                   <td style={{ paddingLeft: '14pt' }}>- สภาพสายดินและจุดต่อ</td>
-                  <td className="c"><StatusMark status={it.groundRod?.status} target="pass" /></td>
-                  <td className="c"><StatusMark status={it.groundRod?.status} target="improve" /></td>
-                  <td className="c"><StatusMark status={it.groundRod?.status} target="fix" /></td>
-                  <td className="note-cell"></td>
+                  <td className="c"><StatusMark status={(it.groundWireCondition || it.groundRod)?.status} target="pass" /></td>
+                  <td className="c"><StatusMark status={(it.groundWireCondition || it.groundRod)?.status} target="improve" /></td>
+                  <td className="c"><StatusMark status={(it.groundWireCondition || it.groundRod)?.status} target="fix" /></td>
+                  <td className="note-cell">{it.groundWireCondition?.note || ''}</td>
                 </tr>
 
                 {/* ๒.๒.๑๐ */}
@@ -1245,31 +1245,31 @@ export default function ElecReport({ data }) {
                 </tr>
                 <tr>
                   <td style={{ paddingLeft: '14pt' }}>- สารดูดความชื้น</td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="pass" /></td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="improve" /></td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="fix" /></td>
-                  <td className="note-cell">{it.externalCondition?.note || ''}</td>
+                  <td className="c"><StatusMark status={(it.desiccant || it.externalCondition)?.status} target="pass" /></td>
+                  <td className="c"><StatusMark status={(it.desiccant || it.externalCondition)?.status} target="improve" /></td>
+                  <td className="c"><StatusMark status={(it.desiccant || it.externalCondition)?.status} target="fix" /></td>
+                  <td className="note-cell">{(it.desiccant || it.externalCondition)?.note || ''}</td>
                 </tr>
                 <tr>
                   <td style={{ paddingLeft: '14pt' }}>- สภาพบุชชิ่ง</td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="pass" /></td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="improve" /></td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="fix" /></td>
-                  <td className="note-cell"></td>
+                  <td className="c"><StatusMark status={(it.bushing || it.externalCondition)?.status} target="pass" /></td>
+                  <td className="c"><StatusMark status={(it.bushing || it.externalCondition)?.status} target="improve" /></td>
+                  <td className="c"><StatusMark status={(it.bushing || it.externalCondition)?.status} target="fix" /></td>
+                  <td className="note-cell">{it.bushing?.note || ''}</td>
                 </tr>
                 <tr>
                   <td style={{ paddingLeft: '14pt' }}>- ปริมาณและการรั่วซึมของน้ำมันหม้อแปลง</td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="pass" /></td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="improve" /></td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="fix" /></td>
-                  <td className="note-cell"></td>
+                  <td className="c"><StatusMark status={(it.oilLevel || it.externalCondition)?.status} target="pass" /></td>
+                  <td className="c"><StatusMark status={(it.oilLevel || it.externalCondition)?.status} target="improve" /></td>
+                  <td className="c"><StatusMark status={(it.oilLevel || it.externalCondition)?.status} target="fix" /></td>
+                  <td className="note-cell">{it.oilLevel?.note || ''}</td>
                 </tr>
                 <tr>
                   <td style={{ paddingLeft: '14pt' }}>- อุณหภูมิหม้อแปลง</td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="pass" /></td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="improve" /></td>
-                  <td className="c"><StatusMark status={it.externalCondition?.status} target="fix" /></td>
-                  <td className="note-cell"></td>
+                  <td className="c"><StatusMark status={(it.transformerTemp || it.externalCondition)?.status} target="pass" /></td>
+                  <td className="c"><StatusMark status={(it.transformerTemp || it.externalCondition)?.status} target="improve" /></td>
+                  <td className="c"><StatusMark status={(it.transformerTemp || it.externalCondition)?.status} target="fix" /></td>
+                  <td className="note-cell">{it.transformerTemp?.note || ''}</td>
                 </tr>
 
                 {/* ๒.๒.๑๑ */}
@@ -1278,24 +1278,24 @@ export default function ElecReport({ data }) {
                 </tr>
                 <tr>
                   <td style={{ paddingLeft: '14pt' }}>- การระบายอากาศ</td>
-                  <td className="c"><StatusMark status={it.environment?.status} target="pass" /></td>
-                  <td className="c"><StatusMark status={it.environment?.status} target="improve" /></td>
-                  <td className="c"><StatusMark status={it.environment?.status} target="fix" /></td>
-                  <td className="note-cell">{it.environment?.note || ''}</td>
+                  <td className="c"><StatusMark status={(it.ventilation || it.environment)?.status} target="pass" /></td>
+                  <td className="c"><StatusMark status={(it.ventilation || it.environment)?.status} target="improve" /></td>
+                  <td className="c"><StatusMark status={(it.ventilation || it.environment)?.status} target="fix" /></td>
+                  <td className="note-cell">{(it.ventilation || it.environment)?.note || ''}</td>
                 </tr>
                 <tr>
                   <td style={{ paddingLeft: '14pt' }}>- ความชื้น</td>
-                  <td className="c"><StatusMark status={it.environment?.status} target="pass" /></td>
-                  <td className="c"><StatusMark status={it.environment?.status} target="improve" /></td>
-                  <td className="c"><StatusMark status={it.environment?.status} target="fix" /></td>
-                  <td className="note-cell"></td>
+                  <td className="c"><StatusMark status={(it.humidity || it.environment)?.status} target="pass" /></td>
+                  <td className="c"><StatusMark status={(it.humidity || it.environment)?.status} target="improve" /></td>
+                  <td className="c"><StatusMark status={(it.humidity || it.environment)?.status} target="fix" /></td>
+                  <td className="note-cell">{it.humidity?.note || ''}</td>
                 </tr>
                 <tr>
                   <td style={{ paddingLeft: '14pt' }}>- สภาพรั้วกั้น/ลานและการต่อลงดิน</td>
-                  <td className="c"><StatusMark status={it.environment?.status} target="pass" /></td>
-                  <td className="c"><StatusMark status={it.environment?.status} target="improve" /></td>
-                  <td className="c"><StatusMark status={it.environment?.status} target="fix" /></td>
-                  <td className="note-cell"></td>
+                  <td className="c"><StatusMark status={(it.fenceGround || it.environment)?.status} target="pass" /></td>
+                  <td className="c"><StatusMark status={(it.fenceGround || it.environment)?.status} target="improve" /></td>
+                  <td className="c"><StatusMark status={(it.fenceGround || it.environment)?.status} target="fix" /></td>
+                  <td className="note-cell">{it.fenceGround?.note || ''}</td>
                 </tr>
                 <tr>
                   <td className="bold-cell">๒.๒.๑๒ อื่นๆ : <span style={{ fontWeight: 'normal' }}>{it.otherText || ''}</span></td>
@@ -1471,17 +1471,17 @@ export default function ElecReport({ data }) {
                     <td style={{ paddingLeft: '14pt' }}>
                       - สายต่อหลักดิน ชนิด <Dot value={it.groundRod?.wireType} minWidth={60} /> ขนาด <Dot value={it.groundRod?.wireSize} minWidth={50} /> mm²
                     </td>
-                    <td className="c">✓</td>
-                    <td className="c"></td>
-                    <td className="c"></td>
-                    <td className="note-cell"></td>
+                    <td className="c"><StatusMark status={(it.groundRodWire || it.groundRod)?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={(it.groundRodWire || it.groundRod)?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={(it.groundRodWire || it.groundRod)?.status} target="fix" /></td>
+                    <td className="note-cell">{it.groundRodWire?.note || ''}</td>
                   </tr>
                   <tr>
                     <td style={{ paddingLeft: '14pt' }}>- สภาพสายดินและจุดต่อ</td>
-                    <td className="c"><StatusMark status={it.groundRod?.status} target="pass" /></td>
-                    <td className="c"><StatusMark status={it.groundRod?.status} target="improve" /></td>
-                    <td className="c"><StatusMark status={it.groundRod?.status} target="fix" /></td>
-                    <td className="note-cell"></td>
+                    <td className="c"><StatusMark status={(it.groundWireCondition || it.groundRod)?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={(it.groundWireCondition || it.groundRod)?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={(it.groundWireCondition || it.groundRod)?.status} target="fix" /></td>
+                    <td className="note-cell">{it.groundWireCondition?.note || ''}</td>
                   </tr>
 
                   {/* ๒.๒.๑๐ */}
@@ -1490,31 +1490,31 @@ export default function ElecReport({ data }) {
                   </tr>
                   <tr>
                     <td style={{ paddingLeft: '14pt' }}>- สารดูดความชื้น</td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="pass" /></td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="improve" /></td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="fix" /></td>
-                    <td className="note-cell">{it.externalCondition?.note || ''}</td>
+                    <td className="c"><StatusMark status={(it.desiccant || it.externalCondition)?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={(it.desiccant || it.externalCondition)?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={(it.desiccant || it.externalCondition)?.status} target="fix" /></td>
+                    <td className="note-cell">{(it.desiccant || it.externalCondition)?.note || ''}</td>
                   </tr>
                   <tr>
                     <td style={{ paddingLeft: '14pt' }}>- สภาพบุชชิ่ง</td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="pass" /></td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="improve" /></td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="fix" /></td>
-                    <td className="note-cell"></td>
+                    <td className="c"><StatusMark status={(it.bushing || it.externalCondition)?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={(it.bushing || it.externalCondition)?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={(it.bushing || it.externalCondition)?.status} target="fix" /></td>
+                    <td className="note-cell">{it.bushing?.note || ''}</td>
                   </tr>
                   <tr>
                     <td style={{ paddingLeft: '14pt' }}>- ปริมาณและการรั่วซึมของน้ำมันหม้อแปลง</td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="pass" /></td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="improve" /></td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="fix" /></td>
-                    <td className="note-cell"></td>
+                    <td className="c"><StatusMark status={(it.oilLevel || it.externalCondition)?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={(it.oilLevel || it.externalCondition)?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={(it.oilLevel || it.externalCondition)?.status} target="fix" /></td>
+                    <td className="note-cell">{it.oilLevel?.note || ''}</td>
                   </tr>
                   <tr>
                     <td style={{ paddingLeft: '14pt' }}>- อุณหภูมิหม้อแปลง</td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="pass" /></td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="improve" /></td>
-                    <td className="c"><StatusMark status={it.externalCondition?.status} target="fix" /></td>
-                    <td className="note-cell"></td>
+                    <td className="c"><StatusMark status={(it.transformerTemp || it.externalCondition)?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={(it.transformerTemp || it.externalCondition)?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={(it.transformerTemp || it.externalCondition)?.status} target="fix" /></td>
+                    <td className="note-cell">{it.transformerTemp?.note || ''}</td>
                   </tr>
 
                   {/* ๒.๒.๑๑ */}
@@ -1523,24 +1523,24 @@ export default function ElecReport({ data }) {
                   </tr>
                   <tr>
                     <td style={{ paddingLeft: '14pt' }}>- การระบายอากาศ</td>
-                    <td className="c"><StatusMark status={it.environment?.status} target="pass" /></td>
-                    <td className="c"><StatusMark status={it.environment?.status} target="improve" /></td>
-                    <td className="c"><StatusMark status={it.environment?.status} target="fix" /></td>
-                    <td className="note-cell">{it.environment?.note || ''}</td>
+                    <td className="c"><StatusMark status={(it.ventilation || it.environment)?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={(it.ventilation || it.environment)?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={(it.ventilation || it.environment)?.status} target="fix" /></td>
+                    <td className="note-cell">{(it.ventilation || it.environment)?.note || ''}</td>
                   </tr>
                   <tr>
                     <td style={{ paddingLeft: '14pt' }}>- ความชื้น</td>
-                    <td className="c"><StatusMark status={it.environment?.status} target="pass" /></td>
-                    <td className="c"><StatusMark status={it.environment?.status} target="improve" /></td>
-                    <td className="c"><StatusMark status={it.environment?.status} target="fix" /></td>
-                    <td className="note-cell"></td>
+                    <td className="c"><StatusMark status={(it.humidity || it.environment)?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={(it.humidity || it.environment)?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={(it.humidity || it.environment)?.status} target="fix" /></td>
+                    <td className="note-cell">{it.humidity?.note || ''}</td>
                   </tr>
                   <tr>
                     <td style={{ paddingLeft: '14pt' }}>- สภาพรั้วกั้น/ลานและการต่อลงดิน</td>
-                    <td className="c"><StatusMark status={it.environment?.status} target="pass" /></td>
-                    <td className="c"><StatusMark status={it.environment?.status} target="improve" /></td>
-                    <td className="c"><StatusMark status={it.environment?.status} target="fix" /></td>
-                    <td className="note-cell"></td>
+                    <td className="c"><StatusMark status={(it.fenceGround || it.environment)?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={(it.fenceGround || it.environment)?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={(it.fenceGround || it.environment)?.status} target="fix" /></td>
+                    <td className="note-cell">{it.fenceGround?.note || ''}</td>
                   </tr>
                   <tr>
                     <td className="bold-cell">๒.๒.๑๒ อื่นๆ : <span style={{ fontWeight: 'normal' }}>{it.otherText || ''}</span></td>
