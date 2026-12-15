@@ -584,10 +584,11 @@ const processImageUpload = (file, onComplete) => {
 // ── Status Choice Row Component ───────────────────────────────────────────────
 function ChecklistRow({ title, item, onChange }) {
   const fileInputRef = useRef(null);
-  const safeItem = item || { status: 'pass', note: '', photo: null };
+  const safeItem = item || { status: '', note: '', photo: null };
 
   const handleStatusChange = (val) => {
-    onChange({ ...safeItem, status: val });
+    const nextStatus = safeItem.status === val ? '' : val;
+    onChange({ ...safeItem, status: nextStatus });
   };
 
   const handleNoteChange = (val) => {
@@ -612,33 +613,35 @@ function ChecklistRow({ title, item, onChange }) {
       <div className="check-row__main">
         <span className="check-row__title">{title}</span>
         <div className="check-row__options">
-          <label className={`status-pill ${safeItem.status === 'pass' ? 'status-pill--pass' : ''}`}>
-            <input
-              type="radio"
-              name={`status_${title}`}
-              checked={safeItem.status === 'pass'}
-              onChange={() => handleStatusChange('pass')}
-            />
+          <button
+            type="button"
+            className={`status-pill ${safeItem.status === 'pass' ? 'status-pill--pass' : ''}`}
+            onClick={() => handleStatusChange('pass')}
+          >
             <span>✓ ใช้ได้</span>
-          </label>
-          <label className={`status-pill ${safeItem.status === 'improve' ? 'status-pill--improve' : ''}`}>
-            <input
-              type="radio"
-              name={`status_${title}`}
-              checked={safeItem.status === 'improve'}
-              onChange={() => handleStatusChange('improve')}
-            />
+          </button>
+          <button
+            type="button"
+            className={`status-pill ${safeItem.status === 'improve' ? 'status-pill--improve' : ''}`}
+            onClick={() => handleStatusChange('improve')}
+          >
             <span>△ ควรปรับปรุง</span>
-          </label>
-          <label className={`status-pill ${safeItem.status === 'fix' ? 'status-pill--fix' : ''}`}>
-            <input
-              type="radio"
-              name={`status_${title}`}
-              checked={safeItem.status === 'fix'}
-              onChange={() => handleStatusChange('fix')}
-            />
+          </button>
+          <button
+            type="button"
+            className={`status-pill ${safeItem.status === 'fix' ? 'status-pill--fix' : ''}`}
+            onClick={() => handleStatusChange('fix')}
+          >
             <span>✕ ต้องแก้ไข</span>
-          </label>
+          </button>
+          <button
+            type="button"
+            className={`status-pill ${!safeItem.status ? 'status-pill--none' : ''}`}
+            onClick={() => onChange({ ...safeItem, status: '' })}
+            title="ไม่เลือกสถานะ (กรณีไม่มีอุปกรณ์ตามรายการนี้)"
+          >
+            <span>– ไม่เลือก</span>
+          </button>
         </div>
       </div>
 
@@ -4324,6 +4327,11 @@ function ElectricalAnnualInner() {
           color: #ffffff !important;
           border: 1px solid rgba(253, 164, 175, 0.45) !important;
           box-shadow: 0 3px 10px rgba(225, 29, 72, 0.35) !important;
+        }
+        .status-pill--none {
+          background: rgba(71, 85, 105, 0.55) !important;
+          color: #f1f5f9 !important;
+          border: 1px solid rgba(148, 163, 184, 0.55) !important;
         }
         .check-row__sub {
           display: flex;
