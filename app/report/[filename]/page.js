@@ -105,9 +105,9 @@ function ReportInner() {
             margin: 0 !important;
           }
           .no-print  { display: none !important; }
-          .rp-root   { padding: 0 !important; background: none !important; }
-          .rp-pages  { max-width: none !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
-          .page-break { page-break-before: always; }
+          .rp-root   { padding: 0 !important; margin: 0 !important; min-height: 0 !important; background: #fff !important; }
+          .rp-pages  { display: block !important; max-width: none !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+          .page-break { break-before: page; page-break-before: always; }
           tr   { page-break-inside: avoid; }
           thead { display: table-header-group; }
           .avoid-break { page-break-inside: avoid; }

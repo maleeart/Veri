@@ -2026,32 +2026,58 @@ export default function ElecReport({ data }) {
             size: A4 portrait;
             margin: 0;
           }
-          body {
+          html, body {
             background: #ffffff !important;
             color: #000000 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 210mm !important;
+          }
+          .espsib-report-root {
+            display: block !important;
+            width: 210mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
           }
           .espsib-paper {
+            display: block !important;
             width: 210mm !important;
-            min-height: 297mm !important;
             max-width: 210mm !important;
-            margin: 0 auto !important;
+            min-height: 0 !important;
+            height: auto !important;
+            margin: 0 !important;
             box-shadow: none !important;
             box-sizing: border-box !important;
+            background: #ffffff !important;
+            overflow: visible !important;
           }
           .espsib-paper--gazette {
-            padding: 20mm 28mm 18mm 28mm !important;
+            padding: 16mm 22mm 14mm 22mm !important;
           }
           .espsib-paper--page2 {
-            padding: 15mm 25mm 13mm 26mm !important;
+            padding: 12mm 18mm 10mm 18mm !important;
           }
           .espsib-paper--table {
-            padding: 18mm 28mm 16mm 30mm !important;
+            padding: 12mm 16mm 12mm 16mm !important;
           }
-          .page-break {
+          .espsib-paper.page-break {
+            break-before: page !important;
             page-break-before: always !important;
           }
+          .espsib-paper:first-child {
+            break-before: auto !important;
+            page-break-before: auto !important;
+          }
+          table.tmpl-table {
+            page-break-inside: auto !important;
+          }
           tr {
+            break-inside: avoid !important;
             page-break-inside: avoid !important;
+          }
+          thead {
+            display: table-header-group !important;
           }
         }
       `}</style>

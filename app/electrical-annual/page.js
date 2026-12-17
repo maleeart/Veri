@@ -2140,7 +2140,7 @@ function ElectricalAnnualInner() {
                 <span style={{ fontWeight: 800, fontSize: 16 }}>📄 ตัวอย่างรายงาน ESPSIB001</span>
                 <span style={{ fontSize: 12, color: 'var(--ink-muted)', marginLeft: 8 }}>ตัวอย่างเอกสารฉบับเต็ม</span>
               </div>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="btn-modal-excel"
@@ -2160,7 +2160,7 @@ function ElectricalAnnualInner() {
                     setTimeout(() => { document.title = prevTitle; }, 500);
                   }}
                 >
-                  🖨 พิมพ์ / ออก PDF
+                  📄 ออกรายงาน PDF (A4)
                 </button>
                 <button type="button" className="btn-modal-close" onClick={() => setShowPreviewModal(false)}>
                   ✕ ปิด
@@ -5598,33 +5598,58 @@ function ElectricalAnnualInner() {
           box-shadow: 0 10px 40px rgba(0,0,0,0.4);
         }
         .preview-modal-hdr {
-          background: #fff;
-          padding: 14px 20px;
-          border-bottom: 1px solid #cbd5e1;
+          background: #111827;
+          padding: 12px 18px;
+          border-bottom: 1px solid #1f2937;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          color: #0f172a;
+          gap: 12px;
+          flex-wrap: wrap;
+          color: #f3f4f6;
+        }
+        .btn-modal-excel {
+          padding: 8px 14px;
+          border-radius: 8px;
+          background: #059669 !important;
+          border: 1px solid #059669 !important;
+          color: #ffffff !important;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          white-space: nowrap;
+          box-shadow: none !important;
+        }
+        .btn-modal-excel:hover {
+          background: #047857 !important;
         }
         .btn-modal-print {
-          padding: 7px 14px;
+          padding: 8px 16px;
           border-radius: 8px;
-          background: var(--accent);
+          background: #dc2626;
           color: #fff;
           border: none;
           font-size: 13px;
           font-weight: 700;
           cursor: pointer;
+          white-space: nowrap;
+        }
+        .btn-modal-print:hover {
+          background: #b91c1c;
         }
         .btn-modal-close {
-          padding: 7px 12px;
+          padding: 8px 12px;
           border-radius: 8px;
-          background: #f1f5f9;
-          border: 1px solid #cbd5e1;
-          color: #475569;
+          background: #1f2937;
+          border: 1px solid #374151;
+          color: #d1d5db;
           font-size: 13px;
           font-weight: 700;
           cursor: pointer;
+        }
+        .btn-modal-close:hover {
+          background: #374151;
+          color: #fff;
         }
         .preview-modal-body {
           flex: 1;
@@ -6739,9 +6764,12 @@ function ElectricalAnnualInner() {
 
         /* ── Media Print ── */
         @media print {
+          .sn-shell > *:not(.sn-shell-main),
           .elec-hdr,
           .elec-year-bar,
           .step-nav,
+          .step-nav-capsules,
+          .form-section,
           .elec-card,
           .step-actions,
           .btn-row,
@@ -6752,25 +6780,41 @@ function ElectricalAnnualInner() {
           .overlay {
             display: none !important;
           }
+          .sn-shell,
+          .sn-shell-main,
           .elec-page {
+            display: block !important;
             padding: 0 !important;
             margin: 0 !important;
             max-width: none !important;
+            width: 100% !important;
+            background: #ffffff !important;
           }
           .preview-modal-overlay {
             position: static !important;
-            background: transparent !important;
+            background: #ffffff !important;
             padding: 0 !important;
+            margin: 0 !important;
             display: block !important;
+            overflow: visible !important;
           }
           .preview-modal-box {
+            display: block !important;
             max-height: none !important;
+            max-width: none !important;
             width: 100% !important;
             border: none !important;
+            border-radius: 0 !important;
             box-shadow: none !important;
+            background: #ffffff !important;
+            overflow: visible !important;
           }
           .preview-modal-body {
+            display: block !important;
             padding: 0 !important;
+            margin: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
           }
         }
       
