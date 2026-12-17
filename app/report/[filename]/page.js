@@ -39,6 +39,22 @@ function ReportInner() {
   const isElec = data.type === 'elec';
   const typeLabel = isFpg ? 'Fire Pump & Generator' : isExit ? 'Exit Sign' : isElec ? 'บริภัณฑ์ไฟฟ้าประจำปี (ESPSIB001)' : data.type === 'emergency' ? 'Emergency Light' : 'Smoke Detector';
 
+  const handlePrintPdf = () => {
+    if (isElec) {
+      const rawDate = data.records?.formData?.workplace?.inspectionDate || data.date || '';
+      const adYear = parseInt(String(rawDate).slice(0, 4), 10) || new Date().getFullYear();
+      const beYear = adYear > 2400 ? adYear : adYear + 543;
+      const revMatch = String(filename || '').match(/(?:^|[\s_-])R(\d+)$/i);
+      const revTag = revMatch ? ` R${revMatch[1]}` : '';
+      const prevTitle = document.title;
+      document.title = `รายงานผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า กฟผ.สำนักงานไทรน้อย ประจำปี ${beYear}${revTag}`;
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 500);
+      return;
+    }
+    window.print();
+  };
+
   return (
     <div className="rp-root">
       {/* toolbar — ซ่อนตอนพิมพ์ */}
@@ -62,7 +78,7 @@ function ReportInner() {
             </a>
           </>
         )}
-        <button className="btn-print" onClick={() => window.print()}>📄 ออกรายงาน PDF (A4)</button>
+        <button className="btn-print" onClick={handlePrintPdf}>📄 ออกรายงาน PDF (A4)</button>
       </div>
 
       <div className="rp-pages">

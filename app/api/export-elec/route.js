@@ -729,9 +729,28 @@ async function buildElecWorkbook(rawRecord) {
   return wb;
 }
 
-function makeDownloadResponse(buffer, stem) {
-  const safeAscii = `ESPSIB001_${String(stem || 'report').replace(/[^a-zA-Z0-9_-]/g, '_')}.xlsx`;
-  const utf8Name = encodeURIComponent(`ESPSIB001_${stem || 'report'}.xlsx`);
+function buildOfficialExportFilename({ dateStr, stem = '', customDisplayName = '' }) {
+  if (customDisplayName && String(customDisplayName).trim()) {
+    const clean = String(customDisplayName).trim().replace(/[/\\:*?"<>|]/g, '');
+    return clean.toLowerCase().endsWith('.xlsx') ? clean : `${clean}.xlsx`;
+  }
+  const iso = String(dateStr || '');
+  const yearMatch = iso.match(/^(\d{4})/);
+  const adYear = yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
+  const beYear = adYear > 2400 ? adYear : adYear + 543;
+  const revMatch = String(stem || '').match(/(?:^|[\s_-])R(\d+)$/i);
+  const revTag = revMatch ? ` R${revMatch[1]}` : '';
+  return `รายงานผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า กฟผ.สำนักงานไทรน้อย ประจำปี ${beYear}${revTag}.xlsx`;
+}
+
+function makeDownloadResponse(buffer, { dateStr, stem = '', customDisplayName = '' }) {
+  const displayName = buildOfficialExportFilename({ dateStr, stem, customDisplayName });
+  const revMatch = displayName.match(/\s(R\d+)\.xlsx$/i);
+  const yearMatch = displayName.match(/ประจำปี\s+(\d{4})/);
+  const asciiYear = yearMatch ? yearMatch[1] : String(new Date().getFullYear() + 543);
+  const asciiRev = revMatch ? `_${revMatch[1]}` : '';
+  const safeAscii = `ESPSIB001_EGAT_Sainoi_${asciiYear}${asciiRev}.xlsx`;
+  const utf8Name = encodeURIComponent(displayName);
   return new NextResponse(buffer, {
     status: 200,
     headers: {
@@ -768,7 +787,8 @@ export async function GET(request) {
     const wb = await buildElecWorkbook(data);
     const buffer = await wb.xlsx.writeBuffer();
     const stem = filename || (ghPath ? ghPath.split('/').pop().replace(/\.json$/, '') : `elec_${data.date || ''}`);
-    return makeDownloadResponse(buffer, stem);
+    const dateStr = data?.records?.formData?.workplace?.inspectionDate || data?.date || '';
+    return makeDownloadResponse(buffer, { dateStr, stem });
   } catch (err) {
     console.error('export-elec GET error:', err);
     return NextResponse.json({ error: String(err?.message || err) }, { status: 500 });
@@ -780,12 +800,12 @@ export async function POST(request) {
     const body = await request.json();
     const formData = body?.formData || body?.records?.formData || body;
     const date = body?.date || formData?.workplace?.inspectionDate || new Date().toISOString().slice(0, 10);
-    const namePart = (formData?.workplace?.name || 'บริภัณฑ์ไฟฟ้า').replace(/[/\\:*?"<>|]/g, '').slice(0, 30);
-    const stem = body?.filename || `${date}_${namePart}`;
+    const stem = body?.filename || '';
+    const customDisplayName = body?.downloadName || '';
 
     const wb = await buildElecWorkbook({ date, records: { formData } });
     const buffer = await wb.xlsx.writeBuffer();
-    return makeDownloadResponse(buffer, stem);
+    return makeDownloadResponse(buffer, { dateStr: date, stem, customDisplayName });
   } catch (err) {
     console.error('export-elec POST error:', err);
     return NextResponse.json({ error: String(err?.message || err) }, { status: 500 });

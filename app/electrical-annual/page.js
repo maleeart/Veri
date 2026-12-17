@@ -1613,18 +1613,55 @@ function ElectricalAnnualInner() {
     setActiveEquipIdx(nextIdx);
   };
 
+  const getNextExportDisplayName = (inspectionDate) => {
+    const adYear = parseInt(String(inspectionDate || '').slice(0, 4), 10) || selectedYear || new Date().getFullYear();
+    const beYear = adYear > 2400 ? adYear : adYear + 543;
+    const baseTitle = `รายงานผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า กฟผ.สำนักงานไทรน้อย ประจำปี ${beYear}`;
+
+    const existingRevMatch = String(editFilename || fileSuffix || '').match(/(?:^|[\s_-])R(\d+)$/i);
+    const initialRev = existingRevMatch ? parseInt(existingRevMatch[1], 10) : 0;
+
+    // ตรวจสอบประวัติชื่อไฟล์ที่เคย export ในเบราว์เซอร์ ถ้าชื่อซ้ำให้รัน R1, R2, R3 ต่ออัตโนมัติ
+    const storageKey = 'elec:exported:names:v1';
+    let usedNames = [];
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) usedNames = JSON.parse(raw);
+      if (!Array.isArray(usedNames)) usedNames = [];
+    } catch {}
+
+    let candidate = initialRev > 0 ? `${baseTitle} R${initialRev}` : baseTitle;
+    if (usedNames.includes(candidate)) {
+      let n = Math.max(1, initialRev + 1);
+      while (usedNames.includes(`${baseTitle} R${n}`)) n++;
+      candidate = `${baseTitle} R${n}`;
+    }
+
+    try {
+      const nextList = [...usedNames.filter((x) => x !== candidate), candidate].slice(-100);
+      localStorage.setItem(storageKey, JSON.stringify(nextList));
+    } catch {}
+
+    return candidate;
+  };
+
   const handleExportExcel = async () => {
     if (exportingExcel) return;
     setExportingExcel(true);
     setValidationError('');
     try {
       const inspectionDate = data.workplace.inspectionDate || new Date().toISOString().slice(0, 10);
-      const baseName = (data.workplace.name || 'บริภัณฑ์ไฟฟ้า').replace(/[/\\:*?"<>|]/g, '').slice(0, 30);
-      const stem = editFilename || `${inspectionDate}_${baseName}`;
+      const displayBase = getNextExportDisplayName(inspectionDate);
+      const downloadName = `${displayBase}.xlsx`;
       const res = await fetch('/api/export-elec', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ formData: data, date: inspectionDate, filename: stem }),
+        body: JSON.stringify({
+          formData: data,
+          date: inspectionDate,
+          filename: editFilename || fileSuffix || '',
+          downloadName,
+        }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -1634,7 +1671,7 @@ function ElectricalAnnualInner() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ESPSIB001_${stem}.xlsx`;
+      a.download = downloadName;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2112,7 +2149,17 @@ function ElectricalAnnualInner() {
                 >
                   {exportingExcel ? '⏳ กำลังสร้าง...' : '📊 Export Excel'}
                 </button>
-                <button type="button" className="btn-modal-print" onClick={() => window.print()}>
+                <button
+                  type="button"
+                  className="btn-modal-print"
+                  onClick={() => {
+                    const inspectionDate = data.workplace.inspectionDate || new Date().toISOString().slice(0, 10);
+                    const prevTitle = document.title;
+                    document.title = getNextExportDisplayName(inspectionDate);
+                    window.print();
+                    setTimeout(() => { document.title = prevTitle; }, 500);
+                  }}
+                >
                   🖨 พิมพ์ / ออก PDF
                 </button>
                 <button type="button" className="btn-modal-close" onClick={() => setShowPreviewModal(false)}>
