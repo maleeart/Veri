@@ -420,7 +420,14 @@ export default function ElecReport({ data }) {
                       <p className="doc-line bold-txt">๒.๔.๒ แผงย่อยที่ <Dot value={sp.no || sIdx+1} minWidth={40} /></p>
                       <p className="doc-line">ตำแหน่งหรือพื้นที่ติดตั้ง <Dot value={sp.location} minWidth={220} /></p>
                       <p className="doc-line">
-                        รับจากตู้เมนสวิตช์ที่ <Dot value={msb.no || sp.sourceMdb || mIdx+1} minWidth={40} />
+                        {sp.sourceSubPanel ? (
+                          <>
+                            รับจากแผงย่อย <Dot value={sp.sourceSubPanel} minWidth={60} />
+                            &nbsp;(ต่อจากตู้เมนสวิตช์ที่ <Dot value={msb.no || sp.sourceMdb || mIdx+1} minWidth={40} />)
+                          </>
+                        ) : (
+                          <>รับจากตู้เมนสวิตช์ที่ <Dot value={msb.no || sp.sourceMdb || mIdx+1} minWidth={40} /></>
+                        )}
                         {msb.building && <span> &nbsp;ประจำอยู่อาคาร <Dot value={msb.building} minWidth={140} /></span>}
                       </p>
                       <p className="doc-line bold-txt">๒.๔.๒.๑ การติดตั้ง</p>

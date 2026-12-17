@@ -172,6 +172,7 @@ const createDefaultSubPanel = (idx = 1) => ({
   no: String(idx),
   location: '',
   sourceMdb: '1',
+  sourceSubPanel: '',
   locationType: 'indoor',
   locationOther: '',
   items: {
@@ -1526,7 +1527,7 @@ function ElectricalAnnualInner() {
       fromPanels.splice(sIdx, 1);
       const toPanels = [
         ...(toMsb.subPanels || []),
-        { ...item, sourceMdb: toMsb.no || String(toMIdx + 1) },
+        { ...item, sourceMdb: toMsb.no || String(toMIdx + 1), sourceSubPanel: '' },
       ];
       arr[fromMIdx] = { ...fromMsb, subPanels: fromPanels };
       arr[toMIdx] = { ...toMsb, subPanels: toPanels };
@@ -4243,7 +4244,7 @@ function ElectricalAnnualInner() {
                             deleteLabel="ลบแผงย่อยนี้"
                             canDelete={panels.length > 0}
                             badgeText={`แผงที่ ${safeSIdx + 1} จาก ${panels.length}`}
-                            renderOptionLabel={(sp, i) => `แผงย่อยที่ ${sp.no || i + 1}${sp.location ? ' - ' + sp.location : ''}`}
+                            renderOptionLabel={(sp, i) => `แผงย่อยที่ ${sp.no || i + 1}${sp.sourceSubPanel ? ` (รับจาก ${sp.sourceSubPanel})` : ''}${sp.location ? ' - ' + sp.location : ''}`}
                           />
                         ) : (
                           <div style={{ padding: '14px 16px', borderRadius: 10, background: 'rgba(15, 23, 42, 0.5)', border: '1px dashed rgba(148, 163, 184, 0.35)', color: '#94a3b8', fontSize: 13 }}>
@@ -4262,19 +4263,47 @@ function ElectricalAnnualInner() {
                               )}
                             </div>
 
-                            <div className="field" style={{ marginBottom: 14 }}>
-                              <label className="field-label-highlight">⚡ รับจากเมนสวิตช์ (MDB)</label>
-                              <select
-                                className="select-highlight"
-                                value={safeDbMdbIdx}
-                                onChange={(e) => moveSubPanelToMdb(safeDbMdbIdx, safeSIdx, Number(e.target.value))}
-                              >
-                                {filteredMdbs.map((m) => (
-                                  <option key={m.id || m.originalIdx} value={m.originalIdx}>
-                                    {getMdbDisplayName(m)}
-                                  </option>
-                                ))}
-                              </select>
+                            <div className="field-grid field-grid--2" style={{ marginBottom: 14 }}>
+                              <div className="field">
+                                <label className="field-label-highlight">⚡ รับจากเมนสวิตช์ (MDB)</label>
+                                <select
+                                  className="select-highlight"
+                                  value={safeDbMdbIdx}
+                                  onChange={(e) => moveSubPanelToMdb(safeDbMdbIdx, safeSIdx, Number(e.target.value))}
+                                >
+                                  {filteredMdbs.map((m) => (
+                                    <option key={m.id || m.originalIdx} value={m.originalIdx}>
+                                      {getMdbDisplayName(m)}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="field">
+                                <label className="field-label-highlight">🔌 รับไฟจาก (ต้นทางของแผงย่อยนี้)</label>
+                                <select
+                                  className="select-highlight"
+                                  value={currentPanel.sourceSubPanel || ''}
+                                  onChange={(e) => updateSubPanelInMdb(safeDbMdbIdx, safeSIdx, 'sourceSubPanel', e.target.value)}
+                                >
+                                  <option value="">รับตรงจากตู้เมนสวิตช์ ({getMdbDisplayName(currentMdb)})</option>
+                                  {panels
+                                    .map((spItem, oIdx) => ({ spItem, oIdx }))
+                                    .filter(({ oIdx }) => oIdx !== safeSIdx)
+                                    .map(({ spItem, oIdx }) => {
+                                      const val = String(spItem.no || oIdx + 1);
+                                      return (
+                                        <option key={spItem.id || oIdx} value={val}>
+                                          แผงย่อย: {val}{spItem.location ? ` - ${spItem.location}` : ''}
+                                        </option>
+                                      );
+                                    })}
+                                  {currentPanel.sourceSubPanel && !panels.some((spItem, oIdx) => oIdx !== safeSIdx && String(spItem.no || oIdx + 1) === String(currentPanel.sourceSubPanel)) && (
+                                    <option value={currentPanel.sourceSubPanel}>
+                                      แผงย่อย: {currentPanel.sourceSubPanel}
+                                    </option>
+                                  )}
+                                </select>
+                              </div>
                             </div>
 
                             <div className="field-grid field-grid--3">

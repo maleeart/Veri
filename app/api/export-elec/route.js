@@ -580,9 +580,12 @@ async function buildElecWorkbook(rawRecord) {
       }
       const spIt = sp.items || {};
       addTableHeader(wsDb);
+      const spSourceLine = sp.sourceSubPanel
+        ? `รับจากแผงย่อย ${sp.sourceSubPanel} (ต่อจากตู้เมนสวิตช์ที่ ${msb.no || mIdx + 1})${msb.building ? `   ประจำอยู่อาคาร ${msb.building}` : ''}`
+        : `รับจากตู้เมนสวิตช์ที่ ${msb.no || mIdx + 1}${msb.building ? `   ประจำอยู่อาคาร ${msb.building}` : ''}`;
       const spSpec = [
         `๒.๔.๒ แผงย่อยที่ ${valOrDots(sp.no || String(sIdx + 1), '......')}   ตำแหน่ง/พื้นที่ติดตั้ง: ${valOrDots(sp.location, '............................')}`,
-        `รับจากตู้เมนสวิตช์ที่ ${msb.no || mIdx + 1}${msb.building ? `   ประจำอยู่อาคาร ${msb.building}` : ''}`,
+        spSourceLine,
         `๒.๔.๒.๑ การติดตั้ง:  ${chk(sp.locationType === 'outdoor', 'ภายนอกอาคาร')}    ${chk(sp.locationType === 'indoor', 'ภายในอาคาร')}    ${chk(sp.locationType === 'other', `อื่นๆ ${sp.locationOther || ''}`)}`,
       ].join('\n');
       const startR = addSpecBlockRow(wsDb, spSpec);
