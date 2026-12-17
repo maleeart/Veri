@@ -438,13 +438,7 @@ function InspectionSheetsInner() {
 
   const handlePinSubmit = (e) => {
     e.preventDefault();
-    if (pinInput === '8888') {
-      setIsAdminAuth(true);
-      setShowPinModal(false);
-      setShowAdminModal(true);
-    } else {
-      setPinError('รหัส PIN ไม่ถูกต้อง (ค่าเริ่มต้น 8888)');
-    }
+    setPinError('กรุณาเข้าสู่ระบบด้วยบัญชี Admin เพื่อใช้งานสิทธิ์ผู้ดูแลระบบ');
   };
 
   // Open Template Builder
@@ -804,6 +798,26 @@ function InspectionSheetsInner() {
         {/* Top Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 22 }}>
           <div>
+            <button
+              type="button"
+              onClick={() => router.push('/')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                marginBottom: 10,
+                padding: '6px 14px',
+                borderRadius: 9999,
+                background: 'rgba(30, 41, 59, 0.75)',
+                border: '1.5px solid rgba(148, 163, 184, 0.35)',
+                color: '#cbd5e1',
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              ‹ กลับหน้าหลัก
+            </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span style={{ fontSize: 32 }}>📋</span>
               <div>
@@ -2799,7 +2813,7 @@ function InspectionSheetsInner() {
                       const res = await fetch('/api/inspection-sheets/settings', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ pin: '8888', settings })
+                        body: JSON.stringify({ settings })
                       });
                       const json = await res.json();
                       if (res.ok && json.ok) {
@@ -2830,7 +2844,7 @@ function InspectionSheetsInner() {
               <div style={{ textAlign: 'center', marginBottom: 16 }}>
                 <div style={{ fontSize: 36, marginBottom: 6 }}>🔒</div>
                 <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink-primary, #eef2ff)', margin: 0 }}>ยืนยันสิทธิ์แอดมิน</h3>
-                <p style={{ fontSize: 12.5, color: 'var(--ink-secondary, #94a3c4)', margin: '4px 0 0' }}>กรุณากรอกรหัส PIN (ค่าเริ่มต้น 8888)</p>
+                <p style={{ fontSize: 12.5, color: 'var(--ink-secondary, #94a3c4)', margin: '4px 0 0' }}>เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น</p>
               </div>
 
               <form onSubmit={handlePinSubmit}>

@@ -147,7 +147,7 @@ function RepairProposalListInner() {
     fetchProposals();
   }, []);
 
-  const handleUpdatePoStatus = async (refNo, nextStatus, poNumber = '', poNote = '') => {
+  const handleUpdatePoStatus = async (refNo, nextStatus, poNumber = '', poNote = '', completionNote = '') => {
     setUpdatingStatusRef(refNo);
     try {
       const res = await fetch('/api/repair-proposals', {
@@ -157,7 +157,8 @@ function RepairProposalListInner() {
           refNo,
           status: nextStatus,
           poNumber,
-          poNote
+          poNote,
+          completionNote
         })
       });
       const data = await res.json().catch(() => ({}));
@@ -311,6 +312,7 @@ function RepairProposalListInner() {
   const pendingCount = proposals.filter(p => p.status === 'pending_approval' || !p.status).length;
   const approvedCount = proposals.filter(p => p.status === 'approved').length;
   const poIssuedCount = proposals.filter(p => p.status === 'po_issued').length;
+  const completedCount = proposals.filter(p => p.status === 'completed').length;
   const totalDefectPoints = proposals.reduce((acc, p) => acc + (p.surveyPoints?.length || 0), 0);
 
   return (
@@ -321,6 +323,26 @@ function RepairProposalListInner() {
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
           <div>
+            <button
+              type="button"
+              onClick={() => router.push('/')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                marginBottom: 10,
+                padding: '6px 14px',
+                borderRadius: 9999,
+                background: 'rgba(30, 41, 59, 0.75)',
+                border: '1.5px solid rgba(148, 163, 184, 0.35)',
+                color: '#cbd5e1',
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              ‹ กลับหน้าหลัก
+            </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span style={{ fontSize: 32 }}>📝</span>
               <div>
@@ -404,6 +426,10 @@ function RepairProposalListInner() {
           <div style={{ background: 'var(--bg-surface, #111d32)', border: '1px solid rgba(139, 92, 246, 0.35)', borderRadius: 12, padding: '16px 18px', boxShadow: '0 2px 8px rgba(0,0,0,0.2)', borderLeft: '4px solid #8b5cf6' }}>
             <div style={{ fontSize: 12, color: '#ddd6fe', fontWeight: 600 }}>ดำเนินการแล้ว (ออก PO)</div>
             <div style={{ fontSize: 26, fontWeight: 800, color: '#c4b5fd', marginTop: 4 }}>{poIssuedCount} <span style={{ fontSize: 14, fontWeight: 500 }}>ฉบับ</span></div>
+          </div>
+          <div style={{ background: 'var(--bg-surface, #111d32)', border: '1px solid rgba(20, 184, 166, 0.35)', borderRadius: 12, padding: '16px 18px', boxShadow: '0 2px 8px rgba(0,0,0,0.2)', borderLeft: '4px solid #14b8a6' }}>
+            <div style={{ fontSize: 12, color: '#99f6e4', fontWeight: 600 }}>เปลี่ยนเสร็จ / ปิดงานแล้ว</div>
+            <div style={{ fontSize: 26, fontWeight: 800, color: '#2dd4bf', marginTop: 4 }}>{completedCount} <span style={{ fontSize: 14, fontWeight: 500 }}>ฉบับ</span></div>
           </div>
           <div style={{ background: 'var(--bg-surface, #111d32)', border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: 12, padding: '16px 18px', boxShadow: '0 2px 8px rgba(0,0,0,0.2)', borderLeft: '4px solid #3b82f6' }}>
             <div style={{ fontSize: 12, color: '#93c5fd', fontWeight: 600 }}>รวมจุดสำรวจชำรุด</div>
@@ -608,6 +634,7 @@ function RepairProposalListInner() {
                 <option value="pending_approval" style={{ background: '#0c1220', color: '#eef2ff' }}>⏳ รอพิจารณาอนุมัติ ({pendingCount})</option>
                 <option value="approved" style={{ background: '#0c1220', color: '#eef2ff' }}>✅ อนุมัติเรียบร้อย ({approvedCount})</option>
                 <option value="po_issued" style={{ background: '#0c1220', color: '#eef2ff' }}>📦 ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว) ({poIssuedCount})</option>
+                <option value="completed" style={{ background: '#0c1220', color: '#eef2ff' }}>🏁 เปลี่ยนเสร็จ / ปิดงานแล้ว ({completedCount})</option>
               </select>
             </div>
 
@@ -749,6 +776,7 @@ function RepairProposalListInner() {
               const itemStatus = item.status || 'pending_approval';
               const isApproved = itemStatus === 'approved';
               const isPoIssued = itemStatus === 'po_issued';
+              const isCompleted = itemStatus === 'completed';
               const isBusy = updatingStatusRef === item.refNo;
 
               return (
@@ -809,11 +837,18 @@ function RepairProposalListInner() {
                       <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--ink-primary, #eef2ff)', margin: '4px 0' }}>
                         {item.jobTitle}
                       </h2>
-                      {isPoIssued && (item.poIssuedAt || item.poNote) && (
+                      {(isPoIssued || isCompleted) && (item.poIssuedAt || item.poNote) && (
                         <div style={{ fontSize: 11.5, color: '#c4b5fd', marginTop: 3 }}>
                           {item.poIssuedAt ? `ยืนยันออก PO เมื่อ ${new Date(item.poIssuedAt).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
                           {item.poIssuedBy ? ` โดย ${item.poIssuedBy}` : ''}
                           {item.poNote ? ` • หมายเหตุ: ${item.poNote}` : ''}
+                        </div>
+                      )}
+                      {isCompleted && (item.completedAt || item.completionNote) && (
+                        <div style={{ fontSize: 11.5, color: '#5eead4', marginTop: 2 }}>
+                          {item.completedAt ? `🏁 เปลี่ยนเสร็จ/ปิดงาน เมื่อ ${new Date(item.completedAt).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}` : '🏁 ปิดงานแล้ว'}
+                          {item.completedBy ? ` โดย ${item.completedBy}` : ''}
+                          {item.completionNote ? ` • ${item.completionNote}` : ''}
                         </div>
                       )}
                     </div>
@@ -827,19 +862,27 @@ function RepairProposalListInner() {
                         fontWeight: 700,
                         padding: '4px 11px',
                         borderRadius: 20,
-                        background: isPoIssued
-                          ? 'rgba(139, 92, 246, 0.22)'
-                          : (isApproved ? 'rgba(34, 197, 94, 0.18)' : 'rgba(245, 158, 11, 0.18)'),
-                        color: isPoIssued
-                          ? '#c4b5fd'
-                          : (isApproved ? '#4ade80' : '#fbbf24'),
-                        border: `1px solid ${isPoIssued
-                          ? 'rgba(167, 139, 250, 0.5)'
-                          : (isApproved ? 'rgba(34, 197, 94, 0.4)' : 'rgba(245, 158, 11, 0.4)')}`
+                        background: isCompleted
+                          ? 'rgba(20, 184, 166, 0.22)'
+                          : (isPoIssued
+                            ? 'rgba(139, 92, 246, 0.22)'
+                            : (isApproved ? 'rgba(34, 197, 94, 0.18)' : 'rgba(245, 158, 11, 0.18)')),
+                        color: isCompleted
+                          ? '#5eead4'
+                          : (isPoIssued
+                            ? '#c4b5fd'
+                            : (isApproved ? '#4ade80' : '#fbbf24')),
+                        border: `1px solid ${isCompleted
+                          ? 'rgba(45, 212, 191, 0.5)'
+                          : (isPoIssued
+                            ? 'rgba(167, 139, 250, 0.5)'
+                            : (isApproved ? 'rgba(34, 197, 94, 0.4)' : 'rgba(245, 158, 11, 0.4)'))}`
                       }}>
-                        {isPoIssued
-                          ? '📦 ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)'
-                          : (isApproved ? '✅ อนุมัติแล้ว' : '⏳ รอพิจารณาอนุมัติ')}
+                        {isCompleted
+                          ? '🏁 เปลี่ยนเสร็จ / ปิดงานแล้ว'
+                          : (isPoIssued
+                            ? '📦 ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)'
+                            : (isApproved ? '✅ อนุมัติแล้ว' : '⏳ รอพิจารณาอนุมัติ'))}
                       </span>
                     </div>
                   </div>
@@ -893,7 +936,7 @@ function RepairProposalListInner() {
 
                   {/* Card Footer Actions */}
                   <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, borderTop: '1px solid var(--border-hairline, #1e2e4a)', paddingTop: 12 }}>
-                    {!isApproved && !isPoIssued && (
+                    {!isApproved && !isPoIssued && !isCompleted && (
                       <button 
                         onClick={() => router.push(`/repair-proposal/new?refNo=${encodeURIComponent(item.refNo)}&admin=1`)}
                         title="สำหรับผู้ตรวจสอบรับรอง: เปิดเพื่อลงนามรับรองเอกสาร"
@@ -914,7 +957,7 @@ function RepairProposalListInner() {
                       </button>
                     )}
 
-                    {isAdmin && !isPoIssued && (
+                    {isAdmin && !isPoIssued && !isCompleted && (
                       <button
                         onClick={() => {
                           setPoNumberInput(item.poNumber || '');
@@ -941,14 +984,65 @@ function RepairProposalListInner() {
                     )}
 
                     {isAdmin && isPoIssued && (
+                      <>
+                        <button
+                          onClick={() => {
+                            const note = prompt(`ยืนยัน "เปลี่ยนเสร็จ / ปิดงานแล้ว" สำหรับ ${item.refNo}\nหมายเหตุการตรวจรับ/ติดตั้ง (ไม่บังคับ):`, '');
+                            if (note !== null) {
+                              handleUpdatePoStatus(item.refNo, 'completed', item.poNumber || '', item.poNote || '', note);
+                            }
+                          }}
+                          disabled={isBusy}
+                          title="สำหรับแอดมิน: ยืนยันว่าเปลี่ยนอุปกรณ์และปิดงานเรียบร้อยแล้ว"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            background: 'rgba(20, 184, 166, 0.22)',
+                            color: '#5eead4',
+                            fontWeight: 700,
+                            fontSize: 13,
+                            padding: '7px 14px',
+                            borderRadius: 8,
+                            border: '1px solid rgba(45, 212, 191, 0.5)',
+                            cursor: isBusy ? 'wait' : 'pointer'
+                          }}>
+                          <span>🏁 {isBusy ? 'กำลังบันทึก...' : 'ยืนยันเปลี่ยนเสร็จ / ปิดงาน'}</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (confirm(`ต้องการยกเลิกสถานะ "ออก PO แล้ว" ของเอกสาร ${item.refNo} และเปลี่ยนกลับเป็น "อนุมัติแล้ว" ใช่หรือไม่?`)) {
+                              handleUpdatePoStatus(item.refNo, 'approved');
+                            }
+                          }}
+                          disabled={isBusy}
+                          title="สำหรับแอดมิน: ยกเลิกสถานะออก PO"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            background: 'rgba(148, 163, 184, 0.14)',
+                            color: '#cbd5e1',
+                            fontWeight: 600,
+                            fontSize: 12.5,
+                            padding: '7px 12px',
+                            borderRadius: 8,
+                            border: '1px solid rgba(148, 163, 184, 0.35)',
+                            cursor: isBusy ? 'wait' : 'pointer'
+                          }}>
+                          <span>↩️ {isBusy ? 'กำลังบันทึก...' : 'ยกเลิกสถานะ PO'}</span>
+                        </button>
+                      </>
+                    )}
+
+                    {isAdmin && isCompleted && (
                       <button
                         onClick={() => {
-                          if (confirm(`ต้องการยกเลิกสถานะ "ออก PO แล้ว" ของเอกสาร ${item.refNo} และเปลี่ยนกลับเป็น "อนุมัติแล้ว" ใช่หรือไม่?`)) {
-                            handleUpdatePoStatus(item.refNo, 'approved');
+                          if (confirm(`ต้องการเปลี่ยนสถานะของ ${item.refNo} กลับเป็น "ออก PO แล้ว" ใช่หรือไม่?`)) {
+                            handleUpdatePoStatus(item.refNo, 'po_issued', item.poNumber || '', item.poNote || '');
                           }
                         }}
                         disabled={isBusy}
-                        title="สำหรับแอดมิน: ยกเลิกสถานะออก PO"
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -962,7 +1056,7 @@ function RepairProposalListInner() {
                           border: '1px solid rgba(148, 163, 184, 0.35)',
                           cursor: isBusy ? 'wait' : 'pointer'
                         }}>
-                        <span>↩️ {isBusy ? 'กำลังบันทึก...' : 'ยกเลิกสถานะ PO'}</span>
+                        <span>↩️ {isBusy ? 'กำลังบันทึก...' : 'กลับเป็นสถานะ PO'}</span>
                       </button>
                     )}
 
