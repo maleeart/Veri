@@ -19,14 +19,17 @@ const FONT_BOLD = { name: FONT_FAMILY, size: 14, bold: true, color: { argb: 'FF0
 const FONT_BODY = { name: FONT_FAMILY, size: 14, bold: false, color: { argb: 'FF000000' } };
 const FONT_NOTE = { name: FONT_FAMILY, size: 13, bold: false, color: { argb: 'FF1F2937' } };
 const FONT_CHECK = { name: FONT_FAMILY, size: 15, bold: true, color: { argb: 'FF000000' } };
+const FONT_PAGENUM = { name: FONT_FAMILY, size: 14, bold: false, color: { argb: 'FF000000' } };
 
 const THIN_BLACK = { style: 'thin', color: { argb: 'FF000000' } };
 const BORDER_ALL = { top: THIN_BLACK, left: THIN_BLACK, bottom: THIN_BLACK, right: THIN_BLACK };
+const BORDER_TB = { top: THIN_BLACK, bottom: THIN_BLACK };
 const FILL_TH = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE5E7EB' } };
 const FILL_SUBCAT = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } };
 const FILL_SPEC = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFAFAFA' } };
 const FILL_BANNER = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
 
+// 6-column A4 portrait grid matching ESPSIB001 table proportions
 const TABLE_COL_WIDTHS = [16, 40, 9, 12, 11, 30];
 
 const TH_MONTHS = [
@@ -54,15 +57,15 @@ function chk(cond, label) {
   return `${cond ? '☑' : '☐'} ${label}`;
 }
 
-function estimateRowHeight(text, colWidth = 40, lineHeight = 20, minHeight = 24) {
+function estimateRowHeight(text, colWidth = 40, lineHeight = 19, minHeight = 23) {
   if (!text) return minHeight;
   const lines = String(text).split('\n');
   let totalLines = 0;
-  const charsPerLine = Math.max(12, Math.floor(colWidth * 1.15));
+  const charsPerLine = Math.max(12, Math.floor(colWidth * 1.18));
   for (const line of lines) {
     totalLines += Math.max(1, Math.ceil(line.length / charsPerLine));
   }
-  return Math.max(minHeight, totalLines * lineHeight + 6);
+  return Math.max(minHeight, totalLines * lineHeight + 5);
 }
 
 function setupA4Sheet(ws) {
@@ -75,12 +78,12 @@ function setupA4Sheet(ws) {
     fitToHeight: 0,
     horizontalCentered: true,
     margins: {
-      left: 0.45,
-      right: 0.45,
-      top: 0.5,
-      bottom: 0.5,
-      header: 0.25,
-      footer: 0.25,
+      left: 0.4,
+      right: 0.4,
+      top: 0.45,
+      bottom: 0.45,
+      header: 0.2,
+      footer: 0.2,
     },
   };
   ws.headerFooter = {
@@ -89,9 +92,48 @@ function setupA4Sheet(ws) {
   ws.views = [{ showGridLines: true }];
 }
 
+function startNewPage(ws, pageLabel = '') {
+  if (ws.rowCount > 0) {
+    ws.getRow(ws.rowCount).addPageBreak();
+  }
+  if (pageLabel) {
+    const row = ws.addRow([pageLabel]);
+    const r = row.number;
+    ws.mergeCells(r, 1, r, 6);
+    const c = ws.getCell(r, 1);
+    c.font = FONT_PAGENUM;
+    c.alignment = { vertical: 'middle', horizontal: 'center' };
+    row.height = 22;
+  }
+}
+
+function addCenteredLine(ws, text, font = FONT_BODY, height = 24) {
+  const row = ws.addRow([text]);
+  const r = row.number;
+  ws.mergeCells(r, 1, r, 6);
+  const c = ws.getCell(r, 1);
+  c.font = font;
+  c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+  row.height = height;
+  return r;
+}
+
+function addProseLine(ws, text, indent = false, bold = false, fontOverride = null) {
+  const prefix = indent ? '        ' : '';
+  const full = prefix + text;
+  const row = ws.addRow([full]);
+  const r = row.number;
+  ws.mergeCells(r, 1, r, 6);
+  const c = ws.getCell(r, 1);
+  c.font = fontOverride || (bold ? FONT_BOLD : FONT_BODY);
+  c.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+  row.height = estimateRowHeight(full, 110, 19, 22);
+  return r;
+}
+
 function addTableHeader(ws) {
   const row = ws.addRow(['อุปกรณ์', 'รายการตรวจสอบ', 'ใช้ได้', 'ควรปรับปรุง', 'ต้องแก้ไข', 'คำแนะนำ/ความเห็น']);
-  row.height = 28;
+  row.height = 26;
   row.eachCell((cell) => {
     cell.font = FONT_TH;
     cell.fill = FILL_TH;
@@ -113,7 +155,7 @@ function addSpecBlockRow(ws, text, fill = FILL_SPEC) {
     ws.getCell(r, col).border = BORDER_ALL;
     if (col >= 2) ws.getCell(r, col).fill = fill;
   }
-  row.height = estimateRowHeight(text, 85, 20, 26);
+  row.height = estimateRowHeight(text, 88, 19, 24);
   return r;
 }
 
@@ -129,7 +171,7 @@ function addSubCatRow(ws, title) {
     ws.getCell(r, col).border = BORDER_ALL;
     if (col >= 2) ws.getCell(r, col).fill = FILL_SUBCAT;
   }
-  row.height = 25;
+  row.height = 24;
   return r;
 }
 
@@ -159,8 +201,8 @@ function addChecklistRow(ws, label, item = {}, boldLabel = false) {
       cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
     }
   }
-  const hLabel = estimateRowHeight(label, 38, 20, 24);
-  const hNote = estimateRowHeight(note, 28, 20, 24);
+  const hLabel = estimateRowHeight(label, 38, 19, 22);
+  const hNote = estimateRowHeight(note, 28, 19, 22);
   row.height = Math.max(hLabel, hNote);
   return r;
 }
@@ -188,7 +230,7 @@ function addSectionTitleBanner(ws, text) {
     ws.getCell(r, col).border = BORDER_ALL;
     ws.getCell(r, col).fill = FILL_BANNER;
   }
-  row.height = 28;
+  row.height = 26;
   return r;
 }
 
@@ -237,6 +279,225 @@ function normalizeMsbs(f) {
   });
 }
 
+// ── Helper Renderers matching ElecReport.js exact page order ────────────────
+function appendTransformerSpecRows(ws, tf, tfLabel) {
+  const spec1 = [
+    `๒.๒.๑ หม้อแปลงลูกที่ ${valOrDots(tf.no || tfLabel, '......')}`,
+    `ขนาด ${valOrDots(tf.kva, '..........')} kVA   แรงดัน ${valOrDots(tf.voltage, '..........')} V   Impedance Voltage ${valOrDots(tf.impedance, '......')} %`,
+    `ชนิด:  ${chk(tf.type === 'Oil', 'Oil')}    ${chk(tf.type === 'Dry', 'Dry')}    ${chk(tf.type === 'other', `อื่นๆ ${tf.typeOther || ''}`)}`,
+  ].join('\n');
+  const startR = addSpecBlockRow(ws, spec1);
+
+  const spec2 = [
+    '๒.๒.๒ การติดตั้ง',
+    `${chk(tf.installType === 'sitting', 'นั่งร้าน')}      ${chk(tf.installType === 'hanging', 'แบบแขวน')}      ${chk(tf.installType === 'yard', 'ลานหม้อแปลง')}      ${chk(tf.installType === 'room', 'ในห้องหม้อแปลง')}`,
+    `${chk(tf.installType === 'other', `อื่นๆ ${tf.installTypeOther || ''}`)}`,
+  ].join('\n');
+  addSpecBlockRow(ws, spec2);
+
+  const spec3 = [
+    '๒.๒.๓ เครื่องป้องกันกระแสเกินด้านไฟเข้า',
+    `แบบ ${valOrDots(tf.primaryProtection?.type, '..............................')}   พิกัดกระแส ${valOrDots(tf.primaryProtection?.amp, '..........')} A`,
+  ].join('\n');
+  const endR = addSpecBlockRow(ws, spec3);
+
+  mergeEquipColumn(ws, startR, endR, `๒.๒ หม้อแปลง\n(ลูกที่ ${tf.no || tfLabel})`);
+}
+
+function appendTransformerChecklistPage(ws, tf, tfLabel) {
+  const it = tf.items || {};
+  startNewPage(ws, `-๔-`);
+  addTableHeader(ws);
+
+  const startR = addChecklistRow(ws, '๒.๒.๔ การต่อสายแรงต่ำและแรงสูงที่หม้อแปลง', it.wiring);
+  addChecklistRow(ws, '๒.๒.๕ การติดตั้งล่อฟ้าแรงสูง (Lightning Arrester)', it.lightningArrester);
+  addChecklistRow(ws, '๒.๒.๖ การติดตั้งดรอปฟิวส์คัตเอาท์', it.dropFuse);
+  addChecklistRow(ws, '๒.๒.๗ การป้องกันการสัมผัสส่วนที่มีไฟฟ้า', it.touchProtection);
+  addChecklistRow(ws, '๒.๒.๘ สายดินกับตัวถังหม้อแปลงและล่อฟ้าแรงสูง', it.bodyGround);
+
+  addSubCatRow(ws, '๒.๒.๙ สายดินของหม้อแปลง');
+  addChecklistRow(ws, '   - สภาพหลักดินและจุดต่อ', it.groundRod);
+  addChecklistRow(
+    ws,
+    `   - สายต่อหลักดิน ชนิด ${valOrDots(it.groundRod?.wireType, '............')} ขนาด ${valOrDots(it.groundRod?.wireSize, '........')} mm²`,
+    it.groundRodWire || it.groundRod
+  );
+  addChecklistRow(ws, '   - สภาพสายดินและจุดต่อ', it.groundWireCondition || it.groundRod);
+
+  addSubCatRow(ws, '๒.๒.๑๐ สภาพภายนอกหม้อแปลง');
+  addChecklistRow(ws, '   - สารดูดความชื้น', it.desiccant || it.externalCondition);
+  addChecklistRow(ws, '   - สภาพบุชชิ่ง', it.bushing || it.externalCondition);
+  addChecklistRow(ws, '   - ปริมาณและการรั่วซึมของน้ำมันหม้อแปลง', it.oilLevel || it.externalCondition);
+  addChecklistRow(ws, '   - อุณหภูมิหม้อแปลง', it.transformerTemp || it.externalCondition);
+
+  addSubCatRow(ws, '๒.๒.๑๑ สภาพแวดล้อมหม้อแปลง');
+  addChecklistRow(ws, '   - การระบายอากาศ', it.ventilation || it.environment);
+  addChecklistRow(ws, '   - ความชื้น', it.humidity || it.environment);
+  addChecklistRow(ws, '   - สภาพรั้วกั้น/ลานและการต่อลงดิน', it.fenceGround || it.environment);
+
+  const endR = addChecklistRow(ws, `๒.๒.๑๒ อื่นๆ : ${it.otherText || ''}`, it.other, true);
+  mergeEquipColumn(ws, startR, endR, `หม้อแปลง\n(ลูกที่ ${tf.no || tfLabel})`);
+}
+
+function appendMdbGroupPages(ws, msb, mIdx, tfNo) {
+  const it = msb.items || {};
+
+  // ── PAGE: ๒.๓ ตู้เมนสวิตช์ MDB (-๕-) ──
+  startNewPage(ws, '-๕-');
+  addTableHeader(ws);
+
+  const mdbSpec = [
+    `๒.๓.๑ ตู้เมนสวิตช์ที่ ${valOrDots(msb.no || String(mIdx + 1), '......')}   รับจากหม้อแปลงที่ ${valOrDots(msb.sourceTransformer || tfNo || '1', '......')}${msb.building ? `   ประจำอยู่อาคาร ${msb.building}` : ''}`,
+    `${chk(msb.locationType === 'outdoor', 'ติดตั้งภายนอกอาคาร')}    ${chk(msb.locationType === 'indoor', 'ติดตั้งภายในอาคาร')}    ${chk(msb.locationType === 'other', `อื่นๆ ${msb.locationOther || ''}`)}`,
+  ].join('\n');
+  const startR = addSpecBlockRow(ws, mdbSpec);
+
+  addChecklistRow(ws, '   - สภาพทั่วไป', it.generalCondition);
+  addChecklistRow(ws, '   - จุดต่อสายและจุดต่อบัสบาร์', it.busbarJoints);
+  addChecklistRow(ws, '   - ที่ว่างเพื่อปฏิบัติงานที่จุดติดตั้งตู้เมนสวิตช์', it.workingSpace);
+  addChecklistRow(ws, '   - แสงสว่างเหนือที่ว่างเพื่อปฏิบัติงาน', it.lighting);
+  addChecklistRow(ws, '   - การต่อฝาก (Bonding)', it.bonding);
+  addChecklistRow(ws, '   - การป้องกันส่วนสัมผัสที่มีไฟฟ้า', it.livePartProtection);
+  addChecklistRow(ws, '   - ป้ายชื่อและแผนภาพเส้นเดี่ยว (Single Line Diagram) ของเมนสวิตช์', it.singleLineDiagram);
+
+  const ocpSpec = [
+    '๒.๓.๒ เครื่องป้องกันกระแสเกิน',
+    `ชนิด ${valOrDots(msb.overcurrentProtection?.type, '......................')}   IC ${valOrDots(msb.overcurrentProtection?.icKa, '........')} kA   แรงดัน ${valOrDots(msb.overcurrentProtection?.volt, '........')} V`,
+    `พิกัดกระแส AT ${valOrDots(msb.overcurrentProtection?.atAmp, '........')} A   AF ${valOrDots(msb.overcurrentProtection?.afAmp, '........')} A`,
+  ].join('\n');
+  addSpecBlockRow(ws, ocpSpec);
+
+  addSubCatRow(ws, '๒.๓.๓ สายดินของแผงสวิตช์');
+  addChecklistRow(
+    ws,
+    `- สภาพหลักดิน จุดต่อ และสายดิน\n   ชนิดสายต่อหลักดิน ${valOrDots(msb.grounding?.wireType, '............')}   ขนาด ${valOrDots(msb.grounding?.wireSize, '........')} mm²`,
+    msb.grounding
+  );
+
+  const tempStatus = msb.temperature === 'normal' ? 'pass' : msb.temperature === 'abnormal' ? 'fix' : '';
+  addChecklistRow(
+    ws,
+    `๒.๓.๔ อุณหภูมิของอุปกรณ์\n   ${chk(msb.temperature === 'normal', 'ปกติ')}    ${chk(msb.temperature === 'abnormal', 'ผิดปกติ')}`,
+    { status: tempStatus, note: msb.temperatureNote || '' },
+    true
+  );
+
+  const endR = addChecklistRow(ws, `๒.๓.๕ อื่นๆ : ${msb.otherText || ''}`, msb.other, true);
+  mergeEquipColumn(ws, startR, endR, `๒.๓ ตู้เมน\nสวิตช์\n(${msb.no || mIdx + 1})`);
+
+  // ── PAGE: ๒.๔.๑ วงจรเมน (Main Circuit) (-๖-) ──
+  (msb.mainCircuits || []).forEach((mc, cIdx) => {
+    startNewPage(ws, '-๖-');
+    addTableHeader(ws);
+    const mcSpec = [
+      `๒.๔.๑ วงจรเมน (Main Circuit) ${(msb.mainCircuits || []).length > 1 ? `(ชุดที่ ${cIdx + 1}) ` : ''}- ตู้เมนสวิตช์ที่ ${msb.no || mIdx + 1}${msb.building ? ` อาคาร ${msb.building}` : ''}`,
+      '๒.๔.๑.๑ สายเข้าเมนสวิตช์',
+      `   - สายเฟส ชนิด ${valOrDots(mc.phaseWire?.type, '............')} ขนาด ${valOrDots(mc.phaseWire?.size, '........')} mm²   |   สายนิวทรัล ชนิด ${valOrDots(mc.neutralWire?.type, '............')} ขนาด ${valOrDots(mc.neutralWire?.size, '........')} mm²`,
+      `   เดินใน: ${chk(mc.raceway === 'conduit', 'ท่อร้อยสาย (Conduit)')}   ${chk(mc.raceway === 'wireway', 'รางเดินสาย (Wire Way)')}   ${chk(mc.raceway === 'cabletray', `รางเคเบิล (Cable Tray) ${mc.raceway === 'cabletray' && mc.racewayOther ? `แบบ ${mc.racewayOther}` : ''}`)}   ${chk(mc.raceway === 'rack', 'ลูกถ้วย (Rack)')}   ${chk(mc.raceway === 'other', `อื่นๆ ${mc.raceway === 'other' ? mc.racewayOther || '' : ''}`)}`,
+    ].join('\n');
+    const mcStart = addSpecBlockRow(ws, mcSpec);
+    addChecklistRow(
+      ws,
+      '๒.๔.๑.๒ รางเดินสายและรางเคเบิล\n   - สภาพการติดตั้งและใช้งาน\n   - ความต่อเนื่องทางไฟฟ้า การต่อฝากและการต่อลงดิน',
+      mc.items?.racewayCondition
+    );
+    addChecklistRow(ws, '๒.๔.๑.๓ สภาพฉนวนสายไฟ', mc.items?.insulation);
+    addChecklistRow(ws, '๒.๔.๑.๔ สภาพจุดต่อของสาย', mc.items?.joints);
+    addChecklistRow(ws, '๒.๔.๑.๕ การป้องกันความร้อนจากการเหนี่ยวนำ', mc.items?.inductionHeatProtection);
+    const mcTempStatus = mc.temperature === 'normal' ? 'pass' : mc.temperature === 'abnormal' ? 'fix' : '';
+    addChecklistRow(
+      ws,
+      `๒.๔.๑.๖ อุณหภูมิของอุปกรณ์\n   ${chk(mc.temperature === 'normal', 'ปกติ')}    ${chk(mc.temperature === 'abnormal', 'ผิดปกติ')}`,
+      { status: mcTempStatus, note: mc.temperatureNote || '' },
+      true
+    );
+    const mcEnd = addChecklistRow(ws, `๒.๔.๑.๗ อื่นๆ : ${mc.otherText || ''}`, mc.other, true);
+    mergeEquipColumn(ws, mcStart, mcEnd, '๒.๔ แรงต่ำ\nภายในอาคาร');
+  });
+
+  // ── PAGE: ๒.๔.๒ แผงย่อย (Sub Panel / DB) (-๗-) ──
+  (msb.subPanels || []).forEach((sp, sIdx) => {
+    const spIt = sp.items || {};
+    startNewPage(ws, '-๗-');
+    addTableHeader(ws);
+
+    const spSourceLine = sp.sourceSubPanel
+      ? `รับจากแผงย่อย ${sp.sourceSubPanel} (ต่อจากตู้เมนสวิตช์ที่ ${msb.no || mIdx + 1})${msb.building ? `   ประจำอยู่อาคาร ${msb.building}` : ''}`
+      : `รับจากตู้เมนสวิตช์ที่ ${msb.no || mIdx + 1}${msb.building ? `   ประจำอยู่อาคาร ${msb.building}` : ''}`;
+    const spSpec = [
+      `๒.๔.๒ แผงย่อยที่ ${valOrDots(sp.no || String(sIdx + 1), '......')}   ตำแหน่ง/พื้นที่ติดตั้ง: ${valOrDots(sp.location, '............................')}`,
+      spSourceLine,
+      `๒.๔.๒.๑ การติดตั้ง:  ${chk(sp.locationType === 'outdoor', 'ภายนอกอาคาร')}    ${chk(sp.locationType === 'indoor', 'ภายในอาคาร')}    ${chk(sp.locationType === 'other', `อื่นๆ ${sp.locationOther || ''}`)}`,
+    ].join('\n');
+    const spStart = addSpecBlockRow(ws, spSpec);
+
+    addChecklistRow(ws, '   - สภาพทั่วไป', spIt.generalCondition);
+    addChecklistRow(ws, '   - จุดต่อสาย และจุดต่อบัสบาร์', spIt.busbarJoints);
+    addChecklistRow(ws, '   - ที่ว่างเพื่อปฏิบัติงานที่จุดติดตั้งแผงย่อย', spIt.workingSpace);
+    addChecklistRow(ws, '   - แสงสว่างเหนือที่ว่างเพื่อปฏิบัติงาน', spIt.lighting);
+    addChecklistRow(ws, '   - การต่อฝาก', spIt.bonding);
+    addChecklistRow(ws, '   - การป้องกันส่วนสัมผัสที่มีไฟฟ้า', spIt.livePartProtection);
+
+    const spOcp = [
+      '๒.๔.๒.๒ เครื่องป้องกันกระแสเกินของแผงย่อย',
+      `ชนิด ${valOrDots(sp.overcurrentProtection?.type, '......................')}   IC ${valOrDots(sp.overcurrentProtection?.icKa, '........')} kA   แรงดัน ${valOrDots(sp.overcurrentProtection?.volt, '........')} V`,
+      `พิกัดกระแส AT ${valOrDots(sp.overcurrentProtection?.atAmp, '........')} A   AF ${valOrDots(sp.overcurrentProtection?.afAmp, '........')} A`,
+    ].join('\n');
+    addSpecBlockRow(ws, spOcp);
+
+    addSubCatRow(ws, '๒.๔.๒.๓ สายดินของแผงย่อย');
+    addChecklistRow(
+      ws,
+      `- สภาพสายดินและจุดต่อ\n   ชนิดสายดิน ${valOrDots(sp.grounding?.wireType, '............')}   ขนาด ${valOrDots(sp.grounding?.wireSize, '........')} mm²`,
+      sp.grounding
+    );
+
+    const spTempStatus = sp.temperature === 'normal' ? 'pass' : sp.temperature === 'abnormal' ? 'fix' : '';
+    addChecklistRow(
+      ws,
+      `๒.๔.๒.๔ อุณหภูมิของอุปกรณ์\n   ${chk(sp.temperature === 'normal', 'ปกติ')}    ${chk(sp.temperature === 'abnormal', 'ผิดปกติ')}`,
+      { status: spTempStatus, note: sp.temperatureNote || '' },
+      true
+    );
+
+    const spEnd = addChecklistRow(ws, `๒.๔.๒.๕ อื่นๆ : ${sp.otherText || ''}`, sp.other, true);
+    mergeEquipColumn(ws, spStart, spEnd, `แผงย่อย\n(DB)\n${sp.no || sIdx + 1}`);
+
+    addProseLine(
+      ws,
+      'หมายเหตุ : ๑. แผงย่อย คือ แผงวงจรที่ต่อจากตู้เมนสวิตช์      ๒. ใช้เอกสารการตรวจสอบแผงย่อย ๑ ฉบับ ต่อ ๑ แผงย่อย',
+      false,
+      false,
+      FONT_NOTE
+    );
+  });
+
+  // ── PAGE: ๒.๕ บริภัณฑ์ไฟฟ้าอื่นๆ (-๘-) ──
+  if ((msb.otherEquipments || []).length > 0) {
+    startNewPage(ws, '-๘-');
+    addTableHeader(ws);
+
+    (msb.otherEquipments || []).forEach((eq, eIdx) => {
+      const eqStart = addSubCatRow(
+        ws,
+        `ชื่อบริภัณฑ์ไฟฟ้า: ${valOrDots(eq.name, '..............................')}   (ตู้เมนฯ ที่ ${msb.no || mIdx + 1}${msb.building ? ` อาคาร ${msb.building}` : ''})`
+      );
+      addChecklistRow(ws, '๒.๕.๑ การติดตั้ง', eq.installation, true);
+      addChecklistRow(ws, '๒.๕.๒ สภาพภายนอก', eq.external, true);
+      const eqEnd = addChecklistRow(ws, `๒.๕.๓ อื่นๆ : ${eq.otherText || ''}`, eq.other, true);
+      mergeEquipColumn(ws, eqStart, eqEnd, `๒.๕ บริภัณฑ์\nไฟฟ้า${(msb.otherEquipments || []).length > 1 ? `\n(${eIdx + 1})` : ''}`);
+    });
+
+    addProseLine(
+      ws,
+      'หมายเหตุ : หากมีบริภัณฑ์ไฟฟ้าอื่นที่จำเป็นต้องตรวจสอบเพิ่มเติม (เช่น มอเตอร์ไฟฟ้า ตู้เย็นหรือเครื่องทำน้ำดื่ม เครื่องทำความร้อน เครื่องเชื่อมไฟฟ้า เป็นต้น) ให้จัดทำเป็นเอกสารแนบ',
+      false,
+      false,
+      FONT_NOTE
+    );
+  }
+}
+
 async function buildElecWorkbook(rawRecord) {
   const f = rawRecord?.records?.formData || rawRecord?.formData || rawRecord?.records || rawRecord || {};
   const inspector = f.inspector || {};
@@ -252,99 +513,87 @@ async function buildElecWorkbook(rawRecord) {
   wb.creator = 'Veri Electrical Inspection System';
   wb.created = new Date();
 
+  // Single print-ready worksheet ordered identically to the PDF report (ElecReport.js)
+  const ws = wb.addWorksheet('รายงาน ESPSIB001');
+  setupA4Sheet(ws);
+
   // ══════════════════════════════════════════════════════════════════════════
-  // SHEET 1: บันทึกผลการตรวจสอบและรับรองฯ + ๑. ข้อมูลทั่วไป
+  // PAGE 1 (หน้า ๑๓): ประกาศกรมสวัสดิการและคุ้มครองแรงงาน (ราชกิจจานุเบกษา)
   // ══════════════════════════════════════════════════════════════════════════
-  const ws1 = wb.addWorksheet('1. บันทึกและข้อมูลทั่วไป');
-  setupA4Sheet(ws1);
+  const topRightRow = ws.addRow(['', '', '', '', '', 'หน้า ๑๓']);
+  topRightRow.getCell(6).font = FONT_BODY;
+  topRightRow.getCell(6).alignment = { horizontal: 'right', vertical: 'middle' };
+  topRightRow.height = 22;
 
-  const addCenteredTitle = (text, font, height = 26) => {
-    const row = ws1.addRow([text]);
-    const r = row.number;
-    ws1.mergeCells(r, 1, r, 6);
-    const c = ws1.getCell(r, 1);
-    c.font = font;
-    c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-    row.height = height;
-    return r;
-  };
+  const gazRow = ws.addRow(['เล่ม ๑๓๒ ตอนพิเศษ ๓๕๑ ง                    ราชกิจจานุเบกษา                    ๓๐ ธันวาคม ๒๕๕๘']);
+  ws.mergeCells(gazRow.number, 1, gazRow.number, 6);
+  gazRow.getCell(1).font = FONT_BODY;
+  gazRow.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+  for (let col = 1; col <= 6; col++) ws.getCell(gazRow.number, col).border = BORDER_TB;
+  gazRow.height = 26;
 
-  const addProseLine = (text, indent = false, bold = false) => {
-    const prefix = indent ? '        ' : '';
-    const row = ws1.addRow([prefix + text]);
-    const r = row.number;
-    ws1.mergeCells(r, 1, r, 6);
-    const c = ws1.getCell(r, 1);
-    c.font = bold ? FONT_BOLD : FONT_BODY;
-    c.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
-    row.height = estimateRowHeight(prefix + text, 108, 20, 23);
-    return r;
-  };
+  ws.addRow([]).height = 10;
+  addCenteredLine(ws, 'ประกาศกรมสวัสดิการและคุ้มครองแรงงาน', FONT_TITLE, 28);
+  addCenteredLine(ws, 'เรื่อง หลักเกณฑ์ วิธีการ และเงื่อนไขการจัดทำบันทึกผลการตรวจสอบและรับรอง', FONT_SUBTITLE, 24);
+  addCenteredLine(ws, 'ระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า', FONT_SUBTITLE, 24);
+  ws.addRow([]).height = 8;
 
-  addCenteredTitle('บันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า', FONT_TITLE, 30);
-  addCenteredTitle('กรมสวัสดิการและคุ้มครองแรงงาน กระทรวงแรงงาน (แบบฟอร์ม ESPSIB001)', FONT_SUBTITLE, 24);
-  ws1.addRow([]).height = 8;
+  addProseLine(ws, 'อาศัยอำนาจตามความในข้อ ๑๒ แห่งกฎกระทรวงกำหนดมาตรฐานในการบริหารจัดการ และดำเนินการด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงานเกี่ยวกับไฟฟ้า พ.ศ. ๒๕๕๘ อธิบดีกรมสวัสดิการและคุ้มครองแรงงาน จึงออกประกาศไว้ ดังต่อไปนี้', true);
+  addProseLine(ws, 'ข้อ ๑  ประกาศนี้ให้ใช้บังคับตั้งแต่วันถัดจากวันประกาศในราชกิจจานุเบกษาเป็นต้นไป', true);
+  addProseLine(ws, 'ข้อ ๒  ให้นายจ้างจัดให้มีการตรวจสอบและจัดให้มีการบำรุงรักษาระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าของสถานประกอบกิจการเพื่อให้ใช้งานได้อย่างปลอดภัยอย่างน้อยปีละหนึ่งครั้ง และจัดทำบันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า ตามแบบท้ายประกาศนี้', true);
+  addProseLine(ws, 'กรณีนายจ้างได้ดำเนินการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าตามกฎหมายว่าด้วยโรงงานหรือกฎหมายว่าด้วยการควบคุมอาคาร โดยมีวิศวกรไฟฟ้าเป็นผู้บันทึกผลการตรวจสอบ ให้ถือว่าเป็นการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าตามประกาศฉบับนี้ ทั้งนี้ ผู้จัดทำบันทึกผลการตรวจสอบและรับรองต้องเป็นบุคคลที่ขึ้นทะเบียนตามมาตรา ๙ หรือเป็นนิติบุคคลที่ได้รับใบอนุญาตตามมาตรา ๑๑ แห่งพระราชบัญญัติความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. ๒๕๕๔ แล้วแต่กรณี', true);
+  addProseLine(ws, 'ข้อ ๓  ให้นายจ้างแจ้งผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าต่อพนักงานตรวจความปลอดภัยในเขตพื้นที่รับผิดชอบภายในสิบห้าวันนับแต่วันที่ตรวจสอบ', true);
 
-  addProseLine(`ข้าพเจ้า ${valOrDots(inspector.name, '........................................')}   อายุ ${valOrDots(inspector.age, '......')} ปี`, true);
-  addProseLine(
-    `ที่อยู่เลขที่ ${valOrDots(inspector.address, '............')}   หมู่ที่ ${valOrDots(inspector.moo, '......')}   ตรอก/ซอย ${valOrDots(inspector.soi, '..................')}   ถนน ${valOrDots(inspector.road, '....................')}`
-  );
-  addProseLine(
-    `แขวง/ตำบล ${valOrDots(inspector.subdistrict, '....................')}   เขต/อำเภอ ${valOrDots(inspector.district, '....................')}   จังหวัด ${valOrDots(inspector.province, '....................')}`
-  );
-  addProseLine(
-    `โทรศัพท์ ${valOrDots(inspector.phone, '....................')}   ได้รับใบอนุญาตเป็นผู้ประกอบวิชาชีพวิศวกรรมควบคุม ระดับ ${valOrDots(inspector.licenseLevel, '........................')}`
-  );
-  addProseLine(
-    `สาขาวิศวกรรมไฟฟ้า แขนงไฟฟ้ากำลัง ตามกฎหมายว่าด้วยวิศวกร เลขทะเบียน ${valOrDots(inspector.licenseNo, '........................')}`
-  );
-  addProseLine(
-    `ตั้งแต่วันที่ ${valOrDots(inspector.licenseStart, '..................')}   ถึงวันที่ ${valOrDots(inspector.licenseEnd, '..................')}   และไม่อยู่ในระหว่างถูกสั่งพักหรือเพิกถอนใบอนุญาตดังกล่าว`
-  );
-  addProseLine('พร้อมแนบสำเนาใบอนุญาตมาด้วยแล้ว โดย');
-  addProseLine(`    ${chk(inspector.certType === 'sec9', 'ได้ขึ้นทะเบียนตามมาตรา ๙ หรือ')}`);
-  addProseLine(
-    `    ${chk(inspector.certType === 'sec11', 'ได้รับใบอนุญาตตามมาตรา ๑๑ (ในนามนิติบุคคล')} ${valOrDots(inspector.juristicName, '..............................')} )`
-  );
-  addProseLine('แห่งพระราชบัญญัติความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. ๒๕๕๔');
-  addProseLine(
-    `ทะเบียนหรือใบอนุญาต เลขที่ ${valOrDots(inspector.certNo, '....................')}   ตั้งแต่วันที่ ${valOrDots(inspector.certStart, '..................')}   ถึงวันที่ ${valOrDots(inspector.certEnd, '..................')}`
-  );
+  ws.addRow([]).height = 18;
+  addCenteredLine(ws, 'ประกาศ ณ วันที่ ๒๔ ธันวาคม พ.ศ. ๒๕๕๘', FONT_BODY, 24);
+  ws.addRow([]).height = 10;
+  addCenteredLine(ws, 'พรรณี ศรียุทธศักดิ์', FONT_BOLD, 24);
+  addCenteredLine(ws, 'อธิบดีกรมสวัสดิการและคุ้มครองแรงงาน', FONT_BODY, 24);
 
-  ws1.addRow([]).height = 6;
-  addProseLine('ข้าพเจ้าได้ดำเนินการตรวจสอบระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าของสถานประกอบกิจการ', true);
-  addProseLine(`ชื่อสถานประกอบกิจการ ${valOrDots(workplace.name, '............................................................')}`);
-  addProseLine(`ประกอบกิจการ ${valOrDots(workplace.businessType, '....................................................................')}`);
-  addProseLine(`ชื่อนายจ้าง/ผู้กระทำแทน ${valOrDots(workplace.employerName, '............................................................')}`);
-  addProseLine(
-    `ตั้งอยู่เลขที่ ${valOrDots(workplace.address, '............')}   หมู่ที่ ${valOrDots(workplace.moo, '......')}   ตรอก/ซอย ${valOrDots(workplace.soi, '..................')}   ถนน ${valOrDots(workplace.road, '....................')}`
-  );
-  addProseLine(
-    `แขวง/ตำบล ${valOrDots(workplace.subdistrict, '....................')}   เขต/อำเภอ ${valOrDots(workplace.district, '....................')}   จังหวัด ${valOrDots(workplace.province, '....................')}`
-  );
-  addProseLine(
-    `โทรศัพท์ ${valOrDots(workplace.phone, '....................')}   เมื่อวันที่ ${valOrDots(formatThaiDate(workplace.inspectionDate || rawRecord?.date).full)}`
-  );
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAGE 2: แบบบันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าฯ
+  // ══════════════════════════════════════════════════════════════════════════
+  startNewPage(ws);
+  addCenteredLine(ws, 'บันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า', FONT_TITLE, 28);
+  addCenteredLine(ws, 'กรมสวัสดิการและคุ้มครองแรงงาน กระทรวงแรงงาน', FONT_SUBTITLE, 24);
+  ws.addRow([]).height = 6;
 
-  ws1.addRow([]).height = 6;
-  addProseLine(
-    'ข้าพเจ้าขอรับรองว่าระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าของสถานประกอบกิจการแห่งนี้ สามารถใช้งานได้อย่างปลอดภัยตามรายละเอียดและเงื่อนไขของการตรวจสอบ และเอกสารแนบเพิ่มเติม (ถ้ามี) ทั้งนี้ต้องมีการใช้งานอย่างถูกวิธีและมีการบำรุงรักษาตามหลักวิชาการ ข้าพเจ้าจึงลงลายมือชื่อไว้เป็นหลักฐาน',
-    true
-  );
+  addProseLine(ws, `ข้าพเจ้า ${valOrDots(inspector.name, '........................................')}   อายุ ${valOrDots(inspector.age, '......')} ปี`, true);
+  addProseLine(ws, `ที่อยู่เลขที่ ${valOrDots(inspector.address, '............')}   หมู่ที่ ${valOrDots(inspector.moo, '......')}   ตรอก/ซอย ${valOrDots(inspector.soi, '..................')}   ถนน ${valOrDots(inspector.road, '....................')}`);
+  addProseLine(ws, `แขวง/ตำบล ${valOrDots(inspector.subdistrict, '....................')}   เขต/อำเภอ ${valOrDots(inspector.district, '....................')}   จังหวัด ${valOrDots(inspector.province, '....................')}`);
+  addProseLine(ws, `โทรศัพท์ ${valOrDots(inspector.phone, '....................')}   ได้รับใบอนุญาตเป็นผู้ประกอบวิชาชีพวิศวกรรมควบคุม ระดับ ${valOrDots(inspector.licenseLevel, '........................')}`);
+  addProseLine(ws, `สาขาวิศวกรรมไฟฟ้า แขนงไฟฟ้ากำลัง ตามกฎหมายว่าด้วยวิศวกร เลขทะเบียน ${valOrDots(inspector.licenseNo, '........................')}`);
+  addProseLine(ws, `ตั้งแต่วันที่ ${valOrDots(inspector.licenseStart, '..................')}   ถึงวันที่ ${valOrDots(inspector.licenseEnd, '..................')}   และไม่อยู่ในระหว่างถูกสั่งพักหรือเพิกถอนใบอนุญาตดังกล่าว`);
+  addProseLine(ws, 'พร้อมแนบสำเนาใบอนุญาตมาด้วยแล้ว โดย');
+  addProseLine(ws, `    ${chk(inspector.certType === 'sec9', 'ได้ขึ้นทะเบียนตามมาตรา ๙ หรือ')}`);
+  addProseLine(ws, `    ${chk(inspector.certType === 'sec11', 'ได้รับใบอนุญาตตามมาตรา ๑๑ (ในนามนิติบุคคล')} ${valOrDots(inspector.juristicName, '..............................')} )`);
+  addProseLine(ws, 'แห่งพระราชบัญญัติความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. ๒๕๕๔');
+  addProseLine(ws, `ทะเบียนหรือใบอนุญาต เลขที่ ${valOrDots(inspector.certNo, '....................')}   ตั้งแต่วันที่ ${valOrDots(inspector.certStart, '..................')}   ถึงวันที่ ${valOrDots(inspector.certEnd, '..................')}`);
 
-  // Dual signature block
-  const sigSpaceRow = ws1.addRow([]);
+  ws.addRow([]).height = 4;
+  addProseLine(ws, 'ข้าพเจ้าได้ดำเนินการตรวจสอบระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าของสถานประกอบกิจการ', true);
+  addProseLine(ws, `ชื่อสถานประกอบกิจการ ${valOrDots(workplace.name, '............................................................')}`);
+  addProseLine(ws, `ประกอบกิจการ ${valOrDots(workplace.businessType, '....................................................................')}`);
+  addProseLine(ws, `ชื่อนายจ้าง/ผู้กระทำแทน ${valOrDots(workplace.employerName, '............................................................')}`);
+  addProseLine(ws, `ตั้งอยู่เลขที่ ${valOrDots(workplace.address, '............')}   หมู่ที่ ${valOrDots(workplace.moo, '......')}   ตรอก/ซอย ${valOrDots(workplace.soi, '..................')}   ถนน ${valOrDots(workplace.road, '....................')}`);
+  addProseLine(ws, `แขวง/ตำบล ${valOrDots(workplace.subdistrict, '....................')}   เขต/อำเภอ ${valOrDots(workplace.district, '....................')}   จังหวัด ${valOrDots(workplace.province, '....................')}`);
+  addProseLine(ws, `โทรศัพท์ ${valOrDots(workplace.phone, '....................')}   เมื่อวันที่ ${valOrDots(formatThaiDate(workplace.inspectionDate || rawRecord?.date).full)}`);
+
+  ws.addRow([]).height = 4;
+  addProseLine(ws, 'ข้าพเจ้าขอรับรองว่าระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าของสถานประกอบกิจการแห่งนี้ สามารถใช้งานได้อย่างปลอดภัยตามรายละเอียดและเงื่อนไขของการตรวจสอบ และเอกสารแนบเพิ่มเติม (ถ้ามี) ทั้งนี้ต้องมีการใช้งานอย่างถูกวิธีและมีการบำรุงรักษาตามหลักวิชาการ ข้าพเจ้าจึงลงลายมือชื่อไว้เป็นหลักฐาน', true);
+
+  const sigSpaceRow = ws.addRow([]);
   sigSpaceRow.height = 46;
-  tryEmbedSignature(wb, ws1, inspector.signature, 0.9, sigSpaceRow.number - 1);
-  tryEmbedSignature(wb, ws1, workplace.employerSignature, 4.1, sigSpaceRow.number - 1);
+  tryEmbedSignature(wb, ws, inspector.signature, 0.9, sigSpaceRow.number - 1);
+  tryEmbedSignature(wb, ws, workplace.employerSignature, 4.1, sigSpaceRow.number - 1);
 
   const addDualSignLine = (leftTxt, rightTxt, bold = false) => {
-    const row = ws1.addRow([leftTxt, '', '', rightTxt, '', '']);
+    const row = ws.addRow([leftTxt, '', '', rightTxt, '', '']);
     const r = row.number;
-    ws1.mergeCells(r, 1, r, 3);
-    ws1.mergeCells(r, 4, r, 6);
+    ws.mergeCells(r, 1, r, 3);
+    ws.mergeCells(r, 4, r, 6);
     [1, 4].forEach((cIdx) => {
-      const cell = ws1.getCell(r, cIdx);
+      const cell = ws.getCell(r, cIdx);
       cell.font = bold ? FONT_BOLD : FONT_BODY;
       cell.alignment = { vertical: 'middle', horizontal: 'center' };
     });
@@ -354,36 +603,73 @@ async function buildElecWorkbook(rawRecord) {
   addDualSignLine(`( ${valOrDots(inspector.name, '............................................')} )`, `( ${valOrDots(workplace.employerName, '............................................')} )`);
   addDualSignLine('วิศวกรผู้ตรวจสอบ', 'นายจ้าง/ผู้กระทำแทน', true);
 
-  ws1.addRow([]).height = 10;
-  // Section 1: ข้อมูลทั่วไป
-  const sec1Row = addSectionTitleBanner(ws1, '๑. ข้อมูลทั่วไปของระบบไฟฟ้า');
-  ws1.getRow(sec1Row - 1).addPageBreak();
-
-  addProseLine(`- ระบบไฟฟ้าที่ใช้ในสถานประกอบกิจการ ${valOrDots(general.voltage, '........')} โวลต์   ${valOrDots(general.phase, '....')} เฟส   ${valOrDots(general.wires, '....')} สาย`);
-  addProseLine(`- ขนาดเครื่องวัดหน่วยไฟฟ้า ${valOrDots(general.meterAmp, '........')} แอมแปร์   ${valOrDots(general.meterVolt, '........')} โวลต์   ${valOrDots(general.meterPhase, '....')} เฟส   ${valOrDots(general.meterWires, '....')} สาย`);
-  addProseLine(`    หมายเลขเครื่องวัด ${valOrDots(general.meterNo, '........................................')}`);
-  addProseLine(`- ปริมาณการใช้พลังไฟฟ้าสูงสุดในรอบ ๑๒ เดือน ที่ผ่านมา ${valOrDots(general.peakKw12Months, '................')} กิโลวัตต์`);
-  addProseLine(`- หม้อแปลงกำลัง จำนวน ${valOrDots(general.transformerCount, '......')} เครื่อง   รวม ${valOrDots(general.transformerTotalKva, '................')} เควีเอ`);
-  addProseLine(`- เครื่องกำเนิดไฟฟ้า/เครื่องกำเนิดไฟฟ้าสำรอง จำนวน ${valOrDots(general.generatorCount, '......')} เครื่อง   รวม ${valOrDots(general.generatorTotalKva, '................')} เควีเอ`);
-  addProseLine(`- ผู้รับผิดชอบระบบไฟฟ้า   ๑. ${valOrDots(general.responsiblePerson1?.name, '............................')}   ตำแหน่ง ${valOrDots(general.responsiblePerson1?.position, '........................')}`);
-  addProseLine(`                                   ๒. ${valOrDots(general.responsiblePerson2?.name, '............................')}   ตำแหน่ง ${valOrDots(general.responsiblePerson2?.position, '........................')}`);
-  addProseLine(`- แบบการติดตั้งระบบไฟฟ้าจริง (As built Drawing)`);
-  addProseLine(`    ${chk(general.asBuiltDrawing === 'yes', 'มี')}          ${chk(general.asBuiltDrawing === 'no', 'ไม่มี เหตุผล')} ${valOrDots(general.asBuiltReason, '........................................')}`);
+  ws.addRow([]).height = 6;
+  addProseLine(
+    ws,
+    'หมายเหตุ วิศวกรผู้ตรวจสอบ หมายถึง วิศวกรตามคำนิยาม “วิศวกร” ในกฎกระทรวงกำหนดมาตรฐานในการบริหาร จัดการ และดำเนินการด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงานเกี่ยวกับไฟฟ้า พ.ศ. ๒๕๕๘ เป็นผู้ตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าจนกว่าจะได้มีบุคคลที่ขึ้นทะเบียนตามมาตรา ๙ หรือนิติบุคคลที่ได้รับใบอนุญาตตามมาตรา ๑๑ แห่งพระราชบัญญัติความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. ๒๕๕๔',
+    false,
+    false,
+    FONT_NOTE
+  );
 
   // ══════════════════════════════════════════════════════════════════════════
-  // SHEET 2: ๒.๑ ระบบแรงสูง (High Voltage)
+  // PAGE 3 (หน้า -๒-): ๑. ข้อมูลทั่วไป & ๒.๑.๑ สายอากาศ (ชุดที่ ๑)
   // ══════════════════════════════════════════════════════════════════════════
-  const wsHv = wb.addWorksheet('2.1 แรงสูง');
-  setupA4Sheet(wsHv);
-  addSectionTitleBanner(wsHv, '๒. รายการตรวจสอบ — ๒.๑ ระบบแรงสูง (High Voltage System)');
+  const hv0 = highVoltageSystems[0] || {};
+  startNewPage(ws, '-๒-');
+  addProseLine(ws, '๑. ข้อมูลทั่วไป', false, true, FONT_SECTION);
+  addProseLine(ws, `- ระบบไฟฟ้าที่ใช้ในสถานประกอบกิจการ ${valOrDots(general.voltage, '........')} โวลต์   ${valOrDots(general.phase, '....')} เฟส   ${valOrDots(general.wires, '....')} สาย`);
+  addProseLine(ws, `- ขนาดเครื่องวัดหน่วยไฟฟ้า ${valOrDots(general.meterAmp, '........')} แอมแปร์   ${valOrDots(general.meterVolt, '........')} โวลต์   ${valOrDots(general.meterPhase, '....')} เฟส   ${valOrDots(general.meterWires, '....')} สาย`);
+  addProseLine(ws, `    หมายเลขเครื่องวัด ${valOrDots(general.meterNo, '........................................')}`);
+  addProseLine(ws, `- ปริมาณการใช้พลังไฟฟ้าสูงสุดในรอบ ๑๒ เดือน ที่ผ่านมา ${valOrDots(general.peakKw12Months, '................')} กิโลวัตต์`);
+  addProseLine(ws, `- หม้อแปลงกำลัง จำนวน ${valOrDots(general.transformerCount, '......')} เครื่อง   รวม ${valOrDots(general.transformerTotalKva, '................')} เควีเอ`);
+  addProseLine(ws, `- เครื่องกำเนิดไฟฟ้า/เครื่องกำเนิดไฟฟ้าสำรอง จำนวน ${valOrDots(general.generatorCount, '......')} เครื่อง   รวม ${valOrDots(general.generatorTotalKva, '................')} เควีเอ`);
+  addProseLine(ws, `- ผู้รับผิดชอบระบบไฟฟ้า   ๑. ${valOrDots(general.responsiblePerson1?.name, '............................')}   ตำแหน่ง ${valOrDots(general.responsiblePerson1?.position, '........................')}`);
+  addProseLine(ws, `                                   ๒. ${valOrDots(general.responsiblePerson2?.name, '............................')}   ตำแหน่ง ${valOrDots(general.responsiblePerson2?.position, '........................')}`);
+  addProseLine(ws, '- แบบการติดตั้งระบบไฟฟ้าจริง (As built Drawing)');
+  addProseLine(ws, `    ${chk(general.asBuiltDrawing === 'yes', 'มี')}          ${chk(general.asBuiltDrawing === 'no', 'ไม่มี เหตุผล')} ${valOrDots(general.asBuiltReason, '........................................')}`);
 
-  highVoltageSystems.forEach((hv, idx) => {
-    if (idx > 0) {
-      wsHv.addRow([]).height = 10;
-      wsHv.lastRow.addPageBreak();
-    }
-    addTableHeader(wsHv);
-    const startR = addSubCatRow(wsHv, `๒.๑.๑ สายอากาศ : ${valOrDots(hv.aerialName, '....................................')}`);
+  ws.addRow([]).height = 6;
+  addProseLine(ws, '๒. รายการตรวจสอบ', false, true, FONT_SECTION);
+  addTableHeader(ws);
+  const hv0StartR = addSubCatRow(ws, `๒.๑.๑ สายอากาศ : ${valOrDots(hv0.aerialName, '....................................')}`);
+  [
+    { key: 'pole', label: '- สภาพเสา' },
+    { key: 'poleTop', label: '- การประกอบอุปกรณ์หัวเสา' },
+    { key: 'guyWire', label: '- สายยึดโยง (Guy Wire)' },
+    { key: 'stringing', label: '- การพาดสาย (สภาพสาย ระยะหย่อนยาน)' },
+    { key: 'clearance', label: '- ระยะห่างของสายกับอาคาร สิ่งก่อสร้าง หรือต้นไม้' },
+    { key: 'lightning', label: '- การติดตั้งล่อฟ้าและสภาพ' },
+    { key: 'joints', label: '- สภาพของจุดต่อสาย' },
+    { key: 'grounding', label: '- การต่อลงดินและสภาพ' },
+  ].forEach(({ key, label }) => addChecklistRow(ws, label, hv0.aerial?.[key]));
+  mergeEquipColumn(ws, hv0StartR, ws.rowCount, highVoltageSystems.length > 1 ? '๒.๑ แรงสูง\n(ชุดที่ ๑)' : '๒.๑ แรงสูง');
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAGE 4 (หน้า -๓-): เครื่องปลดวงจร (ชุดที่ ๑) & สเปกหม้อแปลงลูกที่ ๑ (ถ้า HV = 1 ชุด)
+  // ══════════════════════════════════════════════════════════════════════════
+  startNewPage(ws, '-๓-');
+  addTableHeader(ws);
+  const hv0DiscStart = addSubCatRow(ws, '๒.๑.๒ การติดตั้งเครื่องปลดวงจรต้นทาง (ส่วนของผู้ใช้ไฟ) :');
+  [
+    { key: 'dropFuse', label: '- ดรอปฟิวส์คัตเอาท์' },
+    { key: 'disconnectSwitch', label: '- สวิตช์ตัดตอน (Disconnecting Switch)' },
+    { key: 'rmu', label: '- RMU' },
+    { key: 'other', label: `- อื่นๆ ${hv0.disconnectors?.otherText || ''}` },
+  ].forEach(({ key, label }) => addChecklistRow(ws, label, hv0.disconnectors?.[key]));
+  const hv0DiscEnd = addChecklistRow(ws, `๒.๑.๓ อื่นๆ : ${hv0.otherText || ''}`, hv0.other, true);
+  mergeEquipColumn(ws, hv0DiscStart, hv0DiscEnd, highVoltageSystems.length > 1 ? '๒.๑ แรงสูง\n(ชุดที่ ๑)' : '๒.๑ แรงสูง');
+
+  if (highVoltageSystems.length <= 1 && transformers.length > 0) {
+    appendTransformerSpecRows(ws, transformers[0], '1');
+  }
+
+  // ── ADDITIONAL HIGH VOLTAGE SYSTEMS (ชุดที่ ๒+) ──
+  highVoltageSystems.slice(1).forEach((hv, idx) => {
+    startNewPage(ws, `-๓- (ชุดที่ ${idx + 2})`);
+    addProseLine(ws, '๒. รายการตรวจสอบ (ต่อ)', false, true, FONT_SECTION);
+    addTableHeader(ws);
+    const sR = addSubCatRow(ws, `๒.๑.๑ สายอากาศ : ${valOrDots(hv.aerialName, '....................................')}`);
     [
       { key: 'pole', label: '- สภาพเสา' },
       { key: 'poleTop', label: '- การประกอบอุปกรณ์หัวเสา' },
@@ -393,330 +679,99 @@ async function buildElecWorkbook(rawRecord) {
       { key: 'lightning', label: '- การติดตั้งล่อฟ้าและสภาพ' },
       { key: 'joints', label: '- สภาพของจุดต่อสาย' },
       { key: 'grounding', label: '- การต่อลงดินและสภาพ' },
-    ].forEach(({ key, label }) => addChecklistRow(wsHv, label, hv.aerial?.[key]));
-
-    addSubCatRow(wsHv, '๒.๑.๒ การติดตั้งเครื่องปลดวงจรต้นทาง (ส่วนของผู้ใช้ไฟ) :');
+    ].forEach(({ key, label }) => addChecklistRow(ws, label, hv.aerial?.[key]));
+    addSubCatRow(ws, '๒.๑.๒ การติดตั้งเครื่องปลดวงจรต้นทาง (ส่วนของผู้ใช้ไฟ) :');
     [
       { key: 'dropFuse', label: '- ดรอปฟิวส์คัตเอาท์' },
       { key: 'disconnectSwitch', label: '- สวิตช์ตัดตอน (Disconnecting Switch)' },
       { key: 'rmu', label: '- RMU' },
       { key: 'other', label: `- อื่นๆ ${hv.disconnectors?.otherText || ''}` },
-    ].forEach(({ key, label }) => addChecklistRow(wsHv, label, hv.disconnectors?.[key]));
-
-    const endR = addChecklistRow(wsHv, `๒.๑.๓ อื่นๆ : ${hv.otherText || ''}`, hv.other, true);
-    const equipTitle = highVoltageSystems.length > 1 ? `๒.๑ แรงสูง\n(ชุดที่ ${idx + 1})` : '๒.๑ แรงสูง';
-    mergeEquipColumn(wsHv, startR, endR, equipTitle);
+    ].forEach(({ key, label }) => addChecklistRow(ws, label, hv.disconnectors?.[key]));
+    const eR = addChecklistRow(ws, `๒.๑.๓ อื่นๆ : ${hv.otherText || ''}`, hv.other, true);
+    mergeEquipColumn(ws, sR, eR, `๒.๑ แรงสูง\n(ชุดที่ ${idx + 2})`);
   });
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // SHEET 3: ๒.๒ หม้อแปลงไฟฟ้า (Transformers)
-  // ══════════════════════════════════════════════════════════════════════════
-  const wsTf = wb.addWorksheet('2.2 หม้อแปลง');
-  setupA4Sheet(wsTf);
-  addSectionTitleBanner(wsTf, '๒.๒ หม้อแปลงไฟฟ้า (Transformers)');
+  // ── หม้อแปลงลูกที่ ๑ สเปกแยกหน้าเมื่อมี HV มากกว่า 1 ชุด ──
+  if (highVoltageSystems.length > 1 && transformers.length > 0) {
+    startNewPage(ws, `-๓- (ลูกที่ ${transformers[0].no || '1'})`);
+    addTableHeader(ws);
+    appendTransformerSpecRows(ws, transformers[0], '1');
+  }
 
-  transformers.forEach((tf, idx) => {
-    if (idx > 0) {
-      wsTf.addRow([]).height = 10;
-      wsTf.lastRow.addPageBreak();
+  // ══════════════════════════════════════════════════════════════════════════
+  // TRANSFORMERS LOOP -> แต่ละหม้อแปลงตามด้วยชุด MDB / วงจรเมน / DB / บริภัณฑ์ ของหม้อแปลงนั้นๆ
+  // (เรียงลำดับเหมือน PDF 100%)
+  // ══════════════════════════════════════════════════════════════════════════
+  const renderedMdbIndices = new Set();
+
+  transformers.forEach((tf, tIdx) => {
+    const tfNo = String(tf.no || tIdx + 1);
+    if (tIdx > 0) {
+      startNewPage(ws, `-๓- (ลูกที่ ${tfNo})`);
+      addTableHeader(ws);
+      appendTransformerSpecRows(ws, tf, tfNo);
     }
-    const it = tf.items || {};
-    addTableHeader(wsTf);
 
-    const spec1 = [
-      `๒.๒.๑ หม้อแปลงลูกที่ ${valOrDots(tf.no || String(idx + 1), '......')}`,
-      `ขนาด ${valOrDots(tf.kva, '..........')} kVA   แรงดัน ${valOrDots(tf.voltage, '..........')} V   Impedance Voltage ${valOrDots(tf.impedance, '......')} %`,
-      `ชนิด:  ${chk(tf.type === 'Oil', 'Oil')}    ${chk(tf.type === 'Dry', 'Dry')}    ${chk(tf.type === 'other', `อื่นๆ ${tf.typeOther || ''}`)}`,
-    ].join('\n');
-    const startR = addSpecBlockRow(wsTf, spec1);
+    appendTransformerChecklistPage(ws, tf, tfNo);
 
-    const spec2 = [
-      '๒.๒.๒ การติดตั้ง',
-      `${chk(tf.installType === 'sitting', 'นั่งร้าน')}      ${chk(tf.installType === 'hanging', 'แบบแขวน')}      ${chk(tf.installType === 'yard', 'ลานหม้อแปลง')}      ${chk(tf.installType === 'room', 'ในห้องหม้อแปลง')}`,
-      `${chk(tf.installType === 'other', `อื่นๆ ${tf.installTypeOther || ''}`)}`,
-    ].join('\n');
-    addSpecBlockRow(wsTf, spec2);
+    // หา MDB ทุกตู้ที่รับไฟจากหม้อแปลงลูกนี้
+    const linked = normalizedMsbs
+      .map((m, idx) => ({ msb: m, idx }))
+      .filter(({ msb, idx }) => {
+        if (renderedMdbIndices.has(idx)) return false;
+        return String(msb.sourceTransformer || '1') === tfNo;
+      });
 
-    const spec3 = [
-      '๒.๒.๓ เครื่องป้องกันกระแสเกินด้านไฟเข้า',
-      `แบบ ${valOrDots(tf.primaryProtection?.type, '..............................')}   พิกัดกระแส ${valOrDots(tf.primaryProtection?.amp, '..........')} A`,
-    ].join('\n');
-    addSpecBlockRow(wsTf, spec3);
-
-    addChecklistRow(wsTf, '๒.๒.๔ การต่อสายแรงต่ำและแรงสูงที่หม้อแปลง', it.wiring);
-    addChecklistRow(wsTf, '๒.๒.๕ การติดตั้งล่อฟ้าแรงสูง (Lightning Arrester)', it.lightningArrester);
-    addChecklistRow(wsTf, '๒.๒.๖ การติดตั้งดรอปฟิวส์คัตเอาท์', it.dropFuse);
-    addChecklistRow(wsTf, '๒.๒.๗ การป้องกันการสัมผัสส่วนที่มีไฟฟ้า', it.touchProtection);
-    addChecklistRow(wsTf, '๒.๒.๘ สายดินกับตัวถังหม้อแปลงและล่อฟ้าแรงสูง', it.bodyGround);
-
-    addSubCatRow(wsTf, '๒.๒.๙ สายดินของหม้อแปลง');
-    addChecklistRow(wsTf, '   - สภาพหลักดินและจุดต่อ', it.groundRod);
-    addChecklistRow(
-      wsTf,
-      `   - สายต่อหลักดิน ชนิด ${valOrDots(it.groundRod?.wireType, '............')} ขนาด ${valOrDots(it.groundRod?.wireSize, '........')} mm²`,
-      it.groundRodWire || it.groundRod
-    );
-    addChecklistRow(wsTf, '   - สภาพสายดินและจุดต่อ', it.groundWireCondition || it.groundRod);
-
-    addSubCatRow(wsTf, '๒.๒.๑๐ สภาพภายนอกหม้อแปลง');
-    addChecklistRow(wsTf, '   - สารดูดความชื้น', it.desiccant || it.externalCondition);
-    addChecklistRow(wsTf, '   - สภาพบุชชิ่ง', it.bushing || it.externalCondition);
-    addChecklistRow(wsTf, '   - ปริมาณและการรั่วซึมของน้ำมันหม้อแปลง', it.oilLevel || it.externalCondition);
-    addChecklistRow(wsTf, '   - อุณหภูมิหม้อแปลง', it.transformerTemp || it.externalCondition);
-
-    addSubCatRow(wsTf, '๒.๒.๑๑ สภาพแวดล้อมหม้อแปลง');
-    addChecklistRow(wsTf, '   - การระบายอากาศ', it.ventilation || it.environment);
-    addChecklistRow(wsTf, '   - ความชื้น', it.humidity || it.environment);
-    addChecklistRow(wsTf, '   - สภาพรั้วกั้น/ลานและการต่อลงดิน', it.fenceGround || it.environment);
-
-    const endR = addChecklistRow(wsTf, `๒.๒.๑๒ อื่นๆ : ${it.otherText || ''}`, it.other, true);
-    mergeEquipColumn(wsTf, startR, endR, `๒.๒ หม้อแปลง\n(ลูกที่ ${tf.no || idx + 1})`);
+    linked.forEach(({ msb, idx }) => {
+      renderedMdbIndices.add(idx);
+      appendMdbGroupPages(ws, msb, idx, tfNo);
+    });
   });
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // SHEET 4: ๒.๓ ตู้เมนสวิตช์ (MDB) & ๒.๔.๑ วงจรเมน (Main Circuit)
-  // ══════════════════════════════════════════════════════════════════════════
-  const wsMdb = wb.addWorksheet('2.3 ตู้เมนสวิตช์-วงจรเมน');
-  setupA4Sheet(wsMdb);
-  addSectionTitleBanner(wsMdb, '๒.๓ ตู้เมนสวิตช์ (MDB) และ ๒.๔.๑ วงจรเมน (Main Circuit)');
-
-  if (normalizedMsbs.length === 0) {
-    wsMdb.addRow(['ไม่มีข้อมูลตู้เมนสวิตช์']).font = FONT_BODY;
-  }
-
-  normalizedMsbs.forEach((msb, mIdx) => {
-    if (mIdx > 0) {
-      wsMdb.addRow([]).height = 10;
-      wsMdb.lastRow.addPageBreak();
+  // MDB ที่ไม่ได้ผูกกับหม้อแปลงใดๆ (ถ้ามี)
+  normalizedMsbs.forEach((msb, idx) => {
+    if (!renderedMdbIndices.has(idx)) {
+      renderedMdbIndices.add(idx);
+      appendMdbGroupPages(ws, msb, idx, msb.sourceTransformer || '');
     }
-    const it = msb.items || {};
-    addTableHeader(wsMdb);
-
-    const mdbSpec = [
-      `๒.๓.๑ ตู้เมนสวิตช์ที่ ${valOrDots(msb.no || String(mIdx + 1), '......')}   รับจากหม้อแปลงที่ ${valOrDots(msb.sourceTransformer, '......')}${msb.building ? `   ประจำอยู่อาคาร ${msb.building}` : ''}`,
-      `${chk(msb.locationType === 'outdoor', 'ติดตั้งภายนอกอาคาร')}    ${chk(msb.locationType === 'indoor', 'ติดตั้งภายในอาคาร')}    ${chk(msb.locationType === 'other', `อื่นๆ ${msb.locationOther || ''}`)}`,
-    ].join('\n');
-    const startR = addSpecBlockRow(wsMdb, mdbSpec);
-
-    addChecklistRow(wsMdb, '   - สภาพทั่วไป', it.generalCondition);
-    addChecklistRow(wsMdb, '   - จุดต่อสายและจุดต่อบัสบาร์', it.busbarJoints);
-    addChecklistRow(wsMdb, '   - ที่ว่างเพื่อปฏิบัติงานที่จุดติดตั้งตู้เมนสวิตช์', it.workingSpace);
-    addChecklistRow(wsMdb, '   - แสงสว่างเหนือที่ว่างเพื่อปฏิบัติงาน', it.lighting);
-    addChecklistRow(wsMdb, '   - การต่อฝาก (Bonding)', it.bonding);
-    addChecklistRow(wsMdb, '   - การป้องกันส่วนสัมผัสที่มีไฟฟ้า', it.livePartProtection);
-    addChecklistRow(wsMdb, '   - ป้ายชื่อและแผนภาพเส้นเดี่ยว (Single Line Diagram) ของเมนสวิตช์', it.singleLineDiagram);
-
-    const ocpSpec = [
-      '๒.๓.๒ เครื่องป้องกันกระแสเกิน',
-      `ชนิด ${valOrDots(msb.overcurrentProtection?.type, '......................')}   IC ${valOrDots(msb.overcurrentProtection?.icKa, '........')} kA   แรงดัน ${valOrDots(msb.overcurrentProtection?.volt, '........')} V`,
-      `พิกัดกระแส AT ${valOrDots(msb.overcurrentProtection?.atAmp, '........')} A   AF ${valOrDots(msb.overcurrentProtection?.afAmp, '........')} A`,
-    ].join('\n');
-    addSpecBlockRow(wsMdb, ocpSpec);
-
-    addSubCatRow(wsMdb, '๒.๓.๓ สายดินของแผงสวิตช์');
-    addChecklistRow(
-      wsMdb,
-      `- สภาพหลักดิน จุดต่อ และสายดิน\n   ชนิดสายต่อหลักดิน ${valOrDots(msb.grounding?.wireType, '............')}   ขนาด ${valOrDots(msb.grounding?.wireSize, '........')} mm²`,
-      msb.grounding
-    );
-
-    const tempStatus = msb.temperature === 'normal' ? 'pass' : msb.temperature === 'abnormal' ? 'fix' : '';
-    addChecklistRow(
-      wsMdb,
-      `๒.๓.๔ อุณหภูมิของอุปกรณ์\n   ${chk(msb.temperature === 'normal', 'ปกติ')}    ${chk(msb.temperature === 'abnormal', 'ผิดปกติ')}`,
-      { status: tempStatus, note: msb.temperatureNote || '' },
-      true
-    );
-
-    const endR = addChecklistRow(wsMdb, `๒.๓.๕ อื่นๆ : ${msb.otherText || ''}`, msb.other, true);
-    mergeEquipColumn(wsMdb, startR, endR, `๒.๓ ตู้เมนสวิตช์\n(${msb.no || mIdx + 1})`);
-
-    // ๒.๔.๑ วงจรเมน (Main Circuits) ของตู้นี้
-    (msb.mainCircuits || []).forEach((mc, cIdx) => {
-      wsMdb.addRow([]).height = 8;
-      addTableHeader(wsMdb);
-      const mcSpec = [
-        `๒.๔.๑ วงจรเมน (Main Circuit) ${(msb.mainCircuits || []).length > 1 ? `(ชุดที่ ${cIdx + 1}) ` : ''}- ตู้เมนสวิตช์ที่ ${msb.no || mIdx + 1}${msb.building ? ` อาคาร ${msb.building}` : ''}`,
-        `๒.๔.๑.๑ สายเข้าเมนสวิตช์`,
-        `   - สายเฟส ชนิด ${valOrDots(mc.phaseWire?.type, '............')} ขนาด ${valOrDots(mc.phaseWire?.size, '........')} mm²   |   สายนิวทรัล ชนิด ${valOrDots(mc.neutralWire?.type, '............')} ขนาด ${valOrDots(mc.neutralWire?.size, '........')} mm²`,
-        `   เดินใน: ${chk(mc.raceway === 'conduit', 'ท่อร้อยสาย (Conduit)')}   ${chk(mc.raceway === 'wireway', 'รางเดินสาย (Wire Way)')}   ${chk(mc.raceway === 'cabletray', `รางเคเบิล (Cable Tray) ${mc.raceway === 'cabletray' && mc.racewayOther ? `แบบ ${mc.racewayOther}` : ''}`)}   ${chk(mc.raceway === 'rack', 'ลูกถ้วย (Rack)')}   ${chk(mc.raceway === 'other', `อื่นๆ ${mc.raceway === 'other' ? mc.racewayOther || '' : ''}`)}`,
-      ].join('\n');
-      const mcStart = addSpecBlockRow(wsMdb, mcSpec);
-      addChecklistRow(
-        wsMdb,
-        '๒.๔.๑.๒ รางเดินสายและรางเคเบิล\n   - สภาพการติดตั้งและใช้งาน\n   - ความต่อเนื่องทางไฟฟ้า การต่อฝากและการต่อลงดิน',
-        mc.items?.racewayCondition
-      );
-      addChecklistRow(wsMdb, '๒.๔.๑.๓ สภาพฉนวนสายไฟ', mc.items?.insulation);
-      addChecklistRow(wsMdb, '๒.๔.๑.๔ สภาพจุดต่อของสาย', mc.items?.joints);
-      addChecklistRow(wsMdb, '๒.๔.๑.๕ การป้องกันความร้อนจากการเหนี่ยวนำ', mc.items?.inductionHeatProtection);
-      const mcTempStatus = mc.temperature === 'normal' ? 'pass' : mc.temperature === 'abnormal' ? 'fix' : '';
-      addChecklistRow(
-        wsMdb,
-        `๒.๔.๑.๖ อุณหภูมิของอุปกรณ์\n   ${chk(mc.temperature === 'normal', 'ปกติ')}    ${chk(mc.temperature === 'abnormal', 'ผิดปกติ')}`,
-        { status: mcTempStatus, note: mc.temperatureNote || '' },
-        true
-      );
-      const mcEnd = addChecklistRow(wsMdb, `๒.๔.๑.๗ อื่นๆ : ${mc.otherText || ''}`, mc.other, true);
-      mergeEquipColumn(wsMdb, mcStart, mcEnd, '๒.๔ แรงต่ำ\nภายในอาคาร\n(วงจรเมน)');
-    });
   });
 
   // ══════════════════════════════════════════════════════════════════════════
-  // SHEET 5: ๒.๔.๒ แผงย่อย (DB)
+  // FINAL PAGE (หน้า -๙-): ๓. สรุปผลการตรวจสอบระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า
   // ══════════════════════════════════════════════════════════════════════════
-  const allSubPanels = normalizedMsbs.flatMap((msb, mIdx) =>
-    (msb.subPanels || []).map((sp, sIdx) => ({ msb, mIdx, sp, sIdx }))
+  startNewPage(ws, '-๙-');
+  addCenteredLine(ws, '๓. สรุปผลการตรวจสอบระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า', FONT_TITLE, 28);
+  addCenteredLine(ws, `${workplace.name || ''}   ·   วันที่ ${inspDate.full}`, FONT_NOTE, 22);
+  ws.addRow([]).height = 10;
+
+  addProseLine(
+    ws,
+    `    ${chk(conclusion.result === 'pass', 'ใช้งานได้ ทั้งนี้ระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าต้องมีการบำรุงรักษาอย่างถูกวิธีและตามหลักวิชาการทางด้านวิศวกรรมศาสตร์')}`
   );
-  if (allSubPanels.length > 0) {
-    const wsDb = wb.addWorksheet('2.4 แผงย่อย (DB)');
-    setupA4Sheet(wsDb);
-    addSectionTitleBanner(wsDb, '๒.๔.๒ แผงย่อย (Distribution Board - DB)');
-
-    allSubPanels.forEach(({ msb, mIdx, sp, sIdx }, idx) => {
-      if (idx > 0) {
-        wsDb.addRow([]).height = 10;
-        wsDb.lastRow.addPageBreak();
-      }
-      const spIt = sp.items || {};
-      addTableHeader(wsDb);
-      const spSourceLine = sp.sourceSubPanel
-        ? `รับจากแผงย่อย ${sp.sourceSubPanel} (ต่อจากตู้เมนสวิตช์ที่ ${msb.no || mIdx + 1})${msb.building ? `   ประจำอยู่อาคาร ${msb.building}` : ''}`
-        : `รับจากตู้เมนสวิตช์ที่ ${msb.no || mIdx + 1}${msb.building ? `   ประจำอยู่อาคาร ${msb.building}` : ''}`;
-      const spSpec = [
-        `๒.๔.๒ แผงย่อยที่ ${valOrDots(sp.no || String(sIdx + 1), '......')}   ตำแหน่ง/พื้นที่ติดตั้ง: ${valOrDots(sp.location, '............................')}`,
-        spSourceLine,
-        `๒.๔.๒.๑ การติดตั้ง:  ${chk(sp.locationType === 'outdoor', 'ภายนอกอาคาร')}    ${chk(sp.locationType === 'indoor', 'ภายในอาคาร')}    ${chk(sp.locationType === 'other', `อื่นๆ ${sp.locationOther || ''}`)}`,
-      ].join('\n');
-      const startR = addSpecBlockRow(wsDb, spSpec);
-
-      addChecklistRow(wsDb, '   - สภาพทั่วไป', spIt.generalCondition);
-      addChecklistRow(wsDb, '   - จุดต่อสาย และจุดต่อบัสบาร์', spIt.busbarJoints);
-      addChecklistRow(wsDb, '   - ที่ว่างเพื่อปฏิบัติงานที่จุดติดตั้งแผงย่อย', spIt.workingSpace);
-      addChecklistRow(wsDb, '   - แสงสว่างเหนือที่ว่างเพื่อปฏิบัติงาน', spIt.lighting);
-      addChecklistRow(wsDb, '   - การต่อฝาก', spIt.bonding);
-      addChecklistRow(wsDb, '   - การป้องกันส่วนสัมผัสที่มีไฟฟ้า', spIt.livePartProtection);
-
-      const spOcp = [
-        '๒.๔.๒.๒ เครื่องป้องกันกระแสเกินของแผงย่อย',
-        `ชนิด ${valOrDots(sp.overcurrentProtection?.type, '......................')}   IC ${valOrDots(sp.overcurrentProtection?.icKa, '........')} kA   แรงดัน ${valOrDots(sp.overcurrentProtection?.volt, '........')} V`,
-        `พิกัดกระแส AT ${valOrDots(sp.overcurrentProtection?.atAmp, '........')} A   AF ${valOrDots(sp.overcurrentProtection?.afAmp, '........')} A`,
-      ].join('\n');
-      addSpecBlockRow(wsDb, spOcp);
-
-      addSubCatRow(wsDb, '๒.๔.๒.๓ สายดินของแผงย่อย');
-      addChecklistRow(
-        wsDb,
-        `- สภาพสายดินและจุดต่อ\n   ชนิดสายดิน ${valOrDots(sp.grounding?.wireType, '............')}   ขนาด ${valOrDots(sp.grounding?.wireSize, '........')} mm²`,
-        sp.grounding
-      );
-
-      const spTempStatus = sp.temperature === 'normal' ? 'pass' : sp.temperature === 'abnormal' ? 'fix' : '';
-      addChecklistRow(
-        wsDb,
-        `๒.๔.๒.๔ อุณหภูมิของอุปกรณ์\n   ${chk(sp.temperature === 'normal', 'ปกติ')}    ${chk(sp.temperature === 'abnormal', 'ผิดปกติ')}`,
-        { status: spTempStatus, note: sp.temperatureNote || '' },
-        true
-      );
-
-      const endR = addChecklistRow(wsDb, `๒.๔.๒.๕ อื่นๆ : ${sp.otherText || ''}`, sp.other, true);
-      mergeEquipColumn(wsDb, startR, endR, `แผงย่อย (DB)\n${sp.no || sIdx + 1}`);
-    });
-
-    const noteRow = wsDb.addRow(['หมายเหตุ : ๑. แผงย่อย คือ แผงวงจรที่ต่อจากตู้เมนสวิตช์    ๒. ใช้เอกสารการตรวจสอบแผงย่อย ๑ ฉบับ ต่อ ๑ แผงย่อย']);
-    wsDb.mergeCells(noteRow.number, 1, noteRow.number, 6);
-    noteRow.getCell(1).font = FONT_NOTE;
-    noteRow.height = 24;
-  }
-
-  // ══════════════════════════════════════════════════════════════════════════
-  // SHEET 6: ๒.๕ บริภัณฑ์ไฟฟ้าอื่นๆ
-  // ══════════════════════════════════════════════════════════════════════════
-  const allEquips = normalizedMsbs.flatMap((msb, mIdx) =>
-    (msb.otherEquipments || []).map((eq, eIdx) => ({ msb, mIdx, eq, eIdx }))
+  addProseLine(
+    ws,
+    `    ${chk(conclusion.result === 'repair', 'ใช้งานได้ แต่ต้องแก้ไขตามรายงานการตรวจสอบภายใน')} ${valOrDots(conclusion.repairDays, '........')} วัน`
   );
-  if (allEquips.length > 0) {
-    const wsEq = wb.addWorksheet('2.5 บริภัณฑ์อื่นๆ');
-    setupA4Sheet(wsEq);
-    addSectionTitleBanner(wsEq, '๒.๕ บริภัณฑ์ไฟฟ้าอื่นๆ');
-    addTableHeader(wsEq);
 
-    allEquips.forEach(({ msb, mIdx, eq, eIdx }, idx) => {
-      const startR = addSubCatRow(
-        wsEq,
-        `ชื่อบริภัณฑ์ไฟฟ้า: ${valOrDots(eq.name, '..............................')}   (รับจากตู้เมนฯ ที่ ${msb.no || mIdx + 1}${msb.building ? ` อาคาร ${msb.building}` : ''})`
-      );
-      addChecklistRow(wsEq, '๒.๕.๑ การติดตั้ง', eq.installation, true);
-      addChecklistRow(wsEq, '๒.๕.๒ สภาพภายนอก', eq.external, true);
-      const endR = addChecklistRow(wsEq, `๒.๕.๓ อื่นๆ : ${eq.otherText || ''}`, eq.other, true);
-      mergeEquipColumn(wsEq, startR, endR, `๒.๕ บริภัณฑ์ไฟฟ้า\n(${idx + 1})`);
-    });
-
-    const noteRow = wsEq.addRow(['หมายเหตุ : หากมีบริภัณฑ์ไฟฟ้าอื่นที่จำเป็นต้องตรวจสอบเพิ่มเติม (เช่น มอเตอร์ไฟฟ้า ตู้เย็น/เครื่องทำน้ำดื่ม เครื่องทำความร้อน เครื่องเชื่อมไฟฟ้า เป็นต้น) ให้จัดทำเป็นเอกสารแนบ']);
-    wsEq.mergeCells(noteRow.number, 1, noteRow.number, 6);
-    noteRow.getCell(1).font = FONT_NOTE;
-    noteRow.getCell(1).alignment = { wrapText: true, vertical: 'middle' };
-    noteRow.height = 34;
-  }
-
-  // ══════════════════════════════════════════════════════════════════════════
-  // SHEET 7: ๓. สรุปผลการตรวจสอบระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า
-  // ══════════════════════════════════════════════════════════════════════════
-  const wsConc = wb.addWorksheet('3. สรุปผลและรับรอง');
-  setupA4Sheet(wsConc);
-
-  const cTitle = wsConc.addRow(['๓. สรุปผลการตรวจสอบระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า']);
-  wsConc.mergeCells(cTitle.number, 1, cTitle.number, 6);
-  cTitle.getCell(1).font = FONT_TITLE;
-  cTitle.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
-  cTitle.height = 30;
-
-  const cSub = wsConc.addRow([`${workplace.name || ''}   ·   วันที่ตรวจสอบ ${inspDate.full}`]);
-  wsConc.mergeCells(cSub.number, 1, cSub.number, 6);
-  cSub.getCell(1).font = FONT_NOTE;
-  cSub.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
-  cSub.height = 22;
-
-  wsConc.addRow([]).height = 10;
-
-  const rPass = wsConc.addRow([
-    `    ${chk(conclusion.result === 'pass', 'ใช้งานได้ ทั้งนี้ระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าต้องมีการบำรุงรักษาอย่างถูกวิธีและตามหลักวิชาการทางด้านวิศวกรรมศาสตร์')}`,
-  ]);
-  wsConc.mergeCells(rPass.number, 1, rPass.number, 6);
-  rPass.getCell(1).font = FONT_BODY;
-  rPass.getCell(1).alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
-  rPass.height = 30;
-
-  const rRepair = wsConc.addRow([
-    `    ${chk(conclusion.result === 'repair', 'ใช้งานได้ แต่ต้องแก้ไขตามรายงานการตรวจสอบภายใน')} ${valOrDots(conclusion.repairDays, '........')} วัน`,
-  ]);
-  wsConc.mergeCells(rRepair.number, 1, rRepair.number, 6);
-  rRepair.getCell(1).font = FONT_BODY;
-  rRepair.getCell(1).alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
-  rRepair.height = 28;
-
-  wsConc.addRow([]).height = 10;
-
-  addSectionTitleBanner(wsConc, 'ความเห็นและข้อเสนอแนะ');
-  const sugRow = wsConc.addRow([conclusion.suggestions || '']);
-  wsConc.mergeCells(sugRow.number, 1, sugRow.number, 6);
+  ws.addRow([]).height = 10;
+  addSectionTitleBanner(ws, 'ความเห็นและข้อเสนอแนะ');
+  const sugRow = ws.addRow([conclusion.suggestions || '']);
+  ws.mergeCells(sugRow.number, 1, sugRow.number, 6);
   const sugCell = sugRow.getCell(1);
   sugCell.font = FONT_BODY;
   sugCell.alignment = { vertical: 'top', horizontal: 'left', wrapText: true };
-  for (let col = 1; col <= 6; col++) wsConc.getCell(sugRow.number, col).border = BORDER_ALL;
+  for (let col = 1; col <= 6; col++) ws.getCell(sugRow.number, col).border = BORDER_ALL;
   sugRow.height = Math.max(96, estimateRowHeight(conclusion.suggestions, 100, 22, 96));
 
-  wsConc.addRow([]).height = 16;
-
-  // Final Inspector Signature Block (Right-aligned like ESPSIB001)
-  const finalSigRow = wsConc.addRow([]);
+  ws.addRow([]).height = 16;
+  const finalSigRow = ws.addRow([]);
   finalSigRow.height = 50;
-  tryEmbedSignature(wb, wsConc, conclusion.inspectorSignature || inspector.signature, 3.6, finalSigRow.number - 1);
+  tryEmbedSignature(wb, ws, conclusion.inspectorSignature || inspector.signature, 3.6, finalSigRow.number - 1);
 
   const addRightSign = (txt, bold = false) => {
-    const row = wsConc.addRow(['', '', '', txt, '', '']);
-    wsConc.mergeCells(row.number, 4, row.number, 6);
-    const cell = wsConc.getCell(row.number, 4);
+    const row = ws.addRow(['', '', '', txt, '', '']);
+    ws.mergeCells(row.number, 4, row.number, 6);
+    const cell = ws.getCell(row.number, 4);
     cell.font = bold ? FONT_BOLD : FONT_BODY;
     cell.alignment = { vertical: 'middle', horizontal: 'center' };
     row.height = 24;
