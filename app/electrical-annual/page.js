@@ -20,10 +20,14 @@ const getTransformerDisplayName = (tf, idx = 0) => {
   return name || `หม้อแปลง #${idx + 1}`;
 };
 
-const getMdbDisplayName = (msb) => {
+const getMdbDisplayName = (msb, fallbackIdx = null) => {
+  const noStr = String(msb?.no || '').trim();
   const raw = msb?.building === '__other__' ? (msb?.customBuilding || '') : (msb?.building || '');
   const bld = getBuildingLabel(raw) || raw;
-  return bld ? `ตู้ MDB ${bld}` : 'ตู้ MDB (ยังไม่ระบุอาคาร)';
+  const mdbLabel = noStr
+    ? (/^(?:ตู้|MDB)/i.test(noStr) ? noStr : `ตู้ MDB ${noStr}`)
+    : (fallbackIdx !== null ? `ตู้ MDB #${fallbackIdx + 1}` : 'ตู้ MDB');
+  return bld ? `${mdbLabel} · ${bld}` : `${mdbLabel} (ยังไม่ระบุอาคาร)`;
 };
 
 const formatElecRecordLabel = (rec) => {
