@@ -2575,6 +2575,1546 @@
             }
           ],
           "customBuilding": "Main MDB Station 1 (TR.5)"
+        },
+        {
+          "id": "msb_1797480487009_3",
+          "no": "MDB ท.0019",
+          "sourceTransformer": "Station 1 (TR. 5)",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "สภาพดี",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "มีที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "มีการต่อฝากถึงกัน",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            },
+            "singleLineDiagram": {
+              "status": "pass",
+              "note": "มี Single Line Diagram บริเวณตู้",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "ACB",
+            "icKa": "65",
+            "volt": "440/220",
+            "atAmp": "3200",
+            "afAmp": "3200"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "95"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "mainCircuits": [
+            {
+              "id": "mc_1797480487009_3_1",
+              "title": "วงจรเมน ชุดที่ 2",
+              "phaseWire": {
+                "type": "NYY",
+                "size": "8 x (3 - 300)"
+              },
+              "neutralWire": {
+                "type": "NYY",
+                "size": "8 x (1 - 150)"
+              },
+              "raceway": "conduit",
+              "racewayOther": "",
+              "items": {
+                "racewayCondition": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "insulation": {
+                  "status": "pass",
+                  "note": "สภาพดี ไม่พบความเสียหาย",
+                  "photo": null
+                },
+                "joints": {
+                  "status": "pass",
+                  "note": "เรียบร้อยดีไม่มีรอยไหม้",
+                  "photo": null
+                },
+                "inductionHeatProtection": {
+                  "status": "pass",
+                  "note": "มีการเดินสายอย่างเหมาะสม",
+                  "photo": null
+                }
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "สภาพพร้อมใช้งาน",
+                "photo": null
+              }
+            }
+          ],
+          "subPanels": [
+            {
+              "id": "sp_1797480487009_3_11",
+              "no": "LP5C",
+              "location": "ในอาคาร ต.0019 ชั้น 5",
+              "sourceMdb": "3",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "60",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480487009_3_12",
+              "no": "SDB6-1",
+              "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+              "sourceMdb": "3",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "36",
+                "volt": "380",
+                "atAmp": "500",
+                "afAmp": "630"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "35"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480487009_3_13",
+              "no": "LP6",
+              "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+              "sourceMdb": "3",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "20",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "2.5"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480487009_3_14",
+              "no": "SDB1-1",
+              "location": "ในอาคาร ต.0019 ห้อง PUMP",
+              "sourceMdb": "3",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "25",
+                "volt": "380",
+                "atAmp": "80",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480487009_3_15",
+              "no": "PB1",
+              "location": "ในอาคาร ต.0019 ห้อง PUMP",
+              "sourceMdb": "3",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "N/A",
+                "volt": "N/A",
+                "atAmp": "20",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "2.5"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            }
+          ],
+          "building": "ท.0019 : อาคารธุรกิจบำรุงรักษา",
+          "otherEquipments": [
+            {
+              "id": "eq_1797480487009_3_1",
+              "name": "EXHAUST FAN",
+              "installation": {
+                "status": "pass",
+                "note": "ตรงตามมาตรฐานของผู้ผลิต",
+                "photo": null
+              },
+              "external": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "ให้เป็นการตรวจสอบจากทีมช่างที่เกี่ยวข้อง",
+                "photo": null
+              }
+            }
+          ],
+          "customBuilding": "Main MDB Station 1 (TR.5)"
+        },
+        {
+          "id": "msb_1797480739312_4",
+          "no": "EMER ท.0019",
+          "sourceTransformer": "Station 1 (TR. 5)",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "สภาพดี",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "มีที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "pass",
+              "note": "มีการต่อฝากถึงกัน",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            },
+            "singleLineDiagram": {
+              "status": "pass",
+              "note": "มี Single Line Diagram บริเวณตู้",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "ACB",
+            "icKa": "65",
+            "volt": "380/220",
+            "atAmp": "630",
+            "afAmp": "630"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "2 x 35"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "mainCircuits": [
+            {
+              "id": "mc_1797480739312_4_1",
+              "title": "วงจรเมน ชุดที่ 2",
+              "phaseWire": {
+                "type": "NYY",
+                "size": "2 x (3 - 185)"
+              },
+              "neutralWire": {
+                "type": "NYY",
+                "size": "2 x (1 - 185)"
+              },
+              "raceway": "conduit",
+              "racewayOther": "",
+              "items": {
+                "racewayCondition": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "insulation": {
+                  "status": "pass",
+                  "note": "สภาพดี ไม่พบความเสียหาย",
+                  "photo": null
+                },
+                "joints": {
+                  "status": "pass",
+                  "note": "เรียบร้อยดีไม่มีรอยไหม้",
+                  "photo": null
+                },
+                "inductionHeatProtection": {
+                  "status": "pass",
+                  "note": "มีการเดินสายอย่างเหมาะสม",
+                  "photo": null
+                }
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "สภาพพร้อมใช้งาน",
+                "photo": null
+              }
+            }
+          ],
+          "subPanels": [
+            {
+              "id": "sp_1797480739312_4_1",
+              "no": "LP1C",
+              "location": "ในอาคาร ต.0019 ชั้น 1",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "60",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_2",
+              "no": "LP1B",
+              "location": "ในอาคาร ต.0019 ชั้น 1",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "40",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "4"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_3",
+              "no": "LP1A",
+              "location": "ในอาคาร ต.0019 ชั้น 1",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "60",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_4",
+              "no": "SDB1-2",
+              "location": "ในอาคาร ต.0019 ชั้น 1",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "25",
+                "volt": "380",
+                "atAmp": "50",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_5",
+              "no": "SD3",
+              "location": "ในอาคาร ต.0019 ชั้น 3",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "25",
+                "volt": "380",
+                "atAmp": "63",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_6",
+              "no": "LP3A",
+              "location": "ในอาคาร ต.0019 ชั้น 3",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "50",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_7",
+              "no": "LP3B",
+              "location": "ในอาคาร ต.0019 ชั้น 3",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "30",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "4"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_8",
+              "no": "SDB5",
+              "location": "ในอาคาร ต.0019 ชั้น 5",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "25",
+                "volt": "380",
+                "atAmp": "63",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_9",
+              "no": "LP5A",
+              "location": "ในอาคาร ต.0019 ชั้น 5",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "36",
+                "volt": "400",
+                "atAmp": "100",
+                "afAmp": "250"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "10"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_10",
+              "no": "LP5B",
+              "location": "ในอาคาร ต.0019 ชั้น 5",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "50",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_11",
+              "no": "LP5C",
+              "location": "ในอาคาร ต.0019 ชั้น 5",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "60",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_12",
+              "no": "SDB6-1",
+              "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "36",
+                "volt": "380",
+                "atAmp": "500",
+                "afAmp": "630"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "35"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_13",
+              "no": "LP6",
+              "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "30",
+                "volt": "380",
+                "atAmp": "20",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "2.5"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_14",
+              "no": "SDB1-1",
+              "location": "ในอาคาร ต.0019 ห้อง PUMP",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "25",
+                "volt": "380",
+                "atAmp": "80",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "6"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            },
+            {
+              "id": "sp_1797480739312_4_15",
+              "no": "PB1",
+              "location": "ในอาคาร ต.0019 ห้อง PUMP",
+              "sourceMdb": "4",
+              "locationType": "indoor",
+              "locationOther": "",
+              "items": {
+                "generalCondition": {
+                  "status": "pass",
+                  "note": "มีฝุ่นสกปรก",
+                  "photo": null
+                },
+                "busbarJoints": {
+                  "status": "pass",
+                  "note": "แข็งแรงไม่โยก",
+                  "photo": null
+                },
+                "workingSpace": {
+                  "status": "pass",
+                  "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+                  "photo": null
+                },
+                "lighting": {
+                  "status": "pass",
+                  "note": "มีแสงสว่างเพียงพอ",
+                  "photo": null
+                },
+                "bonding": {
+                  "status": "",
+                  "note": "",
+                  "photo": null
+                },
+                "livePartProtection": {
+                  "status": "pass",
+                  "note": "ฝาตู้ปิดมิดชิด",
+                  "photo": null
+                }
+              },
+              "overcurrentProtection": {
+                "type": "CB",
+                "icKa": "N/A",
+                "volt": "N/A",
+                "atAmp": "20",
+                "afAmp": "100"
+              },
+              "grounding": {
+                "status": "pass",
+                "note": "ปกติ",
+                "photo": null,
+                "wireType": "THW",
+                "wireSize": "2.5"
+              },
+              "temperature": "normal",
+              "temperatureNote": "",
+              "temperaturePhoto": null,
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              }
+            }
+          ],
+          "building": "ท.0019 : อาคารธุรกิจบำรุงรักษา",
+          "otherEquipments": [
+            {
+              "id": "eq_1797480739312_4_1",
+              "name": "EXHAUST FAN",
+              "installation": {
+                "status": "pass",
+                "note": "ตรงตามมาตรฐานของผู้ผลิต",
+                "photo": null
+              },
+              "external": {
+                "status": "pass",
+                "note": "",
+                "photo": null
+              },
+              "otherText": "",
+              "other": {
+                "status": "pass",
+                "note": "ให้เป็นการตรวจสอบจากทีมช่างที่เกี่ยวข้อง",
+                "photo": null
+              }
+            }
+          ],
+          "customBuilding": "Main MDB Station 1 (TR.5)"
         }
       ],
       "mainCircuits": [
@@ -2633,6 +4173,96 @@
           "neutralWire": {
             "type": "NYY",
             "size": "185 x 4"
+          },
+          "raceway": "conduit",
+          "racewayOther": "",
+          "items": {
+            "racewayCondition": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "insulation": {
+              "status": "pass",
+              "note": "สภาพดี ไม่พบความเสียหาย",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "เรียบร้อยดีไม่มีรอยไหม้",
+              "photo": null
+            },
+            "inductionHeatProtection": {
+              "status": "pass",
+              "note": "มีการเดินสายอย่างเหมาะสม",
+              "photo": null
+            }
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "สภาพพร้อมใช้งาน",
+            "photo": null
+          }
+        },
+        {
+          "id": "mc_1797480487009_3_1",
+          "title": "วงจรเมน ชุดที่ 2",
+          "phaseWire": {
+            "type": "NYY",
+            "size": "8 x (3 - 300)"
+          },
+          "neutralWire": {
+            "type": "NYY",
+            "size": "8 x (1 - 150)"
+          },
+          "raceway": "conduit",
+          "racewayOther": "",
+          "items": {
+            "racewayCondition": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "insulation": {
+              "status": "pass",
+              "note": "สภาพดี ไม่พบความเสียหาย",
+              "photo": null
+            },
+            "joints": {
+              "status": "pass",
+              "note": "เรียบร้อยดีไม่มีรอยไหม้",
+              "photo": null
+            },
+            "inductionHeatProtection": {
+              "status": "pass",
+              "note": "มีการเดินสายอย่างเหมาะสม",
+              "photo": null
+            }
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "สภาพพร้อมใช้งาน",
+            "photo": null
+          }
+        },
+        {
+          "id": "mc_1797480739312_4_1",
+          "title": "วงจรเมน ชุดที่ 2",
+          "phaseWire": {
+            "type": "NYY",
+            "size": "2 x (3 - 185)"
+          },
+          "neutralWire": {
+            "type": "NYY",
+            "size": "2 x (1 - 185)"
           },
           "raceway": "conduit",
           "racewayOther": "",
@@ -3614,11 +5244,1311 @@
             "note": "",
             "photo": null
           }
+        },
+        {
+          "id": "sp_1797480487009_3_11",
+          "no": "LP5C",
+          "location": "ในอาคาร ต.0019 ชั้น 5",
+          "sourceMdb": "3",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "60",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480487009_3_12",
+          "no": "SDB6-1",
+          "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+          "sourceMdb": "3",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "36",
+            "volt": "380",
+            "atAmp": "500",
+            "afAmp": "630"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "35"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480487009_3_13",
+          "no": "LP6",
+          "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+          "sourceMdb": "3",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "20",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "2.5"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480487009_3_14",
+          "no": "SDB1-1",
+          "location": "ในอาคาร ต.0019 ห้อง PUMP",
+          "sourceMdb": "3",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "25",
+            "volt": "380",
+            "atAmp": "80",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480487009_3_15",
+          "no": "PB1",
+          "location": "ในอาคาร ต.0019 ห้อง PUMP",
+          "sourceMdb": "3",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "N/A",
+            "volt": "N/A",
+            "atAmp": "20",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "2.5"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_1",
+          "no": "LP1C",
+          "location": "ในอาคาร ต.0019 ชั้น 1",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "60",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_2",
+          "no": "LP1B",
+          "location": "ในอาคาร ต.0019 ชั้น 1",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "40",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "4"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_3",
+          "no": "LP1A",
+          "location": "ในอาคาร ต.0019 ชั้น 1",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "60",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_4",
+          "no": "SDB1-2",
+          "location": "ในอาคาร ต.0019 ชั้น 1",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "25",
+            "volt": "380",
+            "atAmp": "50",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_5",
+          "no": "SD3",
+          "location": "ในอาคาร ต.0019 ชั้น 3",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "25",
+            "volt": "380",
+            "atAmp": "63",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_6",
+          "no": "LP3A",
+          "location": "ในอาคาร ต.0019 ชั้น 3",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "50",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_7",
+          "no": "LP3B",
+          "location": "ในอาคาร ต.0019 ชั้น 3",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "30",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "4"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_8",
+          "no": "SDB5",
+          "location": "ในอาคาร ต.0019 ชั้น 5",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "25",
+            "volt": "380",
+            "atAmp": "63",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_9",
+          "no": "LP5A",
+          "location": "ในอาคาร ต.0019 ชั้น 5",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "36",
+            "volt": "400",
+            "atAmp": "100",
+            "afAmp": "250"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "10"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_10",
+          "no": "LP5B",
+          "location": "ในอาคาร ต.0019 ชั้น 5",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "50",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_11",
+          "no": "LP5C",
+          "location": "ในอาคาร ต.0019 ชั้น 5",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "60",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_12",
+          "no": "SDB6-1",
+          "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "36",
+            "volt": "380",
+            "atAmp": "500",
+            "afAmp": "630"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "35"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_13",
+          "no": "LP6",
+          "location": "ในอาคาร ต.0019 ชั้นดาดฟ้า",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "30",
+            "volt": "380",
+            "atAmp": "20",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "2.5"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_14",
+          "no": "SDB1-1",
+          "location": "ในอาคาร ต.0019 ห้อง PUMP",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "25",
+            "volt": "380",
+            "atAmp": "80",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "6"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
+        },
+        {
+          "id": "sp_1797480739312_4_15",
+          "no": "PB1",
+          "location": "ในอาคาร ต.0019 ห้อง PUMP",
+          "sourceMdb": "4",
+          "locationType": "indoor",
+          "locationOther": "",
+          "items": {
+            "generalCondition": {
+              "status": "pass",
+              "note": "มีฝุ่นสกปรก",
+              "photo": null
+            },
+            "busbarJoints": {
+              "status": "pass",
+              "note": "แข็งแรงไม่โยก",
+              "photo": null
+            },
+            "workingSpace": {
+              "status": "pass",
+              "note": "ที่ว่างเพียงพอต่อการปฏิบัติงาน",
+              "photo": null
+            },
+            "lighting": {
+              "status": "pass",
+              "note": "มีแสงสว่างเพียงพอ",
+              "photo": null
+            },
+            "bonding": {
+              "status": "",
+              "note": "",
+              "photo": null
+            },
+            "livePartProtection": {
+              "status": "pass",
+              "note": "ฝาตู้ปิดมิดชิด",
+              "photo": null
+            }
+          },
+          "overcurrentProtection": {
+            "type": "CB",
+            "icKa": "N/A",
+            "volt": "N/A",
+            "atAmp": "20",
+            "afAmp": "100"
+          },
+          "grounding": {
+            "status": "pass",
+            "note": "ปกติ",
+            "photo": null,
+            "wireType": "THW",
+            "wireSize": "2.5"
+          },
+          "temperature": "normal",
+          "temperatureNote": "",
+          "temperaturePhoto": null,
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          }
         }
       ],
       "otherEquipments": [
         {
           "id": "eq_1797320017936_5_1",
+          "name": "EXHAUST FAN",
+          "installation": {
+            "status": "pass",
+            "note": "ตรงตามมาตรฐานของผู้ผลิต",
+            "photo": null
+          },
+          "external": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "ให้เป็นการตรวจสอบจากทีมช่างที่เกี่ยวข้อง",
+            "photo": null
+          }
+        },
+        {
+          "id": "eq_1797480487009_3_1",
+          "name": "EXHAUST FAN",
+          "installation": {
+            "status": "pass",
+            "note": "ตรงตามมาตรฐานของผู้ผลิต",
+            "photo": null
+          },
+          "external": {
+            "status": "pass",
+            "note": "",
+            "photo": null
+          },
+          "otherText": "",
+          "other": {
+            "status": "pass",
+            "note": "ให้เป็นการตรวจสอบจากทีมช่างที่เกี่ยวข้อง",
+            "photo": null
+          }
+        },
+        {
+          "id": "eq_1797480739312_4_1",
           "name": "EXHAUST FAN",
           "installation": {
             "status": "pass",
