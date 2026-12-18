@@ -126,6 +126,8 @@ function RepairProposalListInner() {
   const [poModalItem, setPoModalItem] = useState(null);
   const [poNumberInput, setPoNumberInput] = useState('');
   const [poNoteInput, setPoNoteInput] = useState('');
+  const [completeModalItem, setCompleteModalItem] = useState(null);
+  const [completionNoteInput, setCompletionNoteInput] = useState('');
 
   // Fetch proposals from API
   const fetchProposals = async () => {
@@ -167,6 +169,8 @@ function RepairProposalListInner() {
         setPoModalItem(null);
         setPoNumberInput('');
         setPoNoteInput('');
+        setCompleteModalItem(null);
+        setCompletionNoteInput('');
       } else {
         alert('อัปเดตสถานะไม่สำเร็จ: ' + (data?.error || 'กรุณาลองใหม่อีกครั้ง'));
       }
@@ -357,35 +361,37 @@ function RepairProposalListInner() {
           </div>
 
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <button 
-              onClick={() => router.push('/repair-proposal/new?admin=1')}
-              title="ตั้งค่าระบบแอดมิน (หัวกระดาษบริษัท, ลายเซ็นผู้อนุมัติ, รหัสเอกสาร และรับรองเอกสาร)"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                background: 'rgba(245, 158, 11, 0.14)',
-                border: '1.5px solid rgba(245, 158, 11, 0.45)',
-                color: '#fbbf24',
-                fontWeight: 700,
-                fontSize: 14,
-                padding: '9.5px 16px',
-                borderRadius: 8,
-                cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(245, 158, 11, 0.15)',
-                transition: 'all 0.15s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(245, 158, 11, 0.25)';
-                e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.65)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(245, 158, 11, 0.14)';
-                e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.45)';
-              }}>
-              <span style={{ fontSize: 16 }}>⚙️</span>
-              <span>ตั้งค่าระบบแอดมิน</span>
-            </button>
+            {isAdmin && (
+              <button 
+                onClick={() => router.push('/repair-proposal/new?admin=1')}
+                title="ตั้งค่าระบบแอดมิน (หัวกระดาษบริษัท, ลายเซ็นผู้อนุมัติ, รหัสเอกสาร และรับรองเอกสาร)"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  background: 'rgba(245, 158, 11, 0.14)',
+                  border: '1.5px solid rgba(245, 158, 11, 0.45)',
+                  color: '#fbbf24',
+                  fontWeight: 700,
+                  fontSize: 14,
+                  padding: '9.5px 16px',
+                  borderRadius: 8,
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(245, 158, 11, 0.15)',
+                  transition: 'all 0.15s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(245, 158, 11, 0.25)';
+                  e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.65)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(245, 158, 11, 0.14)';
+                  e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+                }}>
+                <span style={{ fontSize: 16 }}>⚙️</span>
+                <span>ตั้งค่าระบบแอดมิน</span>
+              </button>
+            )}
 
             <button 
               onClick={() => router.push('/repair-proposal/new')}
@@ -887,6 +893,71 @@ function RepairProposalListInner() {
                     </div>
                   </div>
 
+                  {/* 4-Step Visual Workflow Stepper */}
+                  {(() => {
+                    const stepIdx = isCompleted ? 3 : isPoIssued ? 2 : isApproved ? 1 : 0;
+                    const steps = [
+                      { label: '1. รออนุมัติ', color: '#fbbf24' },
+                      { label: '2. ลงนามรับรอง', color: '#4ade80' },
+                      { label: '3. ออก PO แล้ว', color: '#c4b5fd' },
+                      { label: '4. ปิดงานแล้ว', color: '#5eead4' },
+                    ];
+                    return (
+                      <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                        gap: 6,
+                        marginTop: 12,
+                        padding: '8px 10px',
+                        borderRadius: 10,
+                        background: 'rgba(8, 14, 26, 0.55)',
+                        border: '1px solid rgba(148, 163, 184, 0.14)',
+                      }}>
+                        {steps.map((st, idx) => {
+                          const done = idx < stepIdx || (idx === 3 && isCompleted);
+                          const current = idx === stepIdx && !isCompleted;
+                          return (
+                            <div
+                              key={st.label}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 5,
+                                padding: '5px 6px',
+                                borderRadius: 7,
+                                fontSize: 11.5,
+                                fontWeight: done || current ? 700 : 500,
+                                background: current
+                                  ? 'rgba(59, 130, 246, 0.18)'
+                                  : done
+                                    ? 'rgba(34, 197, 94, 0.12)'
+                                    : 'transparent',
+                                border: current
+                                  ? `1px solid ${st.color}`
+                                  : done
+                                    ? '1px solid rgba(34, 197, 94, 0.3)'
+                                    : '1px solid rgba(148, 163, 184, 0.12)',
+                                color: current
+                                  ? st.color
+                                  : done
+                                    ? '#86efac'
+                                    : '#64748b',
+                                textAlign: 'center',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                              }}
+                            >
+                              <span>{done ? '✓' : current ? '●' : '○'}</span>
+                              <span>{st.label}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+
                   {/* Card Body */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14, margin: '14px 0' }}>
                     <div style={{ background: 'var(--bg-surface-raised, #172340)', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border-hairline, #1e2e4a)' }}>
@@ -934,186 +1005,200 @@ function RepairProposalListInner() {
                     </div>
                   </div>
 
-                  {/* Card Footer Actions */}
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, borderTop: '1px solid var(--border-hairline, #1e2e4a)', paddingTop: 12 }}>
-                    {!isApproved && !isPoIssued && !isCompleted && (
-                      <button 
-                        onClick={() => router.push(`/repair-proposal/new?refNo=${encodeURIComponent(item.refNo)}&admin=1`)}
-                        title="สำหรับผู้ตรวจสอบรับรอง: เปิดเพื่อลงนามรับรองเอกสาร"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          background: 'rgba(245, 158, 11, 0.2)',
-                          color: '#fbbf24',
-                          fontWeight: 700,
-                          fontSize: 13,
-                          padding: '7px 14px',
-                          borderRadius: 8,
-                          border: '1px solid rgba(245, 158, 11, 0.45)',
-                          cursor: 'pointer'
-                        }}>
-                        <span>🛡️ ตรวจสอบ/ลงนามรับรอง</span>
-                      </button>
-                    )}
-
-                    {isAdmin && !isPoIssued && !isCompleted && (
-                      <button
-                        onClick={() => {
-                          setPoNumberInput(item.poNumber || '');
-                          setPoNoteInput(item.poNote || '');
-                          setPoModalItem(item);
-                        }}
-                        disabled={isBusy}
-                        title="สำหรับแอดมิน: ยืนยันว่าดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          background: 'rgba(139, 92, 246, 0.22)',
-                          color: '#ddd6fe',
-                          fontWeight: 700,
-                          fontSize: 13,
-                          padding: '7px 14px',
-                          borderRadius: 8,
-                          border: '1px solid rgba(167, 139, 250, 0.5)',
-                          cursor: isBusy ? 'wait' : 'pointer'
-                        }}>
-                        <span>📦 {isBusy ? 'กำลังบันทึก...' : 'ยืนยันออก PO แล้ว'}</span>
-                      </button>
-                    )}
-
-                    {isAdmin && isPoIssued && (
-                      <>
-                        <button
-                          onClick={() => {
-                            const note = prompt(`ยืนยัน "เปลี่ยนเสร็จ / ปิดงานแล้ว" สำหรับ ${item.refNo}\nหมายเหตุการตรวจรับ/ติดตั้ง (ไม่บังคับ):`, '');
-                            if (note !== null) {
-                              handleUpdatePoStatus(item.refNo, 'completed', item.poNumber || '', item.poNote || '', note);
-                            }
-                          }}
-                          disabled={isBusy}
-                          title="สำหรับแอดมิน: ยืนยันว่าเปลี่ยนอุปกรณ์และปิดงานเรียบร้อยแล้ว"
+                  {/* Card Footer Actions — แยกฝั่งชัดเจน: ซ้าย = ขั้นตอนดำเนินการของ Admin (ทีละขั้นไม่ปนกัน), ขวา = จัดการเอกสาร */}
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 10,
+                    borderTop: '1px solid var(--border-hairline, #1e2e4a)',
+                    paddingTop: 12
+                  }}>
+                    {/* ฝั่งซ้าย: สิทธิ์แอดมิน (ลงนามยืนยัน -> ยืนยันออก PO -> ยืนยันปิดงาน ตามลำดับ) */}
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      {isAdmin && !isApproved && !isPoIssued && !isCompleted && (
+                        <button 
+                          onClick={() => router.push(`/repair-proposal/new?refNo=${encodeURIComponent(item.refNo)}&admin=1`)}
+                          title="สำหรับแอดมิน: ตรวจสอบและลงนามยืนยันรับรองเอกสาร"
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 6,
-                            background: 'rgba(20, 184, 166, 0.22)',
-                            color: '#5eead4',
+                            background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.22))',
+                            color: '#fde68a',
                             fontWeight: 700,
                             fontSize: 13,
-                            padding: '7px 14px',
+                            padding: '8px 15px',
                             borderRadius: 8,
-                            border: '1px solid rgba(45, 212, 191, 0.5)',
-                            cursor: isBusy ? 'wait' : 'pointer'
+                            border: '1.5px solid rgba(245, 158, 11, 0.55)',
+                            cursor: 'pointer'
                           }}>
-                          <span>🏁 {isBusy ? 'กำลังบันทึก...' : 'ยืนยันเปลี่ยนเสร็จ / ปิดงาน'}</span>
+                          <span>🛡️ ขั้นถัดไป: ลงนามยืนยัน (Admin)</span>
                         </button>
+                      )}
+
+                      {isAdmin && isApproved && !isPoIssued && !isCompleted && (
                         <button
                           onClick={() => {
-                            if (confirm(`ต้องการยกเลิกสถานะ "ออก PO แล้ว" ของเอกสาร ${item.refNo} และเปลี่ยนกลับเป็น "อนุมัติแล้ว" ใช่หรือไม่?`)) {
-                              handleUpdatePoStatus(item.refNo, 'approved');
-                            }
+                            setPoNumberInput(item.poNumber || '');
+                            setPoNoteInput(item.poNote || '');
+                            setPoModalItem(item);
                           }}
                           disabled={isBusy}
-                          title="สำหรับแอดมิน: ยกเลิกสถานะออก PO"
+                          title="สำหรับแอดมิน: ยืนยันว่าดำเนินการออก PO เรียบร้อยแล้ว"
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 6,
-                            background: 'rgba(148, 163, 184, 0.14)',
-                            color: '#cbd5e1',
-                            fontWeight: 600,
-                            fontSize: 12.5,
-                            padding: '7px 12px',
+                            background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(109, 40, 217, 0.28))',
+                            color: '#e9d5ff',
+                            fontWeight: 700,
+                            fontSize: 13,
+                            padding: '8px 15px',
                             borderRadius: 8,
-                            border: '1px solid rgba(148, 163, 184, 0.35)',
+                            border: '1.5px solid rgba(167, 139, 250, 0.6)',
                             cursor: isBusy ? 'wait' : 'pointer'
                           }}>
-                          <span>↩️ {isBusy ? 'กำลังบันทึก...' : 'ยกเลิกสถานะ PO'}</span>
+                          <span>📦 {isBusy ? 'กำลังบันทึก...' : 'ขั้นถัดไป: ยืนยันออก PO'}</span>
                         </button>
-                      </>
-                    )}
+                      )}
 
-                    {isAdmin && isCompleted && (
-                      <button
-                        onClick={() => {
-                          if (confirm(`ต้องการเปลี่ยนสถานะของ ${item.refNo} กลับเป็น "ออก PO แล้ว" ใช่หรือไม่?`)) {
-                            handleUpdatePoStatus(item.refNo, 'po_issued', item.poNumber || '', item.poNote || '');
-                          }
-                        }}
-                        disabled={isBusy}
+                      {isAdmin && isPoIssued && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setCompletionNoteInput(item.completionNote || '');
+                              setCompleteModalItem(item);
+                            }}
+                            disabled={isBusy}
+                            title="สำหรับแอดมิน: ยืนยันว่าเปลี่ยนอุปกรณ์เสร็จและปิดงานเรียบร้อยแล้ว"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              background: 'linear-gradient(135deg, rgba(20, 184, 166, 0.32), rgba(13, 148, 136, 0.25))',
+                              color: '#99f6e4',
+                              fontWeight: 700,
+                              fontSize: 13,
+                              padding: '8px 15px',
+                              borderRadius: 8,
+                              border: '1.5px solid rgba(45, 212, 191, 0.6)',
+                              cursor: isBusy ? 'wait' : 'pointer'
+                            }}>
+                            <span>🏁 {isBusy ? 'กำลังบันทึก...' : 'ขั้นถัดไป: ยืนยันปิดงาน'}</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm(`ต้องการยกเลิกสถานะ "ออก PO แล้ว" ของเอกสาร ${item.refNo} และเปลี่ยนกลับเป็น "อนุมัติแล้ว" ใช่หรือไม่?`)) {
+                                handleUpdatePoStatus(item.refNo, 'approved');
+                              }
+                            }}
+                            disabled={isBusy}
+                            title="สำหรับแอดมิน: ย้อนสถานะกลับเป็นอนุมัติแล้ว"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              background: 'transparent',
+                              color: '#94a3b8',
+                              fontWeight: 600,
+                              fontSize: 12,
+                              padding: '7px 10px',
+                              borderRadius: 8,
+                              border: '1px solid rgba(148, 163, 184, 0.28)',
+                              cursor: isBusy ? 'wait' : 'pointer'
+                            }}>
+                            <span>↩️ ย้อนสถานะ</span>
+                          </button>
+                        </>
+                      )}
+
+                      {isAdmin && isCompleted && (
+                        <button
+                          onClick={() => {
+                            if (confirm(`ต้องการเปลี่ยนสถานะของ ${item.refNo} กลับเป็น "ออก PO แล้ว" ใช่หรือไม่?`)) {
+                              handleUpdatePoStatus(item.refNo, 'po_issued', item.poNumber || '', item.poNote || '');
+                            }
+                          }}
+                          disabled={isBusy}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            background: 'transparent',
+                            color: '#94a3b8',
+                            fontWeight: 600,
+                            fontSize: 12,
+                            padding: '7px 10px',
+                            borderRadius: 8,
+                            border: '1px solid rgba(148, 163, 184, 0.28)',
+                            cursor: isBusy ? 'wait' : 'pointer'
+                          }}>
+                          <span>↩️ {isBusy ? 'กำลังบันทึก...' : 'ย้อนกลับสถานะ PO'}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {/* ฝั่งขวา: จัดการเอกสารทั่วไป */}
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <button 
+                        onClick={() => router.push(`/repair-proposal/new?refNo=${encodeURIComponent(item.refNo)}`)}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 6,
-                          background: 'rgba(148, 163, 184, 0.14)',
-                          color: '#cbd5e1',
+                          background: 'var(--bg-surface-raised, #172340)',
+                          color: 'var(--ink-primary, #eef2ff)',
                           fontWeight: 600,
-                          fontSize: 12.5,
-                          padding: '7px 12px',
+                          fontSize: 13,
+                          padding: '7px 14px',
                           borderRadius: 8,
-                          border: '1px solid rgba(148, 163, 184, 0.35)',
-                          cursor: isBusy ? 'wait' : 'pointer'
+                          border: '1px solid var(--border-strong, #2d3f5e)',
+                          cursor: 'pointer'
                         }}>
-                        <span>↩️ {isBusy ? 'กำลังบันทึก...' : 'กลับเป็นสถานะ PO'}</span>
+                        <span>👁️ เปิดดู / พิมพ์ A4</span>
                       </button>
-                    )}
 
-                    <button 
-                      onClick={() => router.push(`/repair-proposal/new?refNo=${encodeURIComponent(item.refNo)}`)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        background: 'var(--bg-surface-raised, #172340)',
-                        color: 'var(--ink-primary, #eef2ff)',
-                        fontWeight: 600,
-                        fontSize: 13,
-                        padding: '7px 14px',
-                        borderRadius: 8,
-                        border: '1px solid var(--border-strong, #2d3f5e)',
-                        cursor: 'pointer'
-                      }}>
-                      <span>👁️ เปิดดู / พิมพ์ A4</span>
-                    </button>
+                      <button 
+                        onClick={() => router.push(`/repair-proposal/new?edit=${encodeURIComponent(item.refNo)}`)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          background: 'rgba(37, 99, 235, 0.18)',
+                          color: '#60a5fa',
+                          fontWeight: 600,
+                          fontSize: 13,
+                          padding: '7px 14px',
+                          borderRadius: 8,
+                          border: '1px solid rgba(59, 130, 246, 0.35)',
+                          cursor: 'pointer'
+                        }}>
+                        <span>✏️ แก้ไข</span>
+                      </button>
 
-                    <button 
-                      onClick={() => router.push(`/repair-proposal/new?edit=${encodeURIComponent(item.refNo)}`)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        background: 'rgba(37, 99, 235, 0.18)',
-                        color: '#60a5fa',
-                        fontWeight: 600,
-                        fontSize: 13,
-                        padding: '7px 14px',
-                        borderRadius: 8,
-                        border: '1px solid rgba(59, 130, 246, 0.35)',
-                        cursor: 'pointer'
-                      }}>
-                      <span>✏️ แก้ไข</span>
-                    </button>
-
-                    <button 
-                      onClick={() => handleDelete(item.refNo)}
-                      disabled={deletingRef === item.refNo}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        background: 'rgba(239, 68, 68, 0.15)',
-                        color: '#f87171',
-                        fontWeight: 600,
-                        fontSize: 13,
-                        padding: '7px 12px',
-                        borderRadius: 8,
-                        border: '1px solid rgba(239, 68, 68, 0.3)',
-                        cursor: 'pointer'
-                      }}>
-                      <span>{deletingRef === item.refNo ? 'กำลังลบ...' : '🗑️ ลบ'}</span>
-                    </button>
+                      {isAdmin && (
+                        <button 
+                          onClick={() => handleDelete(item.refNo)}
+                          disabled={deletingRef === item.refNo}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            background: 'rgba(239, 68, 68, 0.15)',
+                            color: '#f87171',
+                            fontWeight: 600,
+                            fontSize: 13,
+                            padding: '7px 12px',
+                            borderRadius: 8,
+                            border: '1px solid rgba(239, 68, 68, 0.3)',
+                            cursor: 'pointer'
+                          }}>
+                          <span>{deletingRef === item.refNo ? 'กำลังลบ...' : '🗑️ ลบ'}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                 </div>
@@ -1253,6 +1338,108 @@ function RepairProposalListInner() {
                     boxShadow: '0 4px 14px rgba(124, 58, 237, 0.4)'
                   }}>
                   {updatingStatusRef === poModalItem.refNo ? 'กำลังบันทึก...' : '✅ ยืนยัน (ออก PO แล้ว)'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Admin Complete / Close Job Modal */}
+        {completeModalItem && (
+          <div
+            onClick={() => !updatingStatusRef && setCompleteModalItem(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(2, 6, 23, 0.78)',
+              backdropFilter: 'blur(4px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 16,
+              zIndex: 1000
+            }}>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: 460,
+                background: 'var(--bg-surface, #111d32)',
+                border: '1.5px solid rgba(45, 212, 191, 0.5)',
+                borderRadius: 14,
+                padding: 22,
+                boxShadow: '0 20px 50px rgba(0,0,0,0.6)',
+                color: 'var(--ink-primary, #eef2ff)'
+              }}>
+              <h3 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 800, color: '#5eead4' }}>
+                🏁 ยืนยันเปลี่ยนอุปกรณ์เสร็จ / ปิดงาน
+              </h3>
+              <p style={{ margin: '0 0 14px', fontSize: 13, color: '#94a3c4' }}>
+                เอกสาร <strong style={{ color: '#fff' }}>{completeModalItem.refNo}</strong> — {completeModalItem.jobTitle}
+              </p>
+
+              <div style={{ marginBottom: 16 }}>
+                <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#cbd5e1', marginBottom: 6 }}>
+                  หมายเหตุการตรวจรับ / ติดตั้ง (ไม่บังคับ)
+                </label>
+                <textarea
+                  rows={3}
+                  value={completionNoteInput}
+                  onChange={(e) => setCompletionNoteInput(e.target.value)}
+                  placeholder="เช่น เปลี่ยนอุปกรณ์และทดสอบใช้งานปกติเรียบร้อยแล้ว..."
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border-strong, #2d3f5e)',
+                    background: 'var(--bg-input, #080e1a)',
+                    color: '#eef2ff',
+                    fontSize: 13.5,
+                    boxSizing: 'border-box',
+                    resize: 'vertical'
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button
+                  type="button"
+                  disabled={!!updatingStatusRef}
+                  onClick={() => setCompleteModalItem(null)}
+                  style={{
+                    padding: '9px 16px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border-strong, #2d3f5e)',
+                    background: 'var(--bg-surface-raised, #172340)',
+                    color: 'var(--ink-secondary, #cbd5e1)',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}>
+                  ยกเลิก
+                </button>
+                <button
+                  type="button"
+                  disabled={!!updatingStatusRef}
+                  onClick={() => handleUpdatePoStatus(
+                    completeModalItem.refNo,
+                    'completed',
+                    completeModalItem.poNumber || '',
+                    completeModalItem.poNote || '',
+                    completionNoteInput
+                  )}
+                  style={{
+                    padding: '9px 18px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: '#0d9488',
+                    color: '#ffffff',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: updatingStatusRef ? 'wait' : 'pointer',
+                    boxShadow: '0 4px 14px rgba(13, 148, 136, 0.4)'
+                  }}>
+                  {updatingStatusRef === completeModalItem.refNo ? 'กำลังบันทึก...' : '🏁 ยืนยันปิดงาน'}
                 </button>
               </div>
             </div>

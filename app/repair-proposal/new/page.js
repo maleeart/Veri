@@ -358,8 +358,12 @@ function RepairProposalFormInner() {
 
   // Step 4 & Status: Justification, Approval Status & Signatures
   const [justification, setJustification] = useState('');
-  const [proposalStatus, setProposalStatus] = useState('pending_approval'); // 'pending_approval' | 'approved' | 'po_issued'
+  const [proposalStatus, setProposalStatus] = useState('pending_approval'); // 'pending_approval' | 'approved' | 'po_issued' | 'completed'
   const [approvalDecision, setApprovalDecision] = useState('pending'); // 'pending' | 'approved' | 'rejected'
+  const [foundDate, setFoundDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [completedAt, setCompletedAt] = useState('');
+  const [completedBy, setCompletedBy] = useState('');
+  const [completionNote, setCompletionNote] = useState('');
   const [poNumber, setPoNumber] = useState('');
   const [poNote, setPoNote] = useState('');
   const [poIssuedAt, setPoIssuedAt] = useState('');
@@ -520,7 +524,7 @@ function RepairProposalFormInner() {
             fetch('/api/repair-proposals/settings', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ pin: '8888', settings: loaded })
+              body: JSON.stringify({ pin: '', settings: loaded })
             }).then(r => r.json()).then(res => {
               if (res.ok) console.log('Auto-synced settings to cloud successfully');
             }).catch(e => console.warn('Auto-sync settings failed:', e));
@@ -592,14 +596,19 @@ function RepairProposalFormInner() {
             }
             if (data.substitutionSpecs) setSubstitutionSpecs(data.substitutionSpecs);
             if (data.justification) setJustification(data.justification);
-            const isPoIssued = data.status === 'po_issued';
+            const isCompleted = data.status === 'completed';
+            const isPoIssued = isCompleted || data.status === 'po_issued';
             const isApproved = isPoIssued || data.status === 'approved' || data.signatures?.approver?.decision === 'approved' || (data.signatures?.approver?.signed && Boolean(data.signatures?.approver?.image));
-            setProposalStatus(isPoIssued ? 'po_issued' : (isApproved ? 'approved' : 'pending_approval'));
+            setProposalStatus(isCompleted ? 'completed' : (isPoIssued ? 'po_issued' : (isApproved ? 'approved' : 'pending_approval')));
             setApprovalDecision(isApproved ? 'approved' : (data.signatures?.approver?.decision || 'pending'));
+            setFoundDate(data.foundDate || data.docDateISO || new Date().toISOString().slice(0, 10));
             setPoNumber(data.poNumber || '');
             setPoNote(data.poNote || '');
             setPoIssuedAt(data.poIssuedAt || '');
             setPoIssuedBy(data.poIssuedBy || '');
+            setCompletedAt(data.completedAt || '');
+            setCompletedBy(data.completedBy || '');
+            setCompletionNote(data.completionNote || '');
             if (data.signatures?.approver?.name) setApproverName(data.signatures.approver.name);
             if (data.signatures?.approver?.role) setApproverRole(data.signatures.approver.role);
             if (isApproved && data.signatures?.approver?.image) {
@@ -931,20 +940,26 @@ function RepairProposalFormInner() {
       return;
     }
     setSaving(true);
-    const isCertified = proposalStatus === 'approved' || proposalStatus === 'po_issued';
+    const isCertified = proposalStatus === 'approved' || proposalStatus === 'po_issued' || proposalStatus === 'completed';
     const payload = {
       refNo: refNo.trim(),
       fmRefNo: (fmRefNo || '').trim(),
       jobTitle: jobTitle.trim(),
       docDate,
       docDateISO: docDateISO || new Date().toISOString().slice(0, 10),
+      foundDate: foundDate || docDateISO || new Date().toISOString().slice(0, 10),
       priority,
       status: proposalStatus,
-      ...(proposalStatus === 'po_issued' ? {
+      ...((proposalStatus === 'po_issued' || proposalStatus === 'completed') ? {
         poNumber: (poNumber || '').trim(),
         poNote: (poNote || '').trim(),
         poIssuedAt: poIssuedAt || new Date().toISOString(),
         poIssuedBy: poIssuedBy || 'Admin'
+      } : {}),
+      ...(proposalStatus === 'completed' ? {
+        completedAt: completedAt || new Date().toISOString(),
+        completedBy: completedBy || 'Admin',
+        completionNote: (completionNote || '').trim()
       } : {}),
       inspector: {
         name: inspectorName,
@@ -985,9 +1000,11 @@ function RepairProposalFormInner() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
-        const statusLabel = proposalStatus === 'po_issued'
-          ? 'ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)'
-          : (proposalStatus === 'approved' ? 'อนุมัติรับรองแล้ว' : 'รอการตรวจสอบและรับรอง');
+        const statusLabel = proposalStatus === 'completed'
+          ? 'เปลี่ยนเสร็จ / ปิดงานแล้ว'
+          : (proposalStatus === 'po_issued'
+            ? 'ดำเนินการเรียบร้อยแล้ว (ออก PO แล้ว)'
+            : (proposalStatus === 'approved' ? 'อนุมัติรับรองแล้ว' : 'รอการตรวจสอบและรับรอง'));
         alert(`บันทึกใบเสนอแจ้งซ่อม ${refNo} ลงระบบออนไลน์เรียบร้อยแล้ว!\n(สถานะ: ${statusLabel})`);
         router.push('/repair-proposal');
       } else {
@@ -1146,15 +1163,7 @@ function RepairProposalFormInner() {
   // Handle Admin PIN Check
   const handlePinSubmit = (e) => {
     e.preventDefault();
-    if (pinInput.trim() === '8888') {
-      setIsAdminAuth(true);
-      setShowPinModal(false);
-      setPinError('');
-      setPinInput('');
-      setShowSettingsModal(true);
-    } else {
-      setPinError('รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
-    }
+      setPinError('กรุณาเข้าสู่ระบบด้วยบัญชี Admin เพื่อจัดการการตั้งค่า');
   };
 
   const openAdminPanel = () => {
@@ -1229,7 +1238,7 @@ function RepairProposalFormInner() {
       const res = await fetch('/api/repair-proposals/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: '8888', settings: customized })
+        body: JSON.stringify({ pin: '', settings: customized })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
@@ -1256,7 +1265,7 @@ function RepairProposalFormInner() {
       const res = await fetch('/api/repair-proposals/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: '8888', settings: adminSettings })
+        body: JSON.stringify({ pin: '', settings: adminSettings })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -2694,7 +2703,7 @@ function RepairProposalFormInner() {
                       <div style={{ fontWeight: 700, color: '#fef08a', marginBottom: 3 }}>
                         🔐 การดำเนินการของผู้ตรวจสอบ (Admin):
                       </div>
-                      <div>• ตรวจสอบความถูกต้องและกดยืนยันลงนามรับรองผ่านเมนู Admin (PIN: 8888)</div>
+                      <div>• ตรวจสอบความถูกต้องและกดยืนยันลงนามรับรองผ่านเมนู Admin</div>
                       <div>• สามารถเลือก/เปลี่ยนผู้ลงนาม, อัปโหลดรูปลายเซ็นต์ หรือวาดสดได้ในระบบ Admin</div>
                       <div>• ลายเซ็นต์และชื่อผู้รับรองจะปรากฏในเอกสารฉบับทางการหลังจากได้รับการยืนยันแล้วเท่านั้น</div>
                     </div>
@@ -2970,25 +2979,39 @@ function RepairProposalFormInner() {
                       </div>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={openAdminPanel}
-                    style={{
-                      background: '#f59e0b',
-                      border: 'none',
-                      color: '#0f172a',
-                      fontWeight: 800,
-                      fontSize: 12.5,
-                      padding: '8px 16px',
-                      borderRadius: 6,
-                      cursor: 'pointer',
-                      boxShadow: '0 2px 8px rgba(245, 158, 11, 0.4)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6
+                  {canAdminAct ? (
+                    <button
+                      type="button"
+                      onClick={openAdminPanel}
+                      style={{
+                        background: '#f59e0b',
+                        border: 'none',
+                        color: '#0f172a',
+                        fontWeight: 800,
+                        fontSize: 12.5,
+                        padding: '8px 16px',
+                        borderRadius: 6,
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 8px rgba(245, 158, 11, 0.4)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6
+                      }}>
+                      <span>🛡️</span> ตรวจสอบและลงนามรับรอง (Admin)
+                    </button>
+                  ) : (
+                    <span style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: '#fde68a',
+                      background: 'rgba(245, 158, 11, 0.14)',
+                      border: '1px solid rgba(245, 158, 11, 0.35)',
+                      padding: '6px 12px',
+                      borderRadius: 999
                     }}>
-                    <span>🛡️</span> ตรวจสอบและลงนามรับรอง (Admin)
-                  </button>
+                      🔒 รอแอดมิน (Admin) ลงนามยืนยัน
+                    </span>
+                  )}
                 </div>
               ) : (
                 <div style={{
@@ -4266,7 +4289,7 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
             status: isIssuePo ? 'po_issued' : 'approved',
             poNumber: extra.poNumber || '',
             poNote: extra.poNote || '',
-            pin: '8888',
+            pin: '',
             approverProfile: approverObj
           })
         });
@@ -4474,7 +4497,7 @@ function AdminSettingsModal({ settings, currentProposal, onCertifyCurrent, onClo
       const res = await fetch('/api/repair-proposals/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: '8888', settings: form })
+        body: JSON.stringify({ pin: '', settings: form })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
