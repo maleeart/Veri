@@ -1,10 +1,12 @@
 {
   "refNo": "REP-2569-018",
   "fmRefNo": "6305",
-  "jobTitle": "เปลี่ยนแบตเตอรี่ tablet ควบคุมระบบเนื่องจากบวมเสื่อมสภาพ",
+  "jobTitle": "เปลี่ยนแบตเตอรี่ tablet ควบคุมระบบเนื่องจากบวมเสื่อมสภาพ [TP025-69]",
   "docDate": "18 ธันวาคม 2569",
   "docDateISO": "2026-12-18",
+  "foundDate": "2026-12-18",
   "priority": "high",
+  "status": "approved",
   "inspector": {
     "name": "Varodom",
     "role": "ช่างไฟฟ้า",
@@ -60,9 +62,7 @@
       "role": "วศ.4 หบท-ธ.",
       "signed": true,
       "decision": "approved",
-      "image": "/assets/shared/signature-approver.png",
-      "approvedAt": "2026-12-18T02:37:51.852Z"
+      "image": "/assets/shared/signature-approver.png"
     }
-  },
-  "status": "approved"
+  }
 }
