@@ -6,213 +6,214 @@
       "inspectionDate": "2026-11-02",
       "building": "ท.0019",
       "floor": "4",
-      "inspector": "",
-      "model": "",
-      "serial": "",
-      "mfg": "",
-      "lotYear": ""
+      "inspector": "ธนวิชญ์",
+      "model": "SG209CD3",
+      "serial": "68106780",
+      "mfg": "sunny ",
+      "lotYear": "2024-03"
     },
     "devices": [
       {
         "id": "4/1",
         "location": "โถงลิฟท์",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/2",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/3",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/4",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/5",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/6",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/7",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/8",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/9",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/10",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/11",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/12",
         "location": "สำนักงาน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/13",
         "location": "ห้องน้ำ หญิง",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/14",
         "location": "ห้องน้ำ ชาย",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/15",
         "location": "ห้องไฟฟ้า",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/16",
         "location": "หน้าห้องน้ำ",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/17",
         "location": "เลขา",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/18",
         "location": "เลขา",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/19",
         "location": "เลขา",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/20",
         "location": "ห้องฝ่าย อบย.",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/21",
         "location": "ห้องประชุม",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/22",
         "location": "ทางเดิน",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/23",
         "location": "ห้องประชุม",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/24",
         "location": "ห้องประชุม",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       },
       {
         "id": "4/25",
         "location": "บรรไดกลาง",
-        "lightCondition": "",
-        "statusLight": "",
-        "testResult": "",
+        "lightCondition": "pass",
+        "statusLight": "normal",
+        "testResult": "on",
         "remarks": ""
       }
-    ]
+    ],
+    "editReason": "ตรวจเช็คใหม่"
   }
 }
