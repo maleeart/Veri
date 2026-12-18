@@ -5,7 +5,6 @@
   "docDate": "18 ธันวาคม 2569",
   "docDateISO": "2026-12-18",
   "priority": "high",
-  "status": "pending_approval",
   "inspector": {
     "name": "Varodom",
     "role": "ช่างไฟฟ้า",
@@ -59,9 +58,11 @@
     "approver": {
       "name": "นายตวงเพชร ชัยยานนท์",
       "role": "วศ.4 หบท-ธ.",
-      "signed": false,
-      "decision": "pending",
-      "image": null
+      "signed": true,
+      "decision": "approved",
+      "image": "/assets/shared/signature-approver.png",
+      "approvedAt": "2026-12-18T02:37:51.852Z"
     }
-  }
+  },
+  "status": "approved"
 }
