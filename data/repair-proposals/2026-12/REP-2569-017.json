@@ -4,9 +4,7 @@
   "jobTitle": "จัดหา-ถอด(ปลดระบบ)-ติดตั้งระบบไฟฟ้า [TP026-69]",
   "docDate": "14 ธันวาคม 2569",
   "docDateISO": "2026-12-14",
-  "foundDate": "2026-12-14",
   "priority": "high",
-  "status": "pending_approval",
   "inspector": {
     "name": "Varodom",
     "role": "ช่างไฟฟ้า",
@@ -75,9 +73,11 @@
     "approver": {
       "name": "นายตวงเพชร ชัยยานนท์",
       "role": "วศ.4 หบท-ธ.",
-      "signed": false,
-      "decision": "pending",
-      "image": null
+      "signed": true,
+      "decision": "approved",
+      "image": "/assets/shared/signature-approver.png",
+      "approvedAt": "2026-12-18T03:37:18.017Z"
     }
-  }
+  },
+  "status": "approved"
 }
