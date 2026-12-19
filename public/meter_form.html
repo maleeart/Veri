@@ -179,7 +179,8 @@
       <span>ระบุสัปดาห์อื่น</span>
       <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="handleCsvUpload(event)">
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleMeterOcrFile(event)">
-      <button class="help-btn" id="btnExportUsage" onclick="exportWeeklyUsageExcel(event)" title="Export ตารางการใช้ไฟฟ้า (สัปดาห์ปัจจุบัน − สัปดาห์ก่อนหน้า)" style="margin-left:auto">📊</button>
+      <button class="help-btn" id="btnExportUsage" onclick="exportWeeklyUsageExcel(event)" title="Export รายสัปดาห์ (สัปดาห์ปัจจุบัน − สัปดาห์ก่อนหน้า)" style="margin-left:auto">📊</button>
+      <button class="help-btn" id="btnExportMonthly" onclick="exportMonthlyUsageExcel(event)" title="Export รายเดือน (รวมทุกสัปดาห์ในเดือน เหมือนไฟล์ต้นฉบับ)" style="margin-left:0">📅</button>
       <button class="help-btn" onclick="triggerCsvUpload(event)" title="อัปโหลดไฟล์ CSV (สัปดาห์ใหม่)" style="margin-left:0">📤</button>
       <button class="help-btn" onclick="openHelp(event)" title="วิธีใช้งาน" style="margin-left:0">?</button>
     </div>
@@ -1242,6 +1243,54 @@ async function exportWeeklyUsageExcel(e) {
     showToast('❌ Export ไม่สำเร็จ: ' + (err?.message || err), 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '📊'; }
+  }
+}
+
+function _weekToFridayYM(w) {
+  const m = /^(\d{4})-W(\d{2})$/.exec(String(w || ''));
+  if (!m) return '';
+  const y = parseInt(m[1], 10), wn = parseInt(m[2], 10);
+  const simple = new Date(Date.UTC(y, 0, 1 + (wn - 1) * 7));
+  const dow = simple.getUTCDay();
+  const mon = new Date(simple);
+  mon.setUTCDate(dow <= 4 ? simple.getUTCDate() - dow + 1 : simple.getUTCDate() + 8 - dow);
+  const fri = new Date(mon);
+  fri.setUTCDate(mon.getUTCDate() + 4);
+  return `${fri.getUTCFullYear()}-${String(fri.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+async function exportMonthlyUsageExcel(e) {
+  if (e) e.stopPropagation();
+  const targetWeek = weekId || document.getElementById('weekInput')?.value?.trim() || getCurrentWeekId();
+  const defaultYM = _weekToFridayYM(targetWeek) || new Date().toISOString().slice(0, 7);
+  const ym = prompt('ระบุเดือนที่ต้องการ Export (รูปแบบ YYYY-MM เช่น 2026-12):', defaultYM);
+  if (!ym || !/^\d{4}-\d{2}$/.test(ym.trim())) {
+    if (ym !== null) showToast('รูปแบบเดือนไม่ถูกต้อง (ตัวอย่าง 2026-12)', 'error');
+    return;
+  }
+  const cleanYM = ym.trim();
+  const btn = document.getElementById('btnExportMonthly');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+  try {
+    const apiRes = await fetch(`/api/export-building-meter-usage?month=${encodeURIComponent(cleanYM)}`).catch(() => null);
+    if (apiRes && apiRes.ok) {
+      const blob = await apiRes.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ตารางการใช้ไฟฟ้า_เดือน_${cleanYM}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`📅 Export ตารางการใช้ไฟฟ้ารายเดือน (${cleanYM}) สำเร็จ`, 'success');
+      return;
+    }
+    showToast('❌ ไม่พบข้อมูลมิเตอร์ของเดือน ' + cleanYM, 'error');
+  } catch (err) {
+    showToast('❌ Export รายเดือนไม่สำเร็จ: ' + (err?.message || err), 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '📅'; }
   }
 }
 

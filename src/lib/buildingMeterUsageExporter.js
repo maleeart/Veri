@@ -415,4 +415,360 @@ async function generateBuildingMeterUsageWorkbook({ currentWeek, prevWeek, curre
   return wb.xlsx.writeBuffer();
 }
 
-module.exports = { generateBuildingMeterUsageWorkbook };
+// ── Monthly Multi-Week Usage Workbook (matches original ตารางการใช้ไฟฟ้า.xlsx 100%) ──
+const TH_MONTHS_FULL = [
+  'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+  'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
+];
+
+function colLetter(n) {
+  let s = '';
+  while (n > 0) {
+    const r = (n - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+function buildMonthlyNumberedSheet(wb, sheetName, title, rowsConfig, weekCols) {
+  const ws = wb.addWorksheet(sheetName);
+  setupPortraitA4(ws);
+  const nWeeks = weekCols.length;
+  const totalCols = 2 + nWeeks + 2; // ลำดับ, อาคาร, W1..Wn, รวม, หมายเหตุ
+  ws.columns = [
+    { width: 8 },
+    { width: 44 },
+    ...Array.from({ length: nWeeks }, () => ({ width: 13 })),
+    { width: 14 },
+    { width: 18 },
+  ];
+
+  const r1 = ws.addRow([title]);
+  ws.mergeCells(r1.number, 1, r1.number, totalCols);
+  styleCell(r1.getCell(1), { font: { name: FONT_NAME, size: 17, bold: true, color: { argb: 'FFFFFFFF' } }, fill: FILL_TITLE });
+  r1.height = 30;
+
+  const r2Vals = ['ลำดับ', 'อาคาร', 'วันที่จดเลขมิเตอร์', ...Array.from({ length: Math.max(0, nWeeks - 1) }, () => ''), 'รวม', 'หมายเหตุ'];
+  const r2 = ws.addRow(r2Vals);
+  r2.height = 24;
+  if (nWeeks > 1) ws.mergeCells(r2.number, 3, r2.number, 2 + nWeeks);
+
+  const r3Vals = ['', '', ...weekCols.map((wc) => wc.headerLabel), '', ''];
+  const r3 = ws.addRow(r3Vals);
+  r3.height = 28;
+  ws.mergeCells(r2.number, 1, r3.number, 1);
+  ws.mergeCells(r2.number, 2, r3.number, 2);
+  ws.mergeCells(r2.number, 3 + nWeeks, r3.number, 3 + nWeeks);
+  ws.mergeCells(r2.number, 4 + nWeeks, r3.number, 4 + nWeeks);
+
+  for (let col = 1; col <= totalCols; col++) {
+    styleCell(ws.getCell(r2.number, col), { font: { name: FONT_NAME, size: 13, bold: true }, fill: FILL_HDR });
+    styleCell(ws.getCell(r3.number, col), { font: { name: FONT_NAME, size: 12.5, bold: true }, fill: FILL_HDR });
+  }
+
+  const firstDataRow = ws.rowCount + 1;
+  const sumColIdx = 3 + nWeeks;
+  const noteColIdx = 4 + nWeeks;
+  const firstWCol = colLetter(3);
+  const lastWCol = colLetter(2 + nWeeks);
+
+  for (const cfg of rowsConfig) {
+    const usages = weekCols.map((wc) => {
+      const c = wc.currMap.byId[cfg.meterId]?.kwh ?? null;
+      const p = wc.prevMap.byId[cfg.meterId]?.kwh ?? null;
+      return (c !== null && p !== null) ? Math.round((c - p) * 100) / 100 : null;
+    });
+    const lastNote = [...weekCols].reverse().map((wc) => wc.currMap.byId[cfg.meterId]?.note).find(Boolean) || '';
+    const sumNum = usages.reduce((a, b) => (typeof b === 'number' ? a + b : a), 0);
+    const hasAny = usages.some((v) => typeof v === 'number');
+
+    const row = ws.addRow([cfg.no, cfg.label, ...usages, null, lastNote]);
+    row.height = 23;
+    const r = row.number;
+    if (hasAny && nWeeks > 0) {
+      ws.getCell(r, sumColIdx).value = { formula: `SUM(${firstWCol}${r}:${lastWCol}${r})`, result: Math.round(sumNum * 100) / 100 };
+    }
+    styleCell(ws.getCell(r, 1), { align: 'center' });
+    styleCell(ws.getCell(r, 2), { align: 'left' });
+    for (let i = 0; i < nWeeks; i++) {
+      styleCell(ws.getCell(r, 3 + i), { align: 'right', numFmt: '#,##0.00' });
+    }
+    styleCell(ws.getCell(r, sumColIdx), {
+      font: { name: FONT_NAME, size: 14, bold: true },
+      fill: hasAny ? FILL_USAGE : null,
+      align: 'right',
+      numFmt: '#,##0.00',
+    });
+    styleCell(ws.getCell(r, noteColIdx), { font: { name: FONT_NAME, size: 13, color: { argb: 'FF475569' } }, align: 'left' });
+  }
+
+  const lastDataRow = ws.rowCount;
+  const rSum = ws.addRow(['', 'รวม', ...Array.from({ length: nWeeks + 2 }, () => null)]);
+  rSum.height = 26;
+  const sr = rSum.number;
+  for (let i = 0; i <= nWeeks; i++) {
+    const cIdx = 3 + i;
+    const cl = colLetter(cIdx);
+    ws.getCell(sr, cIdx).value = { formula: `SUM(${cl}${firstDataRow}:${cl}${lastDataRow})` };
+  }
+  for (let col = 1; col <= totalCols; col++) {
+    styleCell(ws.getCell(sr, col), {
+      font: { name: FONT_NAME, size: 14, bold: true },
+      fill: FILL_SUM,
+      align: col === 2 ? 'center' : (col >= 3 && col <= sumColIdx) ? 'right' : 'center',
+      numFmt: (col >= 3 && col <= sumColIdx) ? '#,##0.00' : null,
+    });
+  }
+}
+
+function buildMonthlyFloorSheet(wb, sheetName, title, col1Header, rowsConfig, weekCols) {
+  const ws = wb.addWorksheet(sheetName);
+  setupPortraitA4(ws);
+  const nWeeks = weekCols.length;
+  const totalCols = 1 + nWeeks + 2; // ชั้น, W1..Wn, รวม, หมายเหตุ
+  ws.columns = [
+    { width: 32 },
+    ...Array.from({ length: nWeeks }, () => ({ width: 13 })),
+    { width: 14 },
+    { width: 18 },
+  ];
+
+  const r1 = ws.addRow([title]);
+  ws.mergeCells(r1.number, 1, r1.number, totalCols);
+  styleCell(r1.getCell(1), { font: { name: FONT_NAME, size: 17, bold: true, color: { argb: 'FFFFFFFF' } }, fill: FILL_TITLE });
+  r1.height = 30;
+
+  const r2 = ws.addRow([col1Header, 'วันที่จดเลขมิเตอร์', ...Array.from({ length: Math.max(0, nWeeks - 1) }, () => ''), 'รวม', 'หมายเหตุ']);
+  r2.height = 24;
+  if (nWeeks > 1) ws.mergeCells(r2.number, 2, r2.number, 1 + nWeeks);
+
+  const r3 = ws.addRow(['', ...weekCols.map((wc) => wc.headerLabel), '', '']);
+  r3.height = 28;
+  ws.mergeCells(r2.number, 1, r3.number, 1);
+  ws.mergeCells(r2.number, 2 + nWeeks, r3.number, 2 + nWeeks);
+  ws.mergeCells(r2.number, 3 + nWeeks, r3.number, 3 + nWeeks);
+
+  for (let col = 1; col <= totalCols; col++) {
+    styleCell(ws.getCell(r2.number, col), { font: { name: FONT_NAME, size: 13, bold: true }, fill: FILL_HDR });
+    styleCell(ws.getCell(r3.number, col), { font: { name: FONT_NAME, size: 12.5, bold: true }, fill: FILL_HDR });
+  }
+
+  const subStartRow = ws.rowCount + 2;
+  const sumColIdx = 2 + nWeeks;
+  const noteColIdx = 3 + nWeeks;
+  const firstWCol = colLetter(2);
+  const lastWCol = colLetter(1 + nWeeks);
+
+  for (const cfg of rowsConfig) {
+    const usages = weekCols.map((wc) => {
+      const c = wc.currMap.byId[cfg.meterId]?.kwh ?? null;
+      const p = wc.prevMap.byId[cfg.meterId]?.kwh ?? null;
+      return (c !== null && p !== null) ? Math.round((c - p) * 100) / 100 : null;
+    });
+    const lastNote = [...weekCols].reverse().map((wc) => wc.currMap.byId[cfg.meterId]?.note).find(Boolean) || '';
+    const sumNum = usages.reduce((a, b) => (typeof b === 'number' ? a + b : a), 0);
+    const hasAny = usages.some((v) => typeof v === 'number');
+
+    const row = ws.addRow([cfg.label, ...usages, null, lastNote]);
+    row.height = 23;
+    const r = row.number;
+    if (hasAny && nWeeks > 0) {
+      ws.getCell(r, sumColIdx).value = { formula: `SUM(${firstWCol}${r}:${lastWCol}${r})`, result: Math.round(sumNum * 100) / 100 };
+    }
+    styleCell(ws.getCell(r, 1), { font: { name: FONT_NAME, size: 14, bold: !!cfg.isMain }, fill: cfg.isMain ? FILL_GROUP : null, align: 'left' });
+    for (let i = 0; i < nWeeks; i++) {
+      styleCell(ws.getCell(r, 2 + i), { align: 'right', numFmt: '#,##0.00' });
+    }
+    styleCell(ws.getCell(r, sumColIdx), {
+      font: { name: FONT_NAME, size: 14, bold: true },
+      fill: hasAny ? FILL_USAGE : null,
+      align: 'right',
+      numFmt: '#,##0.00',
+    });
+    styleCell(ws.getCell(r, noteColIdx), { font: { name: FONT_NAME, size: 13, color: { argb: 'FF475569' } }, align: 'left' });
+  }
+
+  const lastDataRow = ws.rowCount;
+  const rSum = ws.addRow(['รวม', ...Array.from({ length: nWeeks + 2 }, () => null)]);
+  rSum.height = 26;
+  const sr = rSum.number;
+  if (lastDataRow >= subStartRow) {
+    for (let i = 0; i <= nWeeks; i++) {
+      const cIdx = 2 + i;
+      const cl = colLetter(cIdx);
+      ws.getCell(sr, cIdx).value = { formula: `SUM(${cl}${subStartRow}:${cl}${lastDataRow})` };
+    }
+  }
+  for (let col = 1; col <= totalCols; col++) {
+    styleCell(ws.getCell(sr, col), {
+      font: { name: FONT_NAME, size: 14, bold: true },
+      fill: FILL_SUM,
+      align: col === 1 ? 'center' : (col >= 2 && col <= sumColIdx) ? 'right' : 'center',
+      numFmt: (col >= 2 && col <= sumColIdx) ? '#,##0.00' : null,
+    });
+  }
+}
+
+function buildMonthlyShopsSheet(wb, title, weekCols) {
+  const ws = wb.addWorksheet('ร้านค้า');
+  setupPortraitA4(ws);
+  const nWeeks = weekCols.length;
+  const totalCols = 3 + nWeeks + 2; // ลำดับ, ร้านค้า, เลขมิเตอร์, W1..Wn, รวม, หมายเหตุ
+  ws.columns = [
+    { width: 7 },
+    { width: 22 },
+    { width: 17 },
+    ...Array.from({ length: nWeeks }, () => ({ width: 12 })),
+    { width: 13 },
+    { width: 16 },
+  ];
+
+  const r1 = ws.addRow([title]);
+  ws.mergeCells(r1.number, 1, r1.number, totalCols);
+  styleCell(r1.getCell(1), { font: { name: FONT_NAME, size: 17, bold: true, color: { argb: 'FFFFFFFF' } }, fill: FILL_TITLE });
+  r1.height = 30;
+
+  const r2 = ws.addRow(['ลำดับ', 'ร้านค้า', 'เลขมิเตอร์', 'วันที่จดเลขมิเตอร์', ...Array.from({ length: Math.max(0, nWeeks - 1) }, () => ''), 'รวม', 'หมายเหตุ']);
+  r2.height = 24;
+  if (nWeeks > 1) ws.mergeCells(r2.number, 4, r2.number, 3 + nWeeks);
+
+  const r3 = ws.addRow(['', '', '', ...weekCols.map((wc) => wc.headerLabel), '', '']);
+  r3.height = 28;
+  ws.mergeCells(r2.number, 1, r3.number, 1);
+  ws.mergeCells(r2.number, 2, r3.number, 2);
+  ws.mergeCells(r2.number, 3, r3.number, 3);
+  ws.mergeCells(r2.number, 4 + nWeeks, r3.number, 4 + nWeeks);
+  ws.mergeCells(r2.number, 5 + nWeeks, r3.number, 5 + nWeeks);
+
+  for (let col = 1; col <= totalCols; col++) {
+    styleCell(ws.getCell(r2.number, col), { font: { name: FONT_NAME, size: 13, bold: true }, fill: FILL_HDR });
+    styleCell(ws.getCell(r3.number, col), { font: { name: FONT_NAME, size: 12.5, bold: true }, fill: FILL_HDR });
+  }
+
+  const sumColIdx = 4 + nWeeks;
+  const noteColIdx = 5 + nWeeks;
+  const firstWCol = colLetter(4);
+  const lastWCol = colLetter(3 + nWeeks);
+  const groupSumRows = [];
+
+  for (const grp of SHEET_SHOPS) {
+    const gRow = ws.addRow([grp.group]);
+    ws.mergeCells(gRow.number, 1, gRow.number, totalCols);
+    styleCell(gRow.getCell(1), { font: { name: FONT_NAME, size: 14, bold: true }, fill: FILL_GROUP, align: 'left' });
+    for (let col = 2; col <= totalCols; col++) ws.getCell(gRow.number, col).border = BORDER;
+    gRow.height = 24;
+
+    const startR = ws.rowCount + 1;
+    for (const it of grp.items) {
+      const usages = weekCols.map((wc) => {
+        const c = wc.currMap.byId[it.meterId]?.kwh ?? null;
+        const p = wc.prevMap.byId[it.meterId]?.kwh ?? null;
+        return (c !== null && p !== null) ? Math.round((c - p) * 100) / 100 : null;
+      });
+      const lastNote = [...weekCols].reverse().map((wc) => wc.currMap.byId[it.meterId]?.note).find(Boolean) || '';
+      const sumNum = usages.reduce((a, b) => (typeof b === 'number' ? a + b : a), 0);
+      const hasAny = usages.some((v) => typeof v === 'number');
+
+      const row = ws.addRow([it.no, it.label, it.serial, ...usages, null, lastNote]);
+      row.height = 23;
+      const r = row.number;
+      if (hasAny && nWeeks > 0) {
+        ws.getCell(r, sumColIdx).value = { formula: `SUM(${firstWCol}${r}:${lastWCol}${r})`, result: Math.round(sumNum * 100) / 100 };
+      }
+      styleCell(ws.getCell(r, 1), { align: 'center' });
+      styleCell(ws.getCell(r, 2), { align: 'left' });
+      styleCell(ws.getCell(r, 3), { align: 'center' });
+      for (let i = 0; i < nWeeks; i++) {
+        styleCell(ws.getCell(r, 4 + i), { align: 'right', numFmt: '#,##0.00' });
+      }
+      styleCell(ws.getCell(r, sumColIdx), {
+        font: { name: FONT_NAME, size: 14, bold: true },
+        fill: hasAny ? FILL_USAGE : null,
+        align: 'right',
+        numFmt: '#,##0.00',
+      });
+      styleCell(ws.getCell(r, noteColIdx), { font: { name: FONT_NAME, size: 13, color: { argb: 'FF475569' } }, align: 'left' });
+    }
+    const endR = ws.rowCount;
+    const sRow = ws.addRow(['รวม', '', '', ...Array.from({ length: nWeeks + 2 }, () => null)]);
+    ws.mergeCells(sRow.number, 1, sRow.number, 3);
+    sRow.height = 24;
+    for (let i = 0; i <= nWeeks; i++) {
+      const cIdx = 4 + i;
+      const cl = colLetter(cIdx);
+      ws.getCell(sRow.number, cIdx).value = { formula: `SUM(${cl}${startR}:${cl}${endR})` };
+    }
+    groupSumRows.push(sRow.number);
+    for (let col = 1; col <= totalCols; col++) {
+      styleCell(ws.getCell(sRow.number, col), {
+        font: { name: FONT_NAME, size: 14, bold: true },
+        fill: FILL_HDR,
+        align: (col >= 4 && col <= sumColIdx) ? 'right' : 'center',
+        numFmt: (col >= 4 && col <= sumColIdx) ? '#,##0.00' : null,
+      });
+    }
+  }
+
+  const grandRow = ws.addRow(['ยอดรวม', '', '', ...Array.from({ length: nWeeks + 2 }, () => null)]);
+  ws.mergeCells(grandRow.number, 1, grandRow.number, 3);
+  grandRow.height = 28;
+  for (let i = 0; i <= nWeeks; i++) {
+    const cIdx = 4 + i;
+    const cl = colLetter(cIdx);
+    ws.getCell(grandRow.number, cIdx).value = { formula: groupSumRows.map((rn) => `${cl}${rn}`).join('+') };
+  }
+  for (let col = 1; col <= totalCols; col++) {
+    styleCell(ws.getCell(grandRow.number, col), {
+      font: { name: FONT_NAME, size: 15, bold: true },
+      fill: FILL_SUM,
+      align: (col >= 4 && col <= sumColIdx) ? 'right' : 'center',
+      numFmt: (col >= 4 && col <= sumColIdx) ? '#,##0.00' : null,
+    });
+  }
+}
+
+/**
+ * Generate Monthly 5-sheet Excel matching Maintenance Ready/ตารางการใช้ไฟฟ้า.xlsx
+ * @param {object} params
+ * @param {string} params.yearMonth - "YYYY-MM"
+ * @param {Array<{week: string, csvOrRows: string|Array}>} params.monthWeeks - ordered oldest -> newest
+ * @param {{week: string, csvOrRows: string|Array}|null} params.baselineWeek - week right before monthWeeks[0]
+ */
+async function generateMonthlyBuildingMeterUsageWorkbook({ yearMonth, monthWeeks = [], baselineWeek = null }) {
+  const [yStr, mStr] = String(yearMonth || '').split('-');
+  const adYear = parseInt(yStr, 10) || new Date().getFullYear();
+  const mIdx = (parseInt(mStr, 10) || 1) - 1;
+  const beYear = adYear + 543;
+  const monthLabel = `${TH_MONTHS_FULL[mIdx] || mStr} ${beYear}`;
+
+  const parsedBaseline = baselineWeek ? parseWeekMap(baselineWeek.csvOrRows) : { byId: {}, dateLabel: '' };
+  const parsedMonths = monthWeeks.map((w) => ({ week: w.week, map: parseWeekMap(w.csvOrRows) }));
+
+  const weekCols = parsedMonths.map((item, idx) => {
+    const prevMap = idx === 0 ? parsedBaseline : parsedMonths[idx - 1].map;
+    const shortDate = item.map.dateLabel
+      ? item.map.dateLabel.replace(/(\d{4})$/, (y) => y.slice(-2))
+      : item.week;
+    return {
+      week: item.week,
+      headerLabel: `${shortDate}\n(${item.week})`,
+      currMap: item.map,
+      prevMap,
+    };
+  });
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Veri / SNAP Energy Dashboard';
+  wb.created = new Date();
+
+  buildMonthlyNumberedSheet(wb, 'ชธธ.', `ตารางการใช้ไฟฟ้า ประจำเดือน ${monthLabel}`, SHEET_CHTT, weekCols);
+  buildMonthlyFloorSheet(wb, 'ท.0019', `ตารางการใช้ไฟฟ้าอาคาร ท.0019 ธุรกิจบำรุงรักษา — ${monthLabel}`, 'ชั้น', SHEET_T0019, weekCols);
+  buildMonthlyFloorSheet(wb, 'ท.0020', `ตารางการใช้ไฟฟ้าอาคาร ท.0020 ศูนย์รับรองสมรรถนะฯ — ${monthLabel}`, 'อาคาร', SHEET_T0020, weekCols);
+  buildMonthlyNumberedSheet(wb, 'ขนส่ง', `ตารางการใช้ไฟฟ้า กลุ่มอาคารขนส่งและอื่นๆ — ${monthLabel}`, SHEET_TRANSPORT, weekCols);
+  buildMonthlyShopsSheet(wb, `สรุปการใช้กระแสไฟฟ้าร้านค้า ประจำเดือน ${monthLabel}`, weekCols);
+
+  return wb.xlsx.writeBuffer();
+}
+
+module.exports = { generateBuildingMeterUsageWorkbook, generateMonthlyBuildingMeterUsageWorkbook };

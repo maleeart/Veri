@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import { generateBuildingMeterUsageWorkbook } from '../../../src/lib/buildingMeterUsageExporter';
+import {
+  generateBuildingMeterUsageWorkbook,
+  generateMonthlyBuildingMeterUsageWorkbook,
+} from '../../../src/lib/buildingMeterUsageExporter';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -42,9 +45,23 @@ function guessPrevWeek(week) {
   return `${y - 1}-W52`;
 }
 
-function makeExcelResponse(buffer, week) {
-  const fname = `ตารางการใช้ไฟฟ้า_${week}.xlsx`;
-  const ascii = `Electricity_Usage_${week}.xlsx`;
+function weekToFridayYearMonth(week) {
+  const m = /^(\d{4})-W(\d{2})$/.exec(String(week || ''));
+  if (!m) return '';
+  const y = parseInt(m[1], 10);
+  const w = parseInt(m[2], 10);
+  const simple = new Date(Date.UTC(y, 0, 1 + (w - 1) * 7));
+  const dow = simple.getUTCDay();
+  const monday = new Date(simple);
+  monday.setUTCDate(dow <= 4 ? simple.getUTCDate() - dow + 1 : simple.getUTCDate() + 8 - dow);
+  const friday = new Date(monday);
+  friday.setUTCDate(monday.getUTCDate() + 4);
+  return `${friday.getUTCFullYear()}-${String(friday.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+function makeExcelResponse(buffer, label, isMonthly = false) {
+  const fname = isMonthly ? `ตารางการใช้ไฟฟ้า_เดือน_${label}.xlsx` : `ตารางการใช้ไฟฟ้า_${label}.xlsx`;
+  const ascii = isMonthly ? `Electricity_Usage_Monthly_${label}.xlsx` : `Electricity_Usage_${label}.xlsx`;
   return new NextResponse(buffer, {
     status: 200,
     headers: {
@@ -55,13 +72,43 @@ function makeExcelResponse(buffer, week) {
   });
 }
 
-// GET /api/export-building-meter-usage?week=2026-W51
+// GET /api/export-building-meter-usage?week=2026-W51 OR ?month=2026-12
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
+    const month = searchParams.get('month');
     const week = searchParams.get('week');
+
+    // ── Mode 1: รายเดือน (รวมทุกสัปดาห์ในเดือน เหมือนไฟล์ ตารางการใช้ไฟฟ้า.xlsx) ──
+    if (month) {
+      if (!/^\d{4}-\d{2}$/.test(month)) {
+        return NextResponse.json({ error: 'ต้องระบุ month เช่น 2026-12' }, { status: 400 });
+      }
+      const allWeeksDesc = await listAvailableWeeks();
+      const allWeeksAsc = [...allWeeksDesc].reverse();
+      const targetWeeks = allWeeksAsc.filter((w) => weekToFridayYearMonth(w) === month);
+      if (targetWeeks.length === 0) {
+        return NextResponse.json({ error: `ไม่พบข้อมูลมิเตอร์ในเดือน ${month}` }, { status: 404 });
+      }
+      const firstIdx = allWeeksAsc.indexOf(targetWeeks[0]);
+      const baseWeekId = firstIdx > 0 ? allWeeksAsc[firstIdx - 1] : guessPrevWeek(targetWeeks[0]);
+
+      const [baseCsv, ...monthCsvs] = await Promise.all([
+        fetchWeekCsv(baseWeekId),
+        ...targetWeeks.map((w) => fetchWeekCsv(w)),
+      ]);
+
+      const buffer = await generateMonthlyBuildingMeterUsageWorkbook({
+        yearMonth: month,
+        monthWeeks: targetWeeks.map((w, i) => ({ week: w, csvOrRows: monthCsvs[i] })),
+        baselineWeek: baseCsv ? { week: baseWeekId, csvOrRows: baseCsv } : null,
+      });
+      return makeExcelResponse(buffer, month, true);
+    }
+
+    // ── Mode 2: รายสัปดาห์ (สัปดาห์ปัจจุบัน − สัปดาห์ก่อนหน้า) ──
     if (!/^\d{4}-W\d{2}$/.test(week || '')) {
-      return NextResponse.json({ error: 'ต้องระบุ week เช่น 2026-W51' }, { status: 400 });
+      return NextResponse.json({ error: 'ต้องระบุ week เช่น 2026-W51 หรือ month เช่น 2026-12' }, { status: 400 });
     }
 
     const weeks = await listAvailableWeeks();
@@ -79,7 +126,7 @@ export async function GET(request) {
       currentCsvOrRows: currCsv,
       prevCsvOrRows: prevCsv,
     });
-    return makeExcelResponse(buffer, week);
+    return makeExcelResponse(buffer, week, false);
   } catch (err) {
     console.error('export-building-meter-usage GET error:', err);
     return NextResponse.json({ error: String(err?.message || err) }, { status: 500 });
