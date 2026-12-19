@@ -535,7 +535,7 @@ export function buildMonthlyPmWorkOrders(plan, year, month, veriBaseUrl = '') {
       title,
       location,
       description: descriptionLines.join('\n'),
-      requesterName: 'นายตวงเพชร ชัยยานนท์',
+      requesterName: 'ระบบแผน PM ประจำปี (Veri)',
       requesterDepartment: 'หบท-ธ. กบห-ธ.',
       requestDateISO,
       useDateISO,
