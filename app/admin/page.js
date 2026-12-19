@@ -252,6 +252,12 @@ function AdminInner() {
     }
   }, [searchParams]);
 
+  useEffect(() => {
+    if (status !== 'loading' && !isAdmin) {
+      router.replace('/');
+    }
+  }, [status, isAdmin, router]);
+
   const setRole = async (targetEmail, role) => {
     if (!targetEmail) return;
     setBusy(true); setErr('');
@@ -449,33 +455,7 @@ function AdminInner() {
     },
   ];
 
-  const pendingCount = SIMPLE_ROWS.filter(r => r.done === false).length
-  useEffect(() => {
-    if (status !== 'loading' && !isAdmin) {
-      router.replace('/');
-    }
-  }, [status, isAdmin, router]);
-
-  if (status === 'loading') {
-    return (
-      <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink-muted)' }}>
-        กำลังโหลด...
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
-        <span style={{ fontSize: 44 }}>🔒</span>
-        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--ink-primary)' }}>เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น</h2>
-        <p style={{ color: 'var(--ink-muted)', fontSize: 13, margin: 0 }}>คุณไม่มีสิทธิ์เข้าถึงหน้านี้ กำลังพากลับหน้าแรก...</p>
-        <button onClick={() => router.replace('/')} style={{ marginTop: 8, padding: '8px 16px', borderRadius: 10, border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
-          กลับหน้าแรก
-        </button>
-      </div>
-    );
-  }
+  const pendingCount = SIMPLE_ROWS.filter(r => r.done === false).length;
 
   return (
     <div className="sn-shell">
@@ -496,7 +476,7 @@ function AdminInner() {
               <p className="adm-sub">
                 {view === 'dashboard' && 'Admin Dashboard · Facility Inspection'}
                 {view === 'users' && 'กำหนดสิทธิ์การใช้งาน'}
-                {view === 'delete-reports' && 'ค้นหา ตัวกรอง และลบรายงานที่ไม่ต้องการ (เฉพาะ Admin 8888)'}
+                {view === 'delete-reports' && 'ค้นหา ตัวกรอง และลบรายงานที่ไม่ต้องการ (เฉพาะ Admin)'}
               </p>
             </div>
           </div>
