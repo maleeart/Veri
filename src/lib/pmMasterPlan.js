@@ -439,3 +439,109 @@ export function evaluateAnnualPmPlan(plan, inspections = [], referenceDateStr = 
     dueThisMonth,
   };
 }
+
+const SYSTEM_CODE_FOR_WO = {
+  smoke: 'SMOKE',
+  emergency: 'EMER',
+  exit: 'EXIT',
+  mdb: 'MDB',
+  fpg: 'FPG',
+};
+
+/**
+ * Build monthly FM Work Order payloads for Stoxy from a year's PM plan.
+ * - Each system with buildings due in `month` produces 1 FM work order listing those buildings grouped by plan date range.
+ * - Fire Pump & Generator (`fpg`) always produces 1 combined monthly FM work order covering all sites for that month.
+ */
+export function buildMonthlyPmWorkOrders(plan, year, month, veriBaseUrl = '') {
+  const y = Number(year || plan?.year || new Date().getFullYear());
+  const m = Number(month);
+  if (!m || m < 1 || m > 12) return [];
+
+  const beYear = y + 543;
+  const mm = String(m).padStart(2, '0');
+  const monthFull = PM_PLAN_MONTHS_FULL[m - 1] || mm;
+  const monthShort = PM_PLAN_MONTHS_TH[m - 1] || mm;
+  const requestDateISO = `${y}-${mm}-01T08:00:00+07:00`;
+  const lastDay = new Date(y, m, 0).getDate();
+  const useDateISO = `${y}-${mm}-${String(lastDay).padStart(2, '0')}T17:00:00+07:00`;
+  const pmLink = veriBaseUrl ? `${String(veriBaseUrl).replace(/\/$/, '')}/pm` : '';
+
+  const orders = [];
+
+  for (const meta of PM_SYSTEMS_META) {
+    const sysKey = meta.key;
+    const rows = plan?.systems?.[sysKey] || [];
+    const dueRows = rows.filter((r) => {
+      const txt = String(r.plan?.[m] || r.plan?.[String(m)] || '').trim();
+      return Boolean(txt);
+    });
+
+    if (dueRows.length === 0) continue;
+
+    const code = SYSTEM_CODE_FOR_WO[sysKey] || sysKey.toUpperCase();
+    const workOrderNumber = `PM-${beYear}-${mm}-${code}`;
+    const title = `PM งาน${meta.label} ตามแผนงาน รอบเดือน ${monthFull} ${beYear}`;
+
+    let descriptionLines = [];
+    let location = '';
+
+    if (sysKey === 'fpg') {
+      const weeksInMonth = countWeeksInMonth(y, m);
+      location = `กฟผ.สำนักงานไทรน้อย (${dueRows.map((r) => r.building).join(', ')})`;
+      descriptionLines = [
+        `แผนงานบำรุงรักษาเชิงป้องกัน (PM) ระบบ ${meta.label} ประจำเดือน ${monthFull} ${beYear}`,
+        `ความถี่: ทดสอบเดินเครื่องทุกสัปดาห์ (รวม ${weeksInMonth} สัปดาห์ในเดือน${monthFull})`,
+        '',
+        'รายการสถานที่ / เครื่องจักรที่ต้องดำเนินการ:',
+        ...dueRows.map((r, i) => `${i + 1}. อาคาร ${r.building}${r.floors ? ` (${r.floors})` : ''}`),
+      ];
+    } else {
+      // Group buildings by date range for clean, readable description
+      const byRange = new Map();
+      for (const r of dueRows) {
+        const range = String(r.plan?.[m] || r.plan?.[String(m)] || '').trim();
+        if (!byRange.has(range)) byRange.set(range, []);
+        byRange.get(range).push(r.building);
+      }
+
+      const bldCodes = dueRows.map((r) => r.building);
+      location = bldCodes.length <= 5
+        ? `อาคาร ${bldCodes.join(', ')}`
+        : `กฟผ.สำนักงานไทรน้อย (${bldCodes.length} อาคาร)`;
+
+      descriptionLines = [
+        `แผนงานบำรุงรักษาเชิงป้องกัน (PM) ระบบ ${meta.label} ตามแผนงานประจำปี ${beYear} รอบเดือน ${monthFull} ${beYear}`,
+        `จำนวนอาคารที่ครบรอบต้องดำเนินการ: ${bldCodes.length} อาคาร`,
+        '',
+        'รายชื่ออาคารและกำหนดช่วงวันที่ตามแผน:',
+      ];
+      for (const [range, blds] of byRange.entries()) {
+        descriptionLines.push(`• วันที่ ${range} ${monthShort} ${beYear}: ${blds.join(', ')}`);
+      }
+    }
+
+    if (pmLink) {
+      descriptionLines.push('', `บันทึกผลการตรวจสอบในแอพ Veri: ${pmLink}`);
+    }
+
+    orders.push({
+      systemKey: sysKey,
+      systemLabel: meta.label,
+      icon: meta.icon,
+      buildingCount: dueRows.length,
+      workOrderNumber,
+      workType: 'PM (บำรุงรักษาเชิงป้องกัน)',
+      title,
+      location,
+      description: descriptionLines.join('\n'),
+      requesterName: 'ระบบแผน PM ประจำปี (Veri)',
+      requesterDepartment: 'หบท-ธ. กบห-ธ. ชธธ.',
+      requestDateISO,
+      useDateISO,
+      notes: `สร้างอัตโนมัติจากแผน PM ประจำปี ${beYear} (Veri)`,
+    });
+  }
+
+  return orders;
+}

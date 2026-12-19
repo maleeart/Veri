@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   createDefaultAnnualPmPlan,
   evaluateAnnualPmPlan,
+  buildMonthlyPmWorkOrders,
   PM_PLAN_MONTHS_TH,
   PM_PLAN_MONTHS_FULL,
   PM_SYSTEMS_META,
@@ -25,6 +26,11 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
   const [editCell, setEditCell] = useState(null); // { sysKey, rowId, building, month, planText, manualActual }
   const [editPlanInput, setEditPlanInput] = useState('');
   const [editActualInput, setEditActualInput] = useState('');
+  const [stoxyModalOpen, setStoxyModalOpen] = useState(false);
+  const [stoxyMonth, setStoxyMonth] = useState(() => new Date().getMonth() + 1);
+  const [stoxySelectedKeys, setStoxySelectedKeys] = useState([]);
+  const [sendingStoxy, setSendingStoxy] = useState(false);
+  const [stoxyResult, setStoxyResult] = useState(null);
 
   const yearOptions = [thisYear + 1, thisYear, thisYear - 1];
 
@@ -59,6 +65,54 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
     () => evaluateAnnualPmPlan(plan, inspections, null, mdbInspectedMap),
     [plan, inspections, mdbInspectedMap]
   );
+
+  const previewOrders = useMemo(
+    () => buildMonthlyPmWorkOrders(plan, year, stoxyMonth, typeof window !== 'undefined' ? window.location.origin : ''),
+    [plan, year, stoxyMonth]
+  );
+
+  const openStoxyModal = () => {
+    const m = new Date().getMonth() + 1;
+    setStoxyMonth(m);
+    const list = buildMonthlyPmWorkOrders(plan, year, m, typeof window !== 'undefined' ? window.location.origin : '');
+    setStoxySelectedKeys(list.map((o) => o.systemKey));
+    setStoxyResult(null);
+    setStoxyModalOpen(true);
+  };
+
+  const handleStoxyMonthChange = (nextM) => {
+    setStoxyMonth(nextM);
+    const list = buildMonthlyPmWorkOrders(plan, year, nextM, typeof window !== 'undefined' ? window.location.origin : '');
+    setStoxySelectedKeys(list.map((o) => o.systemKey));
+    setStoxyResult(null);
+  };
+
+  const toggleStoxyKey = (k) => {
+    setStoxySelectedKeys((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+  };
+
+  const handleSendToStoxy = async () => {
+    if (sendingStoxy || stoxySelectedKeys.length === 0) return;
+    setSendingStoxy(true);
+    setStoxyResult(null);
+    try {
+      const res = await fetch('/api/pm-to-stoxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ year, month: stoxyMonth, selectedKeys: stoxySelectedKeys }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || 'ส่งใบงานไม่สำเร็จ');
+      setStoxyResult({
+        ok: true,
+        text: `สร้างใบงาน FM ใน Stoxy สำเร็จ ${json.createdCount || 0} ใบ${json.skippedCount ? ` (ข้ามที่มีอยู่แล้ว ${json.skippedCount} ใบ)` : ''}`,
+      });
+    } catch (e) {
+      setStoxyResult({ ok: false, text: String(e.message || e) });
+    } finally {
+      setSendingStoxy(false);
+    }
+  };
 
   const activeSysData = evaluated.systems[activeSystem];
   const beYear = year + 543;
@@ -136,6 +190,16 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
               <option key={y} value={y}>ปี พ.ศ. {y + 543} ({y})</option>
             ))}
           </select>
+          {isAdmin && (
+            <button
+              type="button"
+              className="pmp-btn-stoxy"
+              onClick={openStoxyModal}
+              title="สร้างใบงาน FM ประจำเดือนเข้าสู่แอพ Stoxy"
+            >
+              📤 สร้างใบงาน FM (Stoxy)
+            </button>
+          )}
           <a
             className="pmp-btn-excel"
             href={`/api/export-pm-plan?year=${year}`}
@@ -309,6 +373,110 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
         </div>
       )}
 
+      {/* Admin Send Monthly PM Work Orders to Stoxy Modal */}
+      {stoxyModalOpen && (
+        <div className="pmp-modal-ov" onClick={() => !sendingStoxy && setStoxyModalOpen(false)}>
+          <div className="pmp-modal-box" style={{ maxWidth: 560, maxHeight: '86vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ margin: '0 0 6px', fontSize: 16.5, fontWeight: 800, color: '#f8fafc' }}>
+              📤 สร้างใบงาน FM (Stoxy) จากแผน PM ประจำเดือน
+            </h3>
+            <p style={{ margin: '0 0 12px', fontSize: 12.5, color: '#94a3b8' }}>
+              เลือกเดือนและตรวจสอบใบงานที่จะสร้างเข้า Stoxy (ไม่ยิงแจ้งเตือน LINE · กันสร้างใบงานซ้ำอัตโนมัติ)
+            </p>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+              <label style={{ fontSize: 13, fontWeight: 700, color: '#cbd5e1' }}>รอบเดือน:</label>
+              <select
+                className="pmp-year-select"
+                value={stoxyMonth}
+                onChange={(e) => handleStoxyMonthChange(Number(e.target.value))}
+              >
+                {PM_PLAN_MONTHS_FULL.map((mName, idx) => (
+                  <option key={mName} value={idx + 1}>{mName} {beYear}</option>
+                ))}
+              </select>
+              <span style={{ fontSize: 12, color: '#93c5fd' }}>พบ {previewOrders.length} ใบงาน</span>
+            </div>
+
+            {previewOrders.length === 0 ? (
+              <div style={{ padding: 16, borderRadius: 10, background: 'rgba(15, 23, 42, 0.6)', color: '#94a3b8', fontSize: 13, textAlign: 'center', marginBottom: 14 }}>
+                ไม่มีงาน PM ตามแผนในเดือนนี้
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
+                {previewOrders.map((ord) => {
+                  const checked = stoxySelectedKeys.includes(ord.systemKey);
+                  return (
+                    <label
+                      key={ord.workOrderNumber}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 10,
+                        padding: '10px 12px',
+                        borderRadius: 10,
+                        background: checked ? 'rgba(37, 99, 235, 0.14)' : 'rgba(15, 23, 42, 0.5)',
+                        border: `1px solid ${checked ? 'rgba(96, 165, 250, 0.55)' : 'rgba(148, 163, 184, 0.18)'}`,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleStoxyKey(ord.systemKey)}
+                        style={{ marginTop: 3 }}
+                      />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: 11.5, fontWeight: 800, color: '#93c5fd', background: 'rgba(37, 99, 235, 0.25)', padding: '1px 7px', borderRadius: 5 }}>
+                            {ord.workOrderNumber}
+                          </span>
+                          <span style={{ fontSize: 13, fontWeight: 700, color: '#f8fafc' }}>
+                            {ord.icon} {ord.title}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 11.5, color: '#cbd5e1', whiteSpace: 'pre-line', marginTop: 5, lineHeight: 1.45 }}>
+                          {ord.description}
+                        </div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+
+            {stoxyResult && (
+              <div style={{
+                padding: '9px 12px',
+                borderRadius: 8,
+                marginBottom: 12,
+                fontSize: 13,
+                fontWeight: 700,
+                background: stoxyResult.ok ? 'rgba(16, 185, 129, 0.18)' : 'rgba(239, 68, 68, 0.18)',
+                border: `1px solid ${stoxyResult.ok ? 'rgba(52, 211, 153, 0.5)' : 'rgba(248, 113, 113, 0.5)'}`,
+                color: stoxyResult.ok ? '#6ee7b7' : '#fca5a5',
+              }}>
+                {stoxyResult.ok ? '✅ ' : '❌ '}{stoxyResult.text}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button type="button" className="pmp-m-cancel" disabled={sendingStoxy} onClick={() => setStoxyModalOpen(false)}>
+                ปิด
+              </button>
+              <button
+                type="button"
+                className="pmp-m-save"
+                disabled={sendingStoxy || stoxySelectedKeys.length === 0}
+                onClick={handleSendToStoxy}
+              >
+                {sendingStoxy ? '⏳ กำลังส่งเข้า Stoxy...' : `✅ ยืนยันสร้างใบงาน (${stoxySelectedKeys.length} ใบ)`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Admin Cell Edit Modal */}
       {editCell && (
         <div className="pmp-modal-ov" onClick={() => !saving && setEditCell(null)}>
@@ -373,6 +541,12 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
           font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
         }
         .pmp-btn-excel:hover { background: #047857; }
+        .pmp-btn-stoxy {
+          padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(167, 139, 250, 0.55);
+          background: rgba(124, 58, 237, 0.28); color: #e9d5ff;
+          font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .pmp-btn-stoxy:hover { background: #7c3aed; color: #fff; }
         .pmp-toast {
           padding: 10px 14px; border-radius: 10px; background: rgba(16, 185, 129, 0.16);
           border: 1px solid rgba(52, 211, 153, 0.45); color: #6ee7b7; font-size: 13px; font-weight: 700;
