@@ -154,17 +154,21 @@ function PmPageInner() {
     const lastOf = (type) => dates.filter(d => d.type === type).map(d => d.date).sort().reverse()[0] || null;
     const rows = [];
 
-    // FPG รายสัปดาห์
-    const lastSat = lastSaturdayISO();
+    // FPG รายสัปดาห์ (ทดสอบทุกสัปดาห์ · ปัจจุบันเทสวันศุกร์)
+    const dNow = new Date();
+    const diffToMon = (dNow.getDay() + 6) % 7;
+    const weekStart = new Date(dNow);
+    weekStart.setDate(dNow.getDate() - diffToMon);
+    const weekStartISO = weekStart.toISOString().slice(0, 10);
     const lastFpg = lastOf('fpg');
-    const fpgDone = !!(lastFpg && lastFpg >= lastSat);
+    const fpgDone = !!(lastFpg && lastFpg >= weekStartISO);
     rows.push({
       icon: '🚒',
       name: 'Fire Pump & Generator',
-      cycle: 'รอบตรวจรายสัปดาห์ (ทุกเสาร์)',
+      cycle: 'รอบตรวจรายสัปดาห์ (ทุกวันศุกร์ / สัปดาห์ละ 1 ครั้ง)',
       href: '/session',
       last: lastFpg,
-      chip: fpgDone ? { cls: 'st--ok', txt: '✅ ทำแล้ว' } : { cls: 'st--overdue', txt: '⚠️ ยังไม่ทำ' }
+      chip: fpgDone ? { cls: 'st--ok', txt: '✅ สัปดาห์นี้ทำแล้ว' } : { cls: 'st--overdue', txt: '⚠️ สัปดาห์นี้ยังไม่ทำ' }
     });
 
     // Emergency / Exit — รายอาคาร ทุก 6 เดือน · Smoke — รายอาคาร ทุก 3 เดือน

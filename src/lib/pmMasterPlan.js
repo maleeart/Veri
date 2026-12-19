@@ -60,7 +60,7 @@ export const PM_SYSTEMS_META = [
     icon: '🚒',
     label: 'Fire Pump & Generator',
     shortLabel: 'Fire Pump & Gen',
-    cycleLabel: 'ทุกวันเสาร์ (52 สัปดาห์/ปี)',
+    cycleLabel: 'ทุกสัปดาห์ (52 สัปดาห์/ปี)',
     formHref: () => '/session',
     accent: '#3b82f6',
   },
@@ -144,16 +144,16 @@ const DEFAULT_MDB_ROWS = [
   { id: 'mdb_24', building: 'ต.0033', floors: 'ชั้น 1', plan: { 12: '22-26' } },
 ];
 
-const EVERY_MONTH_SAT = {
-  1: 'ทุกเสาร์', 2: 'ทุกเสาร์', 3: 'ทุกเสาร์', 4: 'ทุกเสาร์',
-  5: 'ทุกเสาร์', 6: 'ทุกเสาร์', 7: 'ทุกเสาร์', 8: 'ทุกเสาร์',
-  9: 'ทุกเสาร์', 10: 'ทุกเสาร์', 11: 'ทุกเสาร์', 12: 'ทุกเสาร์',
+const EVERY_MONTH_WEEKLY = {
+  1: 'ทุกสัปดาห์', 2: 'ทุกสัปดาห์', 3: 'ทุกสัปดาห์', 4: 'ทุกสัปดาห์',
+  5: 'ทุกสัปดาห์', 6: 'ทุกสัปดาห์', 7: 'ทุกสัปดาห์', 8: 'ทุกสัปดาห์',
+  9: 'ทุกสัปดาห์', 10: 'ทุกสัปดาห์', 11: 'ทุกสัปดาห์', 12: 'ทุกสัปดาห์',
 };
 
 const DEFAULT_FPG_ROWS = [
-  { id: 'fpg_01', building: 'ท.0019', floors: 'Generator + Fire Pump + Jockey', plan: { ...EVERY_MONTH_SAT } },
-  { id: 'fpg_02', building: 'ต.0026', floors: 'Fire Pump + Jockey', plan: { ...EVERY_MONTH_SAT } },
-  { id: 'fpg_03', building: 'ท.0028', floors: 'Fire Pump + Jockey', plan: { ...EVERY_MONTH_SAT } },
+  { id: 'fpg_01', building: 'ท.0019', floors: 'Generator + Fire Pump + Jockey', plan: { ...EVERY_MONTH_WEEKLY } },
+  { id: 'fpg_02', building: 'ต.0026', floors: 'Fire Pump + Jockey', plan: { ...EVERY_MONTH_WEEKLY } },
+  { id: 'fpg_03', building: 'ท.0028', floors: 'Fire Pump + Jockey', plan: { ...EVERY_MONTH_WEEKLY } },
 ];
 
 export function createDefaultAnnualPmPlan(year = new Date().getFullYear()) {
@@ -204,21 +204,56 @@ function buildingMatches(planBld, recordBld) {
   return false;
 }
 
-/** Count Saturdays in a given (year, month 1..12) */
-export function countSaturdaysInMonth(year, month) {
+/** Count Fridays (weekly test rounds) in a given (year, month 1..12) */
+export function countWeeksInMonth(year, month) {
   const days = new Date(year, month, 0).getDate();
   let cnt = 0;
   for (let d = 1; d <= days; d++) {
-    if (new Date(year, month - 1, d).getDay() === 6) cnt++;
+    if (new Date(year, month - 1, d).getDay() === 5) cnt++;
   }
-  return cnt;
+  return Math.max(4, cnt);
+}
+
+/** ISO week key (YYYY-Www) so any test day within the same week (Fri, Thu, Sat, etc.) counts once per week */
+function isoWeekKey(isoDate) {
+  const parts = String(isoDate || '').split('-').map(Number);
+  if (parts.length < 3 || parts.some(isNaN)) return '';
+  const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+/**
+ * Extract map of { [buildingCode]: latestInspectionDate } from loaded electrical-annual report objects.
+ * Only buildings that actually have an MDB recorded in formData.mainSwitchboards are included.
+ */
+export function extractMdbBuildingsFromElecReports(elecReports = []) {
+  const map = {};
+  for (const rep of elecReports) {
+    if (!rep) continue;
+    const fd = rep?.records?.formData || rep?.formData || {};
+    const repDate = fd?.workplace?.inspectionDate || rep?.date || '';
+    const msbs = Array.isArray(fd?.mainSwitchboards) ? fd.mainSwitchboards : [];
+    for (const msb of msbs) {
+      const rawBld = msb?.building === '__other__' ? (msb?.customBuilding || '') : (msb?.building || '');
+      const code = normalizeBuildingCode(rawBld);
+      if (!code) continue;
+      if (!map[code] || (repDate && repDate > map[code])) {
+        map[code] = repDate || 'บันทึกแล้ว';
+      }
+    }
+  }
+  return map;
 }
 
 /**
  * Evaluate Plan vs Actual for a given annual plan and inspection records list.
- * Returns enriched rows per system + KPI summary + items due this month.
+ * mdbInspectedMap: { [buildingCode]: "YYYY-MM-DD" } extracted from inside electrical-annual reports.
  */
-export function evaluateAnnualPmPlan(plan, inspections = [], referenceDateStr = null) {
+export function evaluateAnnualPmPlan(plan, inspections = [], referenceDateStr = null, mdbInspectedMap = {}) {
   const year = Number(plan?.year || new Date().getFullYear());
   const refDate = referenceDateStr ? new Date(referenceDateStr) : new Date();
   const refYear = refDate.getFullYear();
@@ -227,8 +262,8 @@ export function evaluateAnnualPmPlan(plan, inspections = [], referenceDateStr = 
 
   const yearStr = String(year);
   const yearInspections = (inspections || []).filter((r) => String(r?.date || '').startsWith(yearStr));
-  const elecReportsInYear = yearInspections.filter((r) => r.type === 'elec').sort((a, b) => b.date.localeCompare(a.date));
   const fpgReportsInYear = yearInspections.filter((r) => r.type === 'fpg');
+  const mdbEntries = Object.entries(mdbInspectedMap || {});
 
   const evaluatedSystems = {};
   let totalPlannedYear = 0;
@@ -273,16 +308,26 @@ export function evaluateAnnualPmPlan(plan, inspections = [], referenceDateStr = 
         } else if (sysKey === 'fpg') {
           const mm = String(m).padStart(2, '0');
           const monthFpgs = fpgReportsInYear.filter((r) => r.date.slice(5, 7) === mm);
-          const uniqueDays = new Set(monthFpgs.map((r) => r.date));
-          const satCount = countSaturdaysInMonth(year, m);
-          if (uniqueDays.size > 0) {
-            autoActual = `${uniqueDays.size}/${satCount}`;
-            done = uniqueDays.size >= satCount || (year === refYear && m === refMonth && uniqueDays.size >= Math.max(1, Math.floor(refDay / 7)));
+          const uniqueWeeks = new Set(monthFpgs.map((r) => isoWeekKey(r.date)).filter(Boolean));
+          const weekCount = countWeeksInMonth(year, m);
+          if (uniqueWeeks.size > 0) {
+            autoActual = `${uniqueWeeks.size}/${weekCount} สัปดาห์`;
+            // Count as done if all weeks in month tested, or if current month has tested up to current week
+            const elapsedWeeks = (year === refYear && m === refMonth)
+              ? Math.max(1, Math.min(weekCount, Math.floor((refDay + 2) / 7)))
+              : weekCount;
+            done = uniqueWeeks.size >= elapsedWeeks;
           }
         } else if (sysKey === 'mdb') {
-          if (elecReportsInYear.length > 0) {
-            const latest = elecReportsInYear[0];
-            autoActual = `${parseInt(latest.date.slice(8, 10), 10)} ${PM_PLAN_MONTHS_TH[parseInt(latest.date.slice(5, 7), 10) - 1]}`;
+          // ตรวจสอบเฉพาะอาคารที่มีการบันทึกตู้เมนสวิตช์ (MDB) จริงภายในเล่มรายงานบริภัณฑ์ไฟฟ้าปีนั้น
+          const matchedMdb = mdbEntries.find(([bldKey]) => buildingMatches(row.building, bldKey));
+          if (matchedMdb) {
+            const repDate = matchedMdb[1];
+            if (repDate && /^\d{4}-\d{2}-\d{2}/.test(repDate)) {
+              autoActual = `${parseInt(repDate.slice(8, 10), 10)} ${PM_PLAN_MONTHS_TH[parseInt(repDate.slice(5, 7), 10) - 1]}`;
+            } else {
+              autoActual = 'บันทึกแล้ว';
+            }
             done = true;
           }
         } else {

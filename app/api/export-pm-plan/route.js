@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import ExcelJS from 'exceljs';
-import { loadJsonFile, listInspectionDates } from '../../../src/lib/githubStorage';
+import {
+  loadJsonFile,
+  listInspectionDates,
+  loadInspectionByPath,
+  loadInspectionByFilename,
+} from '../../../src/lib/githubStorage';
 import {
   createDefaultAnnualPmPlan,
   evaluateAnnualPmPlan,
+  extractMdbBuildingsFromElecReports,
   PM_PLAN_MONTHS_TH,
   PM_SYSTEMS_META,
 } from '../../../src/lib/pmMasterPlan';
@@ -48,8 +54,18 @@ export async function GET(request) {
       listInspectionDates().catch(() => []),
     ]);
 
+    const elecFiles = (inspections || []).filter(
+      (d) => d.type === 'elec' && String(d.date || '').startsWith(String(year))
+    );
+    const loadedElec = await Promise.all(
+      elecFiles.map((f) =>
+        (f._path ? loadInspectionByPath(f._path) : loadInspectionByFilename(f.filename)).catch(() => null)
+      )
+    );
+    const mdbInspectedMap = extractMdbBuildingsFromElecReports(loadedElec.filter(Boolean));
+
     const plan = savedPlan && savedPlan.systems ? savedPlan : createDefaultAnnualPmPlan(year);
-    const evalData = evaluateAnnualPmPlan(plan, inspections);
+    const evalData = evaluateAnnualPmPlan(plan, inspections, null, mdbInspectedMap);
 
     const wb = new ExcelJS.Workbook();
     wb.creator = 'Veri PM Master Plan';

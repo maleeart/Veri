@@ -16,6 +16,7 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(thisYear);
   const [plan, setPlan] = useState(() => createDefaultAnnualPmPlan(thisYear));
+  const [mdbInspectedMap, setMdbInspectedMap] = useState({});
   const [isDefaultPlan, setIsDefaultPlan] = useState(true);
   const [loadingPlan, setLoadingPlan] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -38,9 +39,11 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
         if (res?.plan) {
           setPlan(res.plan);
           setIsDefaultPlan(Boolean(res.isDefault));
+          setMdbInspectedMap(res.mdbInspectedMap || {});
         } else {
           setPlan(createDefaultAnnualPmPlan(year));
           setIsDefaultPlan(true);
+          setMdbInspectedMap({});
         }
       })
       .catch(() => {
@@ -53,8 +56,8 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
   }, [year]);
 
   const evaluated = useMemo(
-    () => evaluateAnnualPmPlan(plan, inspections),
-    [plan, inspections]
+    () => evaluateAnnualPmPlan(plan, inspections, null, mdbInspectedMap),
+    [plan, inspections, mdbInspectedMap]
   );
 
   const activeSysData = evaluated.systems[activeSystem];
@@ -318,7 +321,7 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
             </p>
             <div style={{ marginBottom: 12 }}>
               <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#93c5fd', marginBottom: 4 }}>
-                ช่วงวันที่ตามแผน (Plan) เช่น 20-24 หรือ ทุกเสาร์
+                ช่วงวันที่ตามแผน (Plan) เช่น 20-24 หรือ ทุกสัปดาห์
               </label>
               <input
                 type="text"

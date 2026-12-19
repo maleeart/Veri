@@ -1,12 +1,39 @@
 import { NextResponse } from 'next/server';
-import { loadJsonFile, saveJsonFile } from '../../../src/lib/githubStorage';
+import {
+  loadJsonFile,
+  saveJsonFile,
+  listInspectionDates,
+  loadInspectionByPath,
+  loadInspectionByFilename,
+} from '../../../src/lib/githubStorage';
 import { requireRole } from '../../../src/lib/auth';
-import { createDefaultAnnualPmPlan } from '../../../src/lib/pmMasterPlan';
+import {
+  createDefaultAnnualPmPlan,
+  extractMdbBuildingsFromElecReports,
+} from '../../../src/lib/pmMasterPlan';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const planPathForYear = (year) => `data/pm-plans/pm-plan-${year}.json`;
+
+async function loadMdbInspectedMapForYear(year) {
+  try {
+    const allDates = await listInspectionDates();
+    const elecFiles = (allDates || []).filter(
+      (d) => d.type === 'elec' && String(d.date || '').startsWith(String(year))
+    );
+    if (elecFiles.length === 0) return {};
+    const loaded = await Promise.all(
+      elecFiles.map((f) =>
+        (f._path ? loadInspectionByPath(f._path) : loadInspectionByFilename(f.filename)).catch(() => null)
+      )
+    );
+    return extractMdbBuildingsFromElecReports(loaded.filter(Boolean));
+  } catch {
+    return {};
+  }
+}
 
 export async function GET(request) {
   try {
@@ -14,16 +41,20 @@ export async function GET(request) {
     const rawYear = parseInt(searchParams.get('year') || '', 10);
     const year = !isNaN(rawYear) && rawYear >= 2020 && rawYear <= 2100 ? rawYear : new Date().getFullYear();
 
-    const saved = await loadJsonFile(planPathForYear(year)).catch(() => null);
+    const [saved, mdbInspectedMap] = await Promise.all([
+      loadJsonFile(planPathForYear(year)).catch(() => null),
+      loadMdbInspectedMapForYear(year),
+    ]);
+
     if (saved && saved.systems) {
-      return NextResponse.json({ plan: saved, isDefault: false });
+      return NextResponse.json({ plan: saved, isDefault: false, mdbInspectedMap });
     }
 
-    return NextResponse.json({ plan: createDefaultAnnualPmPlan(year), isDefault: true });
+    return NextResponse.json({ plan: createDefaultAnnualPmPlan(year), isDefault: true, mdbInspectedMap });
   } catch (err) {
     console.error('pm-plan GET error:', err);
     const year = new Date().getFullYear();
-    return NextResponse.json({ plan: createDefaultAnnualPmPlan(year), isDefault: true, error: String(err?.message || err) });
+    return NextResponse.json({ plan: createDefaultAnnualPmPlan(year), isDefault: true, mdbInspectedMap: {}, error: String(err?.message || err) });
   }
 }
 
