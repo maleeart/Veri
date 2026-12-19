@@ -531,7 +531,7 @@ export function buildMonthlyPmWorkOrders(plan, year, month, veriBaseUrl = '') {
       icon: meta.icon,
       buildingCount: dueRows.length,
       workOrderNumber,
-      workType: 'PM (บำรุงรักษาเชิงป้องกัน)',
+      workType: 'ระบบไฟฟ้า',
       title,
       location,
       description: descriptionLines.join('\n'),
