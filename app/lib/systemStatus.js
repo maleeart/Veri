@@ -7,9 +7,18 @@
 import { BUILDINGS, BUILDING_NAMES, getBuildingName, getBuildingLabel } from './buildings';
 export { BUILDINGS, BUILDING_NAMES, getBuildingName, getBuildingLabel };
 
-export const FREQ_MONTHS = 3;            // smoke/emergency/exit: ทุก 3 เดือน
+export const FREQ_MONTHS = 3;            // smoke: ทุก 3 เดือน (emergency/exit: ทุก 6 เดือน)
 export const FREQ_DAYS = FREQ_MONTHS * 30;
 export const THAI_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+export function getFreqMonthsForType(type) {
+  if (type === 'emergency' || type === 'exit') return 6;
+  return 3;
+}
+
+export function getFreqDaysForType(type) {
+  return getFreqMonthsForType(type) * 30;
+}
 
 export function fmtDate(iso) {
   if (!iso) return '—';
@@ -30,11 +39,12 @@ export function lastDoneByBuilding(dates, type) {
   return map;
 }
 
-export function getStatus(lastDate) {
+export function getStatus(lastDate, type = 'smoke') {
   if (!lastDate) return 'never';
+  const freqDays = getFreqDaysForType(type);
   const days = daysSince(lastDate);
-  if (days > FREQ_DAYS) return 'overdue';
-  if (days > FREQ_DAYS - 14) return 'due';
+  if (days > freqDays) return 'overdue';
+  if (days > freqDays - 14) return 'due';
   return 'ok';
 }
 
@@ -42,7 +52,7 @@ export function getStatus(lastDate) {
 export function pmSummary(dates, type) {
   const byB = lastDoneByBuilding(dates, type);
   const c = { overdue: 0, due: 0, never: 0, ok: 0 };
-  for (const b of BUILDINGS) c[getStatus(byB[b])]++;
+  for (const b of BUILDINGS) c[getStatus(byB[b], type)]++;
   return c;
 }
 

@@ -4,9 +4,10 @@ import { useEffect, useState, Fragment, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Sidenav from '../components/Sidenav';
+import AnnualPmPlanPanel from '../components/AnnualPmPlanPanel';
 import { useCanWrite } from '../lib/useCanWrite';
 import { itemsForType, GROUP_LABELS, pmStatus, nextDue, daysSince, LIGHT_SYSTEMS } from '../lib/pmSchedule';
-import { BUILDINGS, fmtDate, pmSummary, lastDoneByBuilding, getStatus, lastSaturdayISO, currentISOWeek, prevISOWeek, getBuildingLabel } from '../lib/systemStatus';
+import { BUILDINGS, fmtDate, pmSummary, lastDoneByBuilding, getStatus, getFreqMonthsForType, lastSaturdayISO, currentISOWeek, prevISOWeek, getBuildingLabel } from '../lib/systemStatus';
 
 const TODAY = () => new Date().toISOString().slice(0, 10);
 
@@ -25,7 +26,7 @@ function weekToFriday(week) {
 const SEVERITY = { overdue: 0, due: 1, never: 2, ok: 3 };
 function buildingBubbles(dates, type) {
   const map = lastDoneByBuilding(dates, type);
-  return BUILDINGS.map(b => ({ b, st: getStatus(map[b]), date: map[b] }))
+  return BUILDINGS.map(b => ({ b, st: getStatus(map[b], type), date: map[b] }))
     .sort((a, z) => SEVERITY[a.st] - SEVERITY[z.st] || a.b.localeCompare(z.b));
 }
 
@@ -75,6 +76,7 @@ function PmPageInner() {
   const [meterDays, setMeterDays] = useState(null);
   const [bmWeeks, setBmWeeks] = useState(null);
   const [expandedOv, setExpandedOv] = useState(new Set()); // type ที่กางดูอาคาร
+  const [pmView, setPmView] = useState('plan'); // 'plan' | 'status'
   const [err, setErr] = useState('');
 
   const toggleOv = (type) => setExpandedOv(prev => {
@@ -165,23 +167,37 @@ function PmPageInner() {
       chip: fpgDone ? { cls: 'st--ok', txt: '✅ ทำแล้ว' } : { cls: 'st--overdue', txt: '⚠️ ยังไม่ทำ' }
     });
 
-    // Emergency / Smoke / Exit — รายอาคาร ทุก 3 เดือน
+    // Emergency / Exit — รายอาคาร ทุก 6 เดือน · Smoke — รายอาคาร ทุก 3 เดือน
     for (const [type, icon, name, href] of [
       ['emergency', '💡', 'Emergency Light', `/form/emergency?date=${today}`],
       ['smoke', '🚨', 'Smoke Detector', `/form/smoke?date=${today}`],
       ['exit', '🚪', 'Exit Sign', `/form/exit?date=${today}`],
     ]) {
       const summary = pmSummary(dates, type);
+      const freqM = getFreqMonthsForType(type);
       rows.push({
         icon,
         name,
         type,
-        cycle: `รอบตรวจทุก 3 เดือน · ${BUILDINGS.length} อาคาร`,
+        cycle: `รอบตรวจทุก ${freqM} เดือน · ${BUILDINGS.length} อาคาร`,
         href,
         last: lastOf(type),
         chip: summaryChip(summary)
       });
     }
+
+    // บริภัณฑ์ไฟฟ้าประจำปี (ESPSIB001) — ปีละ 1 ครั้ง
+    const lastElec = lastOf('elec');
+    const thisYearStr = today.slice(0, 4);
+    const elecDoneThisYear = !!(lastElec && lastElec.startsWith(thisYearStr));
+    rows.push({
+      icon: '⚡',
+      name: 'บริภัณฑ์ไฟฟ้าประจำปี (MDB)',
+      cycle: 'รอบตรวจประจำปี (ปีละ 1 ครั้ง · พ.ย.–ธ.ค.)',
+      href: '/electrical-annual',
+      last: lastElec,
+      chip: elecDoneThisYear ? { cls: 'st--ok', txt: '✅ บันทึกปีนี้แล้ว' } : { cls: 'st--due', txt: '🟡 รอบปีนี้ยังไม่บันทึก' }
+    });
 
     // Meter กฟน. — รายวัน
     const mDays = Object.keys(meterDays || {}).filter(k => meterDays[k] != null).sort();
@@ -300,11 +316,60 @@ function PmPageInner() {
 
         {!loading && (
           <>
+            {/* ── View Mode Tabs: แผน PM ประจำปี vs สถานะ PM & รอบเปลี่ยนอะไหล่ ── */}
+            <div style={{
+              display: 'inline-flex',
+              gap: 6,
+              padding: 5,
+              borderRadius: 12,
+              background: 'var(--bg-surface, #111d32)',
+              border: '1px solid var(--border-hairline, #1e2e4a)',
+              marginBottom: 18,
+              flexWrap: 'wrap',
+            }}>
+              <button
+                type="button"
+                onClick={() => setPmView('plan')}
+                style={{
+                  padding: '9px 16px',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 13.5,
+                  fontWeight: 700,
+                  background: pmView === 'plan' ? 'linear-gradient(135deg, #1d4ed8, #2563eb)' : 'transparent',
+                  color: pmView === 'plan' ? '#ffffff' : '#94a3c4',
+                }}
+              >
+                📅 แผน PM ประจำปี (Plan vs Actual)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPmView('status')}
+                style={{
+                  padding: '9px 16px',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 13.5,
+                  fontWeight: 700,
+                  background: pmView === 'status' ? 'linear-gradient(135deg, #1d4ed8, #2563eb)' : 'transparent',
+                  color: pmView === 'status' ? '#ffffff' : '#94a3c4',
+                }}
+              >
+                🔧 ภาพรวมระบบ & รอบเปลี่ยนอะไหล่
+              </button>
+            </div>
+
+            {pmView === 'plan' ? (
+              <AnnualPmPlanPanel inspections={dates || []} isAdmin={isAdmin} />
+            ) : (
+            <>
             {/* ── ส่วนที่ 1: ภาพรวมระบบ ── */}
             <div className="pm-sec-head">
               <div className="pm-sec-title">
                 <span>📊 ภาพรวมระบบ</span>
-                <span className="sec-tag">6 ระบบหลัก</span>
+                <span className="sec-tag">7 ระบบหลัก</span>
               </div>
               <span className="pm-sec-sub">สถานะการตรวจสอบรอบล่าสุดและสถานะรายอาคาร</span>
             </div>
@@ -384,6 +449,8 @@ function PmPageInner() {
                   items={ls.items} entry={pmState?.[ls.id]} canWrite={canWrite} onPost={post} />
               ))}
             </div>
+            </>
+            )}
           </>
         )}
       </main>
