@@ -1,7 +1,7 @@
 {
-  "name": "Veri — Facility Inspection",
+  "name": "Veri — Smart Facility Inspection & PM",
   "short_name": "Veri",
-  "description": "ระบบบันทึกการตรวจสอบอุปกรณ์ EGAT ไทรน้อย",
+  "description": "ระบบบริหารจัดการงานตรวจสอบอาคาร บริภัณฑ์ไฟฟ้า แผนบำรุงรักษาเชิงป้องกัน (PM) มิเตอร์ไฟฟ้า และใบเสนอแจ้งซ่อม — กฟผ.สำนักงานไทรน้อย",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
