@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-22T03:33:33.078Z",
+  "updatedAt": "2026-12-22T03:33:39.262Z",
   "updatedBy": "Tuangphet Chaiyanon (maleeart)",
   "systems": {
     "smoke": [
@@ -150,8 +150,7 @@
         "plan": {
           "2": "17-21",
           "5": "19-23",
-          "8": "18-22",
-          "11": "17-21"
+          "8": "18-22"
         },
         "actuals": {},
         "note": ""
