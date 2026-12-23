@@ -25,3 +25,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/
+
+# External reference manuals (never commit copyrighted third-party manuals)
+Maintenance Ready/
