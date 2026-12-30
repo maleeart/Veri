@@ -116,15 +116,28 @@ async function saveSessionByDate(date, dayData, type = 'fpg', building = '', flo
   await ensureDataBranch();
 
   let targetPath = datePath(date, type, building, floor);
+  let oldPathToDelete = null;
 
-  // ถ้าเลือกบันทึกทับไฟล์เดิมโดยตรง ให้เขียนทับ path เดิมทันที
+  // ถ้าเลือกบันทึกทับไฟล์เดิมโดยตรง:
+  // ถ้าเปลี่ยนวันที่ตรวจสอบ → เปลี่ยนชื่อไฟล์ตามวันที่ใหม่ (คง suffix เดิมเช่น R1 ไว้) แล้วลบชื่อเก่าหลังเขียนไฟล์ใหม่สำเร็จ
   if (overwriteExisting && originalFilename) {
     const origParts = originalFilename.split('_');
     const origType  = origParts[0] || type;
     const origDate  = origParts[1] || '';
     const origYM    = origDate.slice(0, 7);
     if (origType && origYM) {
-      targetPath = `data/inspections/${origType}/${origYM}/${originalFilename}.json`;
+      const origPath = `data/inspections/${origType}/${origYM}/${originalFilename}.json`;
+      const newDate = String(date || '').slice(0, 10);
+      const newYM = newDate.slice(0, 7);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(newDate) && origDate && newDate !== origDate) {
+        const renamedStem = [origType, newDate, ...origParts.slice(2)].join('_');
+        targetPath = `data/inspections/${origType}/${newYM}/${renamedStem}.json`;
+        if (targetPath !== origPath) {
+          oldPathToDelete = origPath;
+        }
+      } else {
+        targetPath = origPath;
+      }
     }
   } else if (originalFilename) {
     const origParts  = originalFilename.split('_');
@@ -171,6 +184,29 @@ async function saveSessionByDate(date, dayData, type = 'fpg', building = '', flo
     const txt = await put.text();
     throw new Error(`บันทึกลง GitHub ไม่สำเร็จ HTTP ${put.status}: ${txt}`);
   }
+
+  // ลบไฟล์ชื่อเก่าออกเฉพาะหลังเขียนไฟล์ชื่อใหม่สำเร็จแล้วเท่านั้น
+  if (oldPathToDelete) {
+    try {
+      const oldApiPath = `/repos/${owner}/${repo}/contents/${encPath(oldPathToDelete)}`;
+      const oldMeta = await ghReq(`${oldApiPath}?ref=${branch}`);
+      if (oldMeta.status === 200) {
+        const oldSha = (await oldMeta.json()).sha;
+        await ghReq(oldApiPath, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `เปลี่ยนชื่อไฟล์ตามวันที่ใหม่ (${oldPathToDelete} -> ${targetPath})`,
+            sha: oldSha,
+            branch,
+          }),
+        });
+      }
+    } catch (delErr) {
+      console.warn('cleanup old renamed file failed:', delErr);
+    }
+  }
+
   return { path: targetPath };
 }
 
