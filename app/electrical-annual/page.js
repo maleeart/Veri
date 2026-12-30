@@ -5266,11 +5266,9 @@ function ElectricalAnnualInner() {
         .step-bubble-btn--active .step-bubble-title {
           color: #ffffff;
         }
-        /* Card box — Frosted Glass Bubble Container */
+        /* Card box — Dark Glass Container (avoid backdrop-filter on tall scrolling cards to prevent Android Chrome black-tile flicker) */
         .card-box {
-          background: linear-gradient(145deg, rgba(23, 37, 68, 0.72) 0%, rgba(15, 23, 42, 0.88) 100%);
-          backdrop-filter: blur(14px);
-          -webkit-backdrop-filter: blur(14px);
+          background: linear-gradient(145deg, rgba(23, 37, 68, 0.94) 0%, rgba(15, 23, 42, 0.97) 100%);
           border: 1.5px solid rgba(59, 130, 246, 0.35);
           border-radius: 22px;
           padding: 22px;
@@ -5279,7 +5277,7 @@ function ElectricalAnnualInner() {
         }
         .card-box--nested {
           margin-top: 14px;
-          background: linear-gradient(145deg, rgba(30, 41, 59, 0.55) 0%, rgba(15, 23, 42, 0.75) 100%);
+          background: linear-gradient(145deg, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.94) 100%);
           border: 1.5px solid rgba(96, 165, 250, 0.3);
           border-radius: 18px;
         }
@@ -5992,9 +5990,7 @@ function ElectricalAnnualInner() {
           justify-content: space-between;
           flex-wrap: wrap;
           gap: 12px;
-          background: linear-gradient(135deg, rgba(30, 58, 138, 0.35) 0%, rgba(15, 23, 42, 0.85) 100%);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
+          background: linear-gradient(135deg, rgba(30, 58, 138, 0.55) 0%, rgba(15, 23, 42, 0.96) 100%);
           border: 1.5px solid rgba(59, 130, 246, 0.45);
           border-radius: 18px;
           padding: 12px 18px;
