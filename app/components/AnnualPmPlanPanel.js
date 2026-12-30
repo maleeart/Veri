@@ -277,7 +277,9 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
             >
               <span>{meta.icon} {meta.shortLabel}</span>
               <span className={`pmp-sys-badge ${(st.overdue || 0) > 0 ? 'pmp-sys-badge--warn' : ''}`}>
-                {st.complianceYtd ?? 100}%
+                {(st.plannedYtd || 0) > 0
+                  ? `${st.complianceYtd ?? 0}%`
+                  : `${st.doneYear || 0}/${st.plannedYear || 0}`}
               </span>
             </button>
           );
@@ -295,7 +297,10 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
                 {activeSysData.meta.icon} {activeSysData.meta.label} — {activeSysData.meta.cycleLabel}
               </h3>
               <p className="pmp-table-sub">
-                จำนวน {activeSysData.rows.length} อาคาร · Compliance ถึงเดือนนี้ {activeSysData.stats.complianceYtd}%
+                จำนวน {activeSysData.rows.length} อาคาร · ทำแล้ว {activeSysData.stats.doneYear}/{activeSysData.stats.plannedYear} รายการ ({activeSysData.stats.complianceYear}% ของแผนทั้งปี)
+                {(activeSysData.stats.plannedYtd || 0) > 0
+                  ? ` · Compliance ถึงเดือนนี้ ${activeSysData.stats.complianceYtd}%`
+                  : ' · รอบแผนช่วงปลายปี'}
                 {isAdmin ? ' · แตะที่ช่องเดือนใดก็ได้เพื่อแก้ไข Plan / Actual (Admin)' : ''}
               </p>
             </div>
