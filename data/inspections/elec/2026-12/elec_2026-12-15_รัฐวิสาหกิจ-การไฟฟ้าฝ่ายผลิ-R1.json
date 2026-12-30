@@ -1555,7 +1555,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606448109_4k8do6.jpg"
           },
           "mainCircuits": [
             {
@@ -1665,7 +1665,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606493901_ivhbm4.jpg"
               }
             },
             {
@@ -1728,7 +1728,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606520535_v76d9x.jpg"
               }
             },
             {
@@ -1791,7 +1791,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606550553_lke6ii.jpg"
               }
             },
             {
@@ -1854,12 +1854,12 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606573868_tcg32c.jpg"
               }
             },
             {
               "id": "sp_1797321321752_5",
-              "no": "SD3",
+              "no": "SDB3",
               "location": "ในอาคาร ต.0019 ชั้น 3",
               "sourceMdb": "MDB ต.0019",
               "locationType": "indoor",
@@ -1917,7 +1917,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606677475_rlxz52.jpg"
               }
             },
             {
@@ -1980,7 +1980,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606731511_4hpffg.jpg"
               }
             },
             {
@@ -2043,7 +2043,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606742900_cymjzj.jpg"
               }
             },
             {
@@ -2106,7 +2106,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606587855_gu6w4w.jpg"
               }
             },
             {
@@ -2169,7 +2169,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606601108_gcq5x9.jpg"
               }
             },
             {
@@ -2232,7 +2232,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606610470_127p27.jpg"
               }
             },
             {
@@ -2295,7 +2295,7 @@
               "other": {
                 "status": "pass",
                 "note": "",
-                "photo": null
+                "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606626630_kg2xbt.jpg"
               }
             },
             {
@@ -28861,7 +28861,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606493901_ivhbm4.jpg"
           }
         },
         {
@@ -28924,7 +28924,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606520535_v76d9x.jpg"
           }
         },
         {
@@ -28987,7 +28987,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606550553_lke6ii.jpg"
           }
         },
         {
@@ -29050,12 +29050,12 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606573868_tcg32c.jpg"
           }
         },
         {
           "id": "sp_1797321321752_5",
-          "no": "SD3",
+          "no": "SDB3",
           "location": "ในอาคาร ต.0019 ชั้น 3",
           "sourceMdb": "MDB ต.0019",
           "locationType": "indoor",
@@ -29113,7 +29113,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606677475_rlxz52.jpg"
           }
         },
         {
@@ -29176,7 +29176,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606731511_4hpffg.jpg"
           }
         },
         {
@@ -29239,7 +29239,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606742900_cymjzj.jpg"
           }
         },
         {
@@ -29302,7 +29302,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606587855_gu6w4w.jpg"
           }
         },
         {
@@ -29365,7 +29365,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606601108_gcq5x9.jpg"
           }
         },
         {
@@ -29428,7 +29428,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606610470_127p27.jpg"
           }
         },
         {
@@ -29491,7 +29491,7 @@
           "other": {
             "status": "pass",
             "note": "",
-            "photo": null
+            "photo": "/api/elec-photo?path=data%2Felec-photos%2F2026%2Felec_1798606626630_kg2xbt.jpg"
           }
         },
         {
@@ -50003,6 +50003,6 @@
         "inspectionDate": "2026-10-23"
       }
     },
-    "editReason": "เพิ่มรูป"
+    "editReason": "เพิ่มรูป ต.0019"
   }
 }
