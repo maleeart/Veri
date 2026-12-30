@@ -955,6 +955,7 @@ function ElectricalAnnualInner() {
   const [activeEquipIdx, setActiveEquipIdx] = useState(0);
 
   const DRAFT_KEY = 'draft:elec:annual';
+  const activeDraftKey = isEditMode && editFilename ? `draft:elec:edit:${editFilename}` : DRAFT_KEY;
   const [step, setStep] = useState(1); // 1: ผู้ตรวจ&สถานประกอบการ, 2: ข้อมูลทั่วไป, 3: ตรวจสอบอุปกรณ์, 4: สรุปผล
 
   // Detect mobile device / viewport
@@ -982,6 +983,8 @@ function ElectricalAnnualInner() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [validationError, setValidationError] = useState('');
   const [hasDraft, setHasDraft] = useState(false);
+  const [draftReady, setDraftReady] = useState(false);
+  const [lastDraftSavedAt, setLastDraftSavedAt] = useState('');
   const [showPreviewModal, setShowPreviewModal] = useState(false);
 
   // Sync URL query params with state
@@ -1009,13 +1012,40 @@ function ElectricalAnnualInner() {
     };
   }, []);
 
-  // Load existing file or draft
+  // Load existing file or draft (รองรับ auto-save draft ทั้งโหมดสร้างใหม่และโหมดแก้ไขไฟล์เดิม)
   useEffect(() => {
+    let cancelled = false;
+    setDraftReady(false);
+
     if (isEditMode && editFilename) {
+      const editKey = `draft:elec:edit:${editFilename}`;
+      try {
+        const savedEditDraft = localStorage.getItem(editKey);
+        if (savedEditDraft) {
+          const parsedObj = JSON.parse(savedEditDraft);
+          const draftData = parsedObj?.data || parsedObj;
+          if (draftData && typeof draftData === 'object') {
+            const dateStr = draftData.workplace?.inspectionDate || '';
+            const yr = parseInt(dateStr.slice(0, 4)) || new Date().getFullYear();
+            setData(normalizeFormData(draftData, yr));
+            if (typeof parsedObj?.editReason === 'string') setEditReason(parsedObj.editReason);
+            if (yr && !isNaN(yr)) setSelectedYear(yr);
+            setHasDraft(true);
+            if (parsedObj?.savedAt) {
+              const dt = new Date(parsedObj.savedAt);
+              setLastDraftSavedAt(dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
+            }
+            setDraftReady(true);
+            return;
+          }
+        }
+      } catch {}
+
       fetch(`/api/inspections?filename=${encodeURIComponent(editFilename)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((res) => {
-                    if (res?.records?.formData) {
+          if (cancelled) return;
+          if (res?.records?.formData) {
             const dateStr = res.records.formData.workplace?.inspectionDate || res.date || '';
             const yr = parseInt(dateStr.slice(0, 4)) || new Date().getFullYear();
             setData(normalizeFormData(res.records.formData, yr));
@@ -1023,12 +1053,15 @@ function ElectricalAnnualInner() {
             if (yr && !isNaN(yr)) setSelectedYear(yr);
           }
         })
-        .catch(() => {});
-      return;
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setDraftReady(true);
+        });
+      return () => { cancelled = true; };
     }
 
     try {
-            const savedDraft = localStorage.getItem(DRAFT_KEY);
+      const savedDraft = localStorage.getItem(DRAFT_KEY);
       if (savedDraft) {
         const raw = JSON.parse(savedDraft);
         const parsed = normalizeFormData(raw);
@@ -1039,21 +1072,60 @@ function ElectricalAnnualInner() {
         if (yr && !isNaN(yr)) setSelectedYear(yr);
       }
     } catch {}
+    setDraftReady(true);
+    return () => { cancelled = true; };
   }, [isEditMode, editFilename]);
 
-  // Autosave draft
+  // Autosave draft ลง localStorage อัตโนมัติ (ทั้งโหมดสร้างใหม่และโหมดแก้ไข เพื่อไม่ให้ข้อมูลหายเมื่อ refresh)
   useEffect(() => {
-    if (isEditMode) return;
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
-    } catch {}
-  }, [data, isEditMode]);
+    if (!draftReady) return;
+    const timer = setTimeout(() => {
+      try {
+        if (isEditMode && editFilename) {
+          localStorage.setItem(
+            activeDraftKey,
+            JSON.stringify({ data, editReason, savedAt: Date.now() })
+          );
+          setHasDraft(true);
+        } else {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+        }
+        const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        setLastDraftSavedAt(nowStr);
+      } catch {}
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [data, editReason, isEditMode, editFilename, activeDraftKey, draftReady]);
 
   const clearDraft = () => {
     try {
+      if (isEditMode && editFilename) {
+        if (!window.confirm('ต้องการล้างแบบร่างที่แก้ไขค้างไว้ และโหลดข้อมูลล่าสุดจากไฟล์เดิมบนเซิร์ฟเวอร์หรือไม่?')) {
+          return;
+        }
+        localStorage.removeItem(activeDraftKey);
+        setHasDraft(false);
+        setLastDraftSavedAt('');
+        setDraftReady(false);
+        fetch(`/api/inspections?filename=${encodeURIComponent(editFilename)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((res) => {
+            if (res?.records?.formData) {
+              const dateStr = res.records.formData.workplace?.inspectionDate || res.date || '';
+              const yr = parseInt(dateStr.slice(0, 4)) || new Date().getFullYear();
+              setData(normalizeFormData(res.records.formData, yr));
+              setEditReason(res.records.editReason || '');
+              if (yr && !isNaN(yr)) setSelectedYear(yr);
+            }
+          })
+          .catch(() => {})
+          .finally(() => setDraftReady(true));
+        return;
+      }
       localStorage.removeItem(DRAFT_KEY);
       setData(createInitialState(selectedYear));
       setHasDraft(false);
+      setLastDraftSavedAt('');
       setPrefilledFrom('');
     } catch {}
   };
@@ -1896,6 +1968,10 @@ function ElectricalAnnualInner() {
       const savedStem = savedPath ? savedPath.split('/').pop().replace(/\.json$/, '') : `elec_${inspectionDate}`;
 
       localStorage.removeItem(DRAFT_KEY);
+      if (activeDraftKey && activeDraftKey !== DRAFT_KEY) {
+        localStorage.removeItem(activeDraftKey);
+      }
+      setHasDraft(false);
       setSaveSuccess(true);
       setTimeout(() => {
         router.push(`/report/${encodeURIComponent(savedStem)}${savedPath ? `?path=${encodeURIComponent(savedPath)}` : ''}`);
@@ -2425,13 +2501,24 @@ function ElectricalAnnualInner() {
               </button>
               <div>
                 <h1 className="elec-hdr__title">⚡ ตรวจสอบบริภัณฑ์ไฟฟ้าประจำปี</h1>
-                <p className="elec-hdr__sub">แบบฟอร์ม ESPSIB001 · กรมสวัสดิการและคุ้มครองแรงงาน</p>
+                <p className="elec-hdr__sub">
+                  แบบฟอร์ม ESPSIB001 · กรมสวัสดิการและคุ้มครองแรงงาน
+                  {lastDraftSavedAt && (
+                    <span style={{ marginLeft: 8, color: '#34d399', fontWeight: 600 }}>
+                      · 💾 บันทึกร่างอัตโนมัติ {lastDraftSavedAt}
+                    </span>
+                  )}
+                </p>
               </div>
             </div>
             <div className="elec-hdr__right">
-              {hasDraft && !isEditMode && (
-                <button className="btn-draft-clear" onClick={clearDraft} title="ล้างข้อมูลร่าง">
-                  🗑 ล้างร่าง
+              {hasDraft && (
+                <button
+                  className="btn-draft-clear"
+                  onClick={clearDraft}
+                  title={isEditMode ? 'ล้างแบบร่างและโหลดข้อมูลเดิมจากไฟล์' : 'ล้างข้อมูลร่าง'}
+                >
+                  {isEditMode ? '↩ คืนค่าเดิม' : '🗑 ล้างร่าง'}
                 </button>
               )}
               <button
