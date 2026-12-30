@@ -603,7 +603,73 @@ const cloneAsTemplate = (sourceData, targetYear) => {
   };
 };
 
-// ── Photo Upload Helper with Automatic In-Browser Compression ─────────────────
+// ── Photo Upload Helper with Automatic In-Browser Compression & GitHub Storage ─
+let photoUploadQueue = Promise.resolve();
+
+const enqueuePhotoUpload = (fn) => {
+  const next = photoUploadQueue.then(fn, fn);
+  photoUploadQueue = next.catch(() => {});
+  return next;
+};
+
+const uploadElecPhotoDataUrl = async (dataUrl, year) => {
+  if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+    return dataUrl;
+  }
+  return enqueuePhotoUpload(async () => {
+    const res = await fetch('/api/elec-photo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataUrl, year }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.ok || !json.url) {
+      throw new Error(json.error || `อัปโหลดรูปไม่สำเร็จ (HTTP ${res.status})`);
+    }
+    return json.url;
+  });
+};
+
+// Recursively find all inline data:image/ strings inside formData, upload them 1-by-1, and replace with lightweight URLs
+const uploadAllInlinePhotos = async (formData, year, onProgress) => {
+  const targets = [];
+  const collect = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length; i++) collect(node[i]);
+      return;
+    }
+    for (const k of Object.keys(node)) {
+      const v = node[k];
+      if (typeof v === 'string' && v.startsWith('data:image/')) {
+        targets.push({ obj: node, key: k, dataUrl: v });
+      } else if (v && typeof v === 'object') {
+        collect(v);
+      }
+    }
+  };
+
+  // Clone safely so we don't mutate React state directly
+  const cloned = JSON.parse(JSON.stringify(formData));
+  collect(cloned);
+  if (targets.length === 0) return { data: cloned, uploadedCount: 0 };
+
+  const urlCache = new Map();
+  let done = 0;
+  for (const t of targets) {
+    done++;
+    if (onProgress) onProgress(done, targets.length);
+    if (urlCache.has(t.dataUrl)) {
+      t.obj[t.key] = urlCache.get(t.dataUrl);
+      continue;
+    }
+    const url = await uploadElecPhotoDataUrl(t.dataUrl, year);
+    urlCache.set(t.dataUrl, url);
+    t.obj[t.key] = url;
+  }
+  return { data: cloned, uploadedCount: targets.length };
+};
+
 const processImageUpload = (file, onComplete) => {
   if (!file) return;
   const reader = new FileReader();
@@ -632,6 +698,9 @@ const processImageUpload = (file, onComplete) => {
 function ChecklistRow({ title, item, onChange }) {
   const fileInputRef = useRef(null);
   const safeItem = item || { status: '', note: '', photo: null };
+  const latestItemRef = useRef(safeItem);
+  latestItemRef.current = safeItem;
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const handleStatusChange = (val) => {
     const nextStatus = safeItem.status === val ? '' : val;
@@ -645,8 +714,20 @@ function ChecklistRow({ title, item, onChange }) {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    processImageUpload(file, (base64) => {
-      onChange({ ...safeItem, photo: base64 });
+    processImageUpload(file, async (base64) => {
+      // แสดงรูปตัวอย่างทันที แล้วอัปโหลดขึ้นคลังรูปอัตโนมัติ (ถ้ายังไม่เสร็จจะอัปโหลดให้อีกทีตอนกดบันทึก)
+      onChange({ ...latestItemRef.current, photo: base64 });
+      setUploadingPhoto(true);
+      try {
+        const uploadedUrl = await uploadElecPhotoDataUrl(base64, new Date().getFullYear());
+        if (latestItemRef.current.photo === base64) {
+          onChange({ ...latestItemRef.current, photo: uploadedUrl });
+        }
+      } catch {
+        // คงรูป base64 ไว้ก่อน ไม่ให้รูปหาย แล้วค่อยอัปโหลดซ้ำตอนกดบันทึก
+      } finally {
+        setUploadingPhoto(false);
+      }
     });
     e.target.value = '';
   };
@@ -718,8 +799,11 @@ function ChecklistRow({ title, item, onChange }) {
               📷 แนบรูป
             </button>
           ) : (
-            <div className="photo-thumb-wrap">
-              <img src={safeItem.photo} alt="หลักฐาน" className="photo-thumb" />
+            <div className="photo-thumb-wrap" title={uploadingPhoto ? 'กำลังอัปโหลดรูป...' : 'รูปหลักฐาน'}>
+              <img src={safeItem.photo} alt="หลักฐาน" className="photo-thumb" style={uploadingPhoto ? { opacity: 0.65 } : undefined} />
+              {uploadingPhoto && (
+                <span style={{ position: 'absolute', bottom: 2, left: 2, fontSize: 10, background: 'rgba(15,23,42,0.85)', color: '#fff', padding: '1px 4px', borderRadius: 4 }}>⏳</span>
+              )}
               <button
                 type="button"
                 className="btn-remove-photo"
@@ -893,6 +977,7 @@ function ElectricalAnnualInner() {
   }, [data.transformers, selectedTfForMdb]);
   const [editReason, setEditReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [saveProgress, setSaveProgress] = useState('');
   const [exportingExcel, setExportingExcel] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [validationError, setValidationError] = useState('');
@@ -1737,6 +1822,7 @@ function ElectricalAnnualInner() {
     setSaveConfirmModal(null);
     setValidationError('');
     setSubmitting(true);
+    setSaveProgress('⏳ กำลังเตรียมข้อมูล...');
 
     try {
       let buildingName = baseName;
@@ -1755,10 +1841,23 @@ function ElectricalAnnualInner() {
         buildingName = baseName;
       }
 
+      // อัปโหลดรูปที่ยังเป็น base64 ขึ้นคลังรูปทีละรูปก่อนบันทึก เพื่อไม่ให้ขนาดไฟล์เกินลิมิต 4.5MB ของ Vercel
+      const photoYear = String(inspectionDate || selectedYear || new Date().getFullYear()).slice(0, 4);
+      const { data: preparedData, uploadedCount } = await uploadAllInlinePhotos(
+        data,
+        photoYear,
+        (done, total) => setSaveProgress(`⏳ กำลังอัปโหลดรูปภาพ (${done}/${total})...`)
+      );
+      if (uploadedCount > 0) {
+        setData(preparedData);
+      }
+
+      setSaveProgress('⏳ กำลังบันทึกรายงาน...');
+
       // Flatten arrays for backwards compatibility
-      const flattenedCircuits = (data.mainSwitchboards || []).flatMap(m => m.mainCircuits || []);
-      const flattenedPanels = (data.mainSwitchboards || []).flatMap(m => m.subPanels || []);
-      const flattenedEquipments = (data.mainSwitchboards || []).flatMap(m => m.otherEquipments || []);
+      const flattenedCircuits = (preparedData.mainSwitchboards || []).flatMap(m => m.mainCircuits || []);
+      const flattenedPanels = (preparedData.mainSwitchboards || []).flatMap(m => m.subPanels || []);
+      const flattenedEquipments = (preparedData.mainSwitchboards || []).flatMap(m => m.otherEquipments || []);
 
       const payload = {
         date: inspectionDate,
@@ -1767,7 +1866,7 @@ function ElectricalAnnualInner() {
         floor: '',
         records: {
           formData: {
-            ...data,
+            ...preparedData,
             mainCircuits: flattenedCircuits,
             subPanels: flattenedPanels,
             otherEquipments: flattenedEquipments,
@@ -1785,8 +1884,11 @@ function ElectricalAnnualInner() {
       });
 
       if (!res.ok) {
+        if (res.status === 413) {
+          throw new Error('ขนาดข้อมูลเกินขีดจำกัดเซิร์ฟเวอร์ (413) กรุณาลองกดบันทึกใหม่อีกครั้งเพื่อให้ระบบอัปโหลดรูปแยกไฟล์');
+        }
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'บันทึกข้อมูลไม่สำเร็จ');
+        throw new Error(err.error || `บันทึกข้อมูลไม่สำเร็จ (HTTP ${res.status})`);
       }
 
       const resJson = await res.json().catch(() => ({}));
@@ -1802,6 +1904,7 @@ function ElectricalAnnualInner() {
       setValidationError(String(e.message || e));
     } finally {
       setSubmitting(false);
+      setSaveProgress('');
     }
   };
 
@@ -4890,7 +4993,7 @@ function ElectricalAnnualInner() {
               disabled={submitting || !canWrite}
               onClick={handleSubmit}
             >
-              {submitting ? '⏳ กำลังบันทึกข้อมูล...' : '✓ บันทึกผลการตรวจสอบ'}
+              {submitting ? (saveProgress || '⏳ กำลังบันทึกข้อมูล...') : '✓ บันทึกผลการตรวจสอบ'}
             </button>
           </div>
         </section>
