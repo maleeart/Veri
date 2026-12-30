@@ -955,7 +955,7 @@ function ElectricalAnnualInner() {
   const [activeEquipIdx, setActiveEquipIdx] = useState(0);
 
   const DRAFT_KEY = 'draft:elec:annual';
-  const activeDraftKey = isEditMode && editFilename ? `draft:elec:edit:${editFilename}` : DRAFT_KEY;
+  const activeDraftKey = isEditMode && editFilename ? `draft:elec:edit:v2:${editFilename}` : DRAFT_KEY;
   const [step, setStep] = useState(1); // 1: ผู้ตรวจ&สถานประกอบการ, 2: ข้อมูลทั่วไป, 3: ตรวจสอบอุปกรณ์, 4: สรุปผล
 
   // Detect mobile device / viewport
@@ -985,6 +985,7 @@ function ElectricalAnnualInner() {
   const [hasDraft, setHasDraft] = useState(false);
   const [draftReady, setDraftReady] = useState(false);
   const [lastDraftSavedAt, setLastDraftSavedAt] = useState('');
+  const editSnapshotRef = useRef('');
   const [showPreviewModal, setShowPreviewModal] = useState(false);
 
   // Sync URL query params with state
@@ -1012,22 +1013,44 @@ function ElectricalAnnualInner() {
     };
   }, []);
 
-  // Load existing file or draft (รองรับ auto-save draft ทั้งโหมดสร้างใหม่และโหมดแก้ไขไฟล์เดิม)
+  // Load existing file or draft (รองรับ auto-save draft v2 ทั้งโหมดสร้างใหม่และโหมดแก้ไขไฟล์เดิมอย่างปลอดภัย)
   useEffect(() => {
     let cancelled = false;
     setDraftReady(false);
+    editSnapshotRef.current = '';
+
+    // ล้างคีย์ draft v1 เก่า (ถ้ามี) เพื่อป้องกัน draft ว่างค้างในเครื่อง
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('draft:elec:edit:') && !k.startsWith('draft:elec:edit:v2:')) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch {}
+
+    const isMeaningfulElecData = (obj) => {
+      if (!obj || typeof obj !== 'object') return false;
+      return Boolean(
+        (obj.workplace?.name && String(obj.workplace.name).trim()) ||
+        (obj.inspector?.name && String(obj.inspector.name).trim()) ||
+        (Array.isArray(obj.mainSwitchboards) && obj.mainSwitchboards.length > 0) ||
+        (Array.isArray(obj.transformers) && obj.transformers.length > 0)
+      );
+    };
 
     if (isEditMode && editFilename) {
-      const editKey = `draft:elec:edit:${editFilename}`;
+      const editKey = `draft:elec:edit:v2:${editFilename}`;
       try {
         const savedEditDraft = localStorage.getItem(editKey);
         if (savedEditDraft) {
           const parsedObj = JSON.parse(savedEditDraft);
-          const draftData = parsedObj?.data || parsedObj;
-          if (draftData && typeof draftData === 'object') {
+          const draftData = parsedObj?.data;
+          if (parsedObj?.v === 2 && isMeaningfulElecData(draftData)) {
             const dateStr = draftData.workplace?.inspectionDate || '';
             const yr = parseInt(dateStr.slice(0, 4)) || new Date().getFullYear();
-            setData(normalizeFormData(draftData, yr));
+            const normalized = normalizeFormData(draftData, yr);
+            setData(normalized);
             if (typeof parsedObj?.editReason === 'string') setEditReason(parsedObj.editReason);
             if (yr && !isNaN(yr)) setSelectedYear(yr);
             setHasDraft(true);
@@ -1035,28 +1058,37 @@ function ElectricalAnnualInner() {
               const dt = new Date(parsedObj.savedAt);
               setLastDraftSavedAt(dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
             }
+            editSnapshotRef.current = JSON.stringify({ data: normalized, editReason: parsedObj?.editReason || '' });
             setDraftReady(true);
             return;
+          } else {
+            localStorage.removeItem(editKey);
           }
         }
-      } catch {}
+      } catch {
+        try { localStorage.removeItem(editKey); } catch {}
+      }
 
-      fetch(`/api/inspections?filename=${encodeURIComponent(editFilename)}`)
+      fetch(`/api/inspections?filename=${encodeURIComponent(editFilename)}`, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((res) => {
           if (cancelled) return;
           if (res?.records?.formData) {
             const dateStr = res.records.formData.workplace?.inspectionDate || res.date || '';
             const yr = parseInt(dateStr.slice(0, 4)) || new Date().getFullYear();
-            setData(normalizeFormData(res.records.formData, yr));
-            if (res.records.editReason) setEditReason(res.records.editReason);
+            const normalized = normalizeFormData(res.records.formData, yr);
+            const reason = res.records.editReason || '';
+            setData(normalized);
+            if (reason) setEditReason(reason);
             if (yr && !isNaN(yr)) setSelectedYear(yr);
+            setHasDraft(false);
+            setLastDraftSavedAt('');
+            // บันทึก snapshot ตั้งต้นไว้ เพื่อจะ auto-save ลง localStorage เฉพาะเมื่อมีการแก้ไขจริงเท่านั้น
+            editSnapshotRef.current = JSON.stringify({ data: normalized, editReason: reason });
+            setDraftReady(true);
           }
         })
-        .catch(() => {})
-        .finally(() => {
-          if (!cancelled) setDraftReady(true);
-        });
+        .catch(() => {});
       return () => { cancelled = true; };
     }
 
@@ -1076,16 +1108,21 @@ function ElectricalAnnualInner() {
     return () => { cancelled = true; };
   }, [isEditMode, editFilename]);
 
-  // Autosave draft ลง localStorage อัตโนมัติ (ทั้งโหมดสร้างใหม่และโหมดแก้ไข เพื่อไม่ให้ข้อมูลหายเมื่อ refresh)
+  // Autosave draft ลง localStorage อัตโนมัติ (โหมดแก้ไขจะบันทึกเฉพาะเมื่อมีการเปลี่ยนแปลงจากข้อมูลบนเซิร์ฟเวอร์จริง)
   useEffect(() => {
     if (!draftReady) return;
     const timer = setTimeout(() => {
       try {
         if (isEditMode && editFilename) {
+          const currentSnap = JSON.stringify({ data, editReason });
+          if (editSnapshotRef.current && currentSnap === editSnapshotRef.current) {
+            return; // ยังไม่ได้แก้ไขอะไร ไม่ต้องสร้าง draft ทับ
+          }
           localStorage.setItem(
             activeDraftKey,
-            JSON.stringify({ data, editReason, savedAt: Date.now() })
+            JSON.stringify({ v: 2, data, editReason, savedAt: Date.now() })
           );
+          editSnapshotRef.current = currentSnap;
           setHasDraft(true);
         } else {
           localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
@@ -1093,7 +1130,7 @@ function ElectricalAnnualInner() {
         const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
         setLastDraftSavedAt(nowStr);
       } catch {}
-    }, 350);
+    }, 450);
     return () => clearTimeout(timer);
   }, [data, editReason, isEditMode, editFilename, activeDraftKey, draftReady]);
 
@@ -1107,19 +1144,23 @@ function ElectricalAnnualInner() {
         setHasDraft(false);
         setLastDraftSavedAt('');
         setDraftReady(false);
-        fetch(`/api/inspections?filename=${encodeURIComponent(editFilename)}`)
+        editSnapshotRef.current = '';
+        fetch(`/api/inspections?filename=${encodeURIComponent(editFilename)}`, { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .then((res) => {
             if (res?.records?.formData) {
               const dateStr = res.records.formData.workplace?.inspectionDate || res.date || '';
               const yr = parseInt(dateStr.slice(0, 4)) || new Date().getFullYear();
-              setData(normalizeFormData(res.records.formData, yr));
-              setEditReason(res.records.editReason || '');
+              const normalized = normalizeFormData(res.records.formData, yr);
+              const reason = res.records.editReason || '';
+              setData(normalized);
+              setEditReason(reason);
               if (yr && !isNaN(yr)) setSelectedYear(yr);
+              editSnapshotRef.current = JSON.stringify({ data: normalized, editReason: reason });
+              setDraftReady(true);
             }
           })
-          .catch(() => {})
-          .finally(() => setDraftReady(true));
+          .catch(() => {});
         return;
       }
       localStorage.removeItem(DRAFT_KEY);
@@ -5868,22 +5909,32 @@ function ElectricalAnnualInner() {
           }
           .check-row__options {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 5px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
             width: 100%;
           }
           .status-pill {
             justify-content: center;
             text-align: center;
-            padding: 8px 2px;
-            font-size: 11px;
+            padding: 7px 6px;
+            font-size: 11.5px;
             white-space: nowrap;
-            letter-spacing: -0.3px;
+            letter-spacing: -0.2px;
             border-radius: 9999px;
+            min-width: 0;
           }
           .status-pill span {
             overflow: hidden;
             text-overflow: ellipsis;
+          }
+          .check-row__sub {
+            flex-wrap: wrap;
+            gap: 6px;
+          }
+          .check-row__note {
+            min-width: 0;
+            flex: 1 1 180px;
+            font-size: 12.5px;
           }
           .elec-year-bar {
             flex-direction: column;
@@ -7366,15 +7417,123 @@ function ElectricalAnnualInner() {
           border-top: 1px solid rgba(59, 130, 246, 0.25);
         }
 
-        /* ── Mobile enhancements ── */
+        /* ── Mobile enhancements (compact, zero horizontal overflow) ── */
         @media (max-width: 768px) {
+          .elec-shell, .elec-wrap {
+            padding-left: 10px !important;
+            padding-right: 10px !important;
+            overflow-x: hidden;
+            max-width: 100vw;
+          }
+          .elec-hdr {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+            padding: 12px !important;
+          }
+          .elec-hdr__left {
+            gap: 8px;
+            min-width: 0;
+          }
+          .elec-hdr__title {
+            font-size: 16px !important;
+            line-height: 1.25;
+            word-break: break-word;
+          }
+          .elec-hdr__sub {
+            font-size: 11px !important;
+            line-height: 1.35;
+            word-break: break-word;
+          }
+          .elec-hdr__right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            width: 100%;
+          }
+          .elec-hdr__right button {
+            flex: 1 1 auto;
+            padding: 7px 10px !important;
+            font-size: 11.5px !important;
+            white-space: nowrap;
+            justify-content: center;
+          }
+          .btn-back {
+            padding: 6px 11px !important;
+            font-size: 12px !important;
+            flex-shrink: 0;
+          }
+          .card-box {
+            padding: 14px 12px !important;
+            border-radius: 16px !important;
+          }
+          .card-box--nested {
+            padding: 12px 10px !important;
+            border-radius: 14px !important;
+          }
+          .card-box__title {
+            font-size: 14.5px !important;
+            line-height: 1.35;
+            word-break: break-word;
+          }
+          .step-nav-capsules {
+            overflow-x: auto;
+            max-width: 100%;
+            -webkit-overflow-scrolling: touch;
+          }
+          .step-bubble-btn {
+            padding: 7px 11px !important;
+          }
+          .step-bubble-title {
+            font-size: 11.5px !important;
+          }
+          .cat-tab-btn {
+            flex: 1 1 calc(50% - 5px) !important;
+            min-width: 0 !important;
+            padding: 7px 8px !important;
+          }
+          .cat-tab-title {
+            font-size: 11.5px !important;
+          }
+          .item-switcher-bar {
+            gap: 6px;
+            max-width: 100%;
+          }
+          .item-switcher-select-wrap {
+            min-width: 0;
+            flex: 1 1 auto;
+          }
+          .item-switcher-select {
+            width: 100%;
+            max-width: 100%;
+            font-size: 12px !important;
+            padding: 7px 8px !important;
+            text-overflow: ellipsis;
+          }
+          .btn-switcher-nav {
+            padding: 7px 8px !important;
+            font-size: 11.5px !important;
+            flex-shrink: 0;
+          }
+          .item-switcher-actions-top {
+            flex-wrap: wrap;
+            gap: 6px;
+          }
+          .item-switcher-actions-top button {
+            font-size: 11.5px !important;
+            padding: 6px 10px !important;
+          }
           .mdb-banner-grid {
             grid-template-columns: 1fr;
             gap: 10px;
             padding: 12px;
           }
-          .field-grid--3 {
-            grid-template-columns: 1fr;
+          .field-grid, .field-grid--2, .field-grid--3 {
+            grid-template-columns: 1fr !important;
+            gap: 10px !important;
+          }
+          .field-grid > *, .field-grid--2 > *, .field-grid--3 > * {
+            min-width: 0;
           }
           .cat-bottom-nav {
             flex-direction: column-reverse;
