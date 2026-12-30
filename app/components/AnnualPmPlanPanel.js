@@ -169,6 +169,23 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
     await persistPlan(nextPlanObj, `อัปเดตแผน ${editCell.building} เดือน${PM_PLAN_MONTHS_TH[month - 1]} แล้ว`);
   };
 
+  const activeManualActualCount = (plan?.systems?.[activeSystem] || []).reduce(
+    (sum, r) => sum + Object.values(r.actuals || {}).filter((v) => String(v || '').trim()).length,
+    0
+  );
+
+  const handleClearManualActualsForSystem = async () => {
+    if (!isAdmin || activeManualActualCount === 0) return;
+    if (!window.confirm(`ต้องการล้างวันที่ Actual ที่กรอกด้วยมือทั้งหมด (${activeManualActualCount} ช่อง) ของระบบนี้ เพื่อให้ระบบซิงค์สถานะจริงจากรูป/ใบตรวจอัตโนมัติหรือไม่?`)) {
+      return;
+    }
+    const nextSystems = {
+      ...plan.systems,
+      [activeSystem]: (plan.systems[activeSystem] || []).map((r) => ({ ...r, actuals: {} })),
+    };
+    await persistPlan({ ...plan, year, systems: nextSystems }, 'ล้าง Actual ที่กรอกมือแล้ว — กำลังซิงค์จากข้อมูลจริงอัตโนมัติ');
+  };
+
   return (
     <div className="pmp-root">
       {/* Top Bar: Year Selector + Export Excel */}
@@ -305,6 +322,26 @@ export default function AnnualPmPlanPanel({ inspections = [], isAdmin = false })
               </p>
             </div>
             <div className="pmp-legend">
+              {isAdmin && activeManualActualCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearManualActualsForSystem}
+                  disabled={saving}
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: 8,
+                    border: '1px solid rgba(251,191,36,0.5)',
+                    background: 'rgba(245,158,11,0.16)',
+                    color: '#fde68a',
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                  title="ล้างวันที่ Actual ที่กรอกด้วยมือ เพื่อให้ระบบซิงค์สถานะจริงอัตโนมัติ"
+                >
+                  🔄 ล้าง Actual กรอกมือ ({activeManualActualCount})
+                </button>
+              )}
               <span className="pmp-lg pmp-lg--plan">Plan</span>
               <span className="pmp-lg pmp-lg--done">✓ ทำแล้ว</span>
               <span className="pmp-lg pmp-lg--due">● เดือนนี้</span>
