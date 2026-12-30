@@ -125,11 +125,7 @@ export default function ElecReport({ data }) {
       if (sp.temperaturePhoto) photos.push({ label: `${mdbTag} แผงย่อย ${sp.no || sIdx+1} - อุณหภูมิ`, photo: sp.temperaturePhoto, note: sp.temperatureNote });
     });
 
-    (msb.otherEquipments || []).forEach((eq, eIdx) => {
-      if (eq.installation?.photo) photos.push({ label: `${mdbTag} บริภัณฑ์: ${eq.name || eIdx+1} - การติดตั้ง`, photo: eq.installation.photo, note: eq.installation.note });
-      if (eq.external?.photo) photos.push({ label: `${mdbTag} บริภัณฑ์: ${eq.name || eIdx+1} - สภาพภายนอก`, photo: eq.external.photo, note: eq.external.note });
-      if (eq.other?.photo) photos.push({ label: `${mdbTag} บริภัณฑ์: ${eq.name || eIdx+1} - อื่นๆ`, photo: eq.other.photo, note: eq.other.note });
-    });
+    // รูปของหัวข้อ 2.5 บริภัณฑ์ไฟฟ้าอื่นๆ แสดงในตารางข้อ 2.5.1–2.5.3 ของแต่ละรายการโดยตรง (ไม่ไปแสดงท้ายเล่ม)
   });
 
   // Helper function to render a complete set of tables for an MDB (2.3, 2.4.1, 2.4.2, 2.5)
@@ -567,42 +563,67 @@ export default function ElecReport({ data }) {
                   <th style={{ width: '29%' }}>คำแนะนำ/ความเห็น</th>
                 </tr>
               </thead>
-              <tbody>
-                {(msb.otherEquipments || []).map((eq, eIdx) => (
-                  <Fragment key={eq.id || eIdx}>
-                    <tr>
-                      <td rowSpan={4} className="bold-cell top-cell">
-                        ๒.๕ บริภัณฑ์<br />ไฟฟ้า {(msb.otherEquipments || []).length > 1 ? `(${eIdx + 1})` : ''}
-                      </td>
-                      <td colSpan={5} className="bold-cell" style={{ background: '#fafafa' }}>
-                        ชื่อบริภัณฑ์ไฟฟ้า <Dot value={eq.name} minWidth={260} />
-                        &nbsp;&nbsp;<span style={{ fontSize: '9pt', fontWeight: 'normal', color: '#555' }}>(ตู้เมนฯ ที่ ${msb.no || mIdx + 1}${msb.building ? ` อาคาร: ${msb.building}` : ''})</span>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="bold-cell">๒.๕.๑ การติดตั้ง</td>
-                      <td className="c"><StatusMark status={eq.installation?.status} target="pass" /></td>
-                      <td className="c"><StatusMark status={eq.installation?.status} target="improve" /></td>
-                      <td className="c"><StatusMark status={eq.installation?.status} target="fix" /></td>
-                      <td className="note-cell">{eq.installation?.note || ''}</td>
-                    </tr>
-                    <tr>
-                      <td className="bold-cell">๒.๕.๒ สภาพภายนอก</td>
-                      <td className="c"><StatusMark status={eq.external?.status} target="pass" /></td>
-                      <td className="c"><StatusMark status={eq.external?.status} target="improve" /></td>
-                      <td className="c"><StatusMark status={eq.external?.status} target="fix" /></td>
-                      <td className="note-cell">{eq.external?.note || ''}</td>
-                    </tr>
-                    <tr>
-                      <td className="bold-cell">๒.๕.๓ อื่นๆ : <span style={{ fontWeight: 'normal' }}>{eq.otherText || ''}</span></td>
-                      <td className="c"><StatusMark status={eq.other?.status} target="pass" /></td>
-                      <td className="c"><StatusMark status={eq.other?.status} target="improve" /></td>
-                      <td className="c"><StatusMark status={eq.other?.status} target="fix" /></td>
-                      <td className="note-cell">{eq.other?.note || ''}</td>
-                    </tr>
-                  </Fragment>
-                ))}
-              </tbody>
+              {(msb.otherEquipments || []).map((eq, eIdx) => (
+                <tbody key={eq.id || eIdx} style={{ breakInside: 'avoid', pageBreakInside: 'avoid' }}>
+                  <tr>
+                    <td rowSpan={4} className="bold-cell top-cell">
+                      ๒.๕ บริภัณฑ์<br />ไฟฟ้า {(msb.otherEquipments || []).length > 1 ? `(${eIdx + 1})` : ''}
+                    </td>
+                    <td colSpan={5} className="bold-cell" style={{ background: '#fafafa' }}>
+                      ชื่อบริภัณฑ์ไฟฟ้า <Dot value={eq.name} minWidth={260} />
+                      &nbsp;&nbsp;<span style={{ fontSize: '9pt', fontWeight: 'normal', color: '#555' }}>{`(ตู้เมนฯ ที่ ${msb.no || mIdx + 1}${msb.building ? ` อาคาร: ${msb.building}` : ''})`}</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="bold-cell">๒.๕.๑ การติดตั้ง</td>
+                    <td className="c"><StatusMark status={eq.installation?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={eq.installation?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={eq.installation?.status} target="fix" /></td>
+                    <td className="note-cell">
+                      {eq.installation?.note && <div>{eq.installation.note}</div>}
+                      {eq.installation?.photo && (
+                        <img
+                          src={eq.installation.photo}
+                          alt={`ภาพประกอบ ${eq.name || `บริภัณฑ์ ${eIdx + 1}`} - การติดตั้ง`}
+                          className="inline-note-photo"
+                        />
+                      )}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="bold-cell">๒.๕.๒ สภาพภายนอก</td>
+                    <td className="c"><StatusMark status={eq.external?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={eq.external?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={eq.external?.status} target="fix" /></td>
+                    <td className="note-cell">
+                      {eq.external?.note && <div>{eq.external.note}</div>}
+                      {eq.external?.photo && (
+                        <img
+                          src={eq.external.photo}
+                          alt={`ภาพประกอบ ${eq.name || `บริภัณฑ์ ${eIdx + 1}`} - สภาพภายนอก`}
+                          className="inline-note-photo"
+                        />
+                      )}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="bold-cell">๒.๕.๓ อื่นๆ : <span style={{ fontWeight: 'normal' }}>{eq.otherText || ''}</span></td>
+                    <td className="c"><StatusMark status={eq.other?.status} target="pass" /></td>
+                    <td className="c"><StatusMark status={eq.other?.status} target="improve" /></td>
+                    <td className="c"><StatusMark status={eq.other?.status} target="fix" /></td>
+                    <td className="note-cell">
+                      {eq.other?.note && <div>{eq.other.note}</div>}
+                      {eq.other?.photo && (
+                        <img
+                          src={eq.other.photo}
+                          alt={`ภาพประกอบ ${eq.name || `บริภัณฑ์ ${eIdx + 1}`} - อื่นๆ`}
+                          className="inline-note-photo"
+                        />
+                      )}
+                    </td>
+                  </tr>
+                </tbody>
+              ))}
             </table>
 
             <div className="form-footer-note" style={{ margin: '8pt 0 14pt' }}>
@@ -1981,6 +2002,20 @@ export default function ElecReport({ data }) {
         .ruled-line {
           border-bottom: 1px dotted #bbb;
           height: 18pt;
+        }
+
+        /* ── Inline Photos inside Note Cells (e.g. 2.5 บริภัณฑ์ไฟฟ้า) ── */
+        .inline-note-photo {
+          display: block;
+          max-width: 100%;
+          max-height: 36mm;
+          width: auto;
+          height: auto;
+          object-fit: contain;
+          margin-top: 3pt;
+          border: 0.5pt solid #cbd5e1;
+          border-radius: 2pt;
+          background: #fff;
         }
 
         /* ── Appendix Photos ── */
