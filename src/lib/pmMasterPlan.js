@@ -226,23 +226,92 @@ function isoWeekKey(isoDate) {
   return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
+function hasValidPhoto(val) {
+  return typeof val === 'string' && val.trim().length > 0;
+}
+
+function hasAnyPhotoInItems(itemsObj) {
+  if (!itemsObj || typeof itemsObj !== 'object') return false;
+  return Object.values(itemsObj).some((v) => hasValidPhoto(v?.photo));
+}
+
+function hasAnyPhotoInMdb(msb) {
+  if (!msb || typeof msb !== 'object') return false;
+  if (
+    hasAnyPhotoInItems(msb.items) ||
+    hasValidPhoto(msb.grounding?.photo) ||
+    hasValidPhoto(msb.other?.photo) ||
+    hasValidPhoto(msb.temperaturePhoto)
+  ) {
+    return true;
+  }
+  const circuits = Array.isArray(msb.mainCircuits) ? msb.mainCircuits : [];
+  return circuits.some(
+    (mc) =>
+      hasAnyPhotoInItems(mc?.items) ||
+      hasValidPhoto(mc?.other?.photo) ||
+      hasValidPhoto(mc?.temperaturePhoto)
+  );
+}
+
+function hasAnyPhotoInSubPanel(sp) {
+  if (!sp || typeof sp !== 'object') return false;
+  return Boolean(
+    hasAnyPhotoInItems(sp.items) ||
+    hasValidPhoto(sp.grounding?.photo) ||
+    hasValidPhoto(sp.other?.photo) ||
+    hasValidPhoto(sp.temperaturePhoto)
+  );
+}
+
 /**
  * Extract map of { [buildingCode]: latestInspectionDate } from loaded electrical-annual report objects.
- * Only buildings that actually have an MDB recorded in formData.mainSwitchboards are included.
+ * - อาคารทั่วไป: ถือว่าทำ PM MDB แล้วเมื่อตู้เมนสวิตช์ (MDB) ของอาคารนั้นมีการแนบรูปภาพประกอบจริง
+ * - ข้อยกเว้น ต.0033: เป็นตู้ย่อยรับไฟจาก ท.0029 → ตรวจจากแผงย่อย (subPanels) ที่ระบุ ต.0033 และมีการแนบรูปภาพประกอบ
  */
 export function extractMdbBuildingsFromElecReports(elecReports = []) {
   const map = {};
+  const recordDone = (code, repDate) => {
+    if (!code) return;
+    if (!map[code] || (repDate && repDate > map[code])) {
+      map[code] = repDate || 'บันทึกแล้ว';
+    }
+  };
+
+  const isT0033SubPanel = (sp) => {
+    const combined = [sp?.no, sp?.location, sp?.locationOther, sp?.otherText]
+      .filter(Boolean)
+      .join(' ');
+    return /(?:ต\.?\s*)?0033/i.test(combined);
+  };
+
   for (const rep of elecReports) {
     if (!rep) continue;
     const fd = rep?.records?.formData || rep?.formData || {};
     const repDate = fd?.workplace?.inspectionDate || rep?.date || '';
     const msbs = Array.isArray(fd?.mainSwitchboards) ? fd.mainSwitchboards : [];
+
     for (const msb of msbs) {
       const rawBld = msb?.building === '__other__' ? (msb?.customBuilding || '') : (msb?.building || '');
       const code = normalizeBuildingCode(rawBld);
-      if (!code) continue;
-      if (!map[code] || (repDate && repDate > map[code])) {
-        map[code] = repDate || 'บันทึกแล้ว';
+      if (code && hasAnyPhotoInMdb(msb)) {
+        recordDone(code, repDate);
+      }
+
+      // ข้อยกเว้น ต.0033 (แผงย่อยรับเมนไฟจาก ท.0029): ตรวจรูปในแผงย่อยที่ระบุ ต.0033
+      const panels = Array.isArray(msb?.subPanels) ? msb.subPanels : [];
+      for (const sp of panels) {
+        if (isT0033SubPanel(sp) && hasAnyPhotoInSubPanel(sp)) {
+          recordDone('ต.0033', repDate);
+        }
+      }
+    }
+
+    // รองรับโครงสร้าง legacy fd.subPanels ด้วย
+    const legacyPanels = Array.isArray(fd?.subPanels) ? fd.subPanels : [];
+    for (const sp of legacyPanels) {
+      if (isT0033SubPanel(sp) && hasAnyPhotoInSubPanel(sp)) {
+        recordDone('ต.0033', repDate);
       }
     }
   }
