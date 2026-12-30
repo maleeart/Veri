@@ -92,11 +92,12 @@ export default function ElecReport({ data }) {
     Object.entries(hv.disconnectors || {}).forEach(([k, v]) => {
       if (v?.photo) photos.push({ label: `ระบบแรงสูง (${hv.aerialName || `ชุดที่ ${idx+1}`}) - เครื่องปลดวงจร : ${k}`, photo: v.photo, note: v.note });
     });
-    if (hv.other?.photo) photos.push({ label: `ระบบแรงสูง (${hv.aerialName || `ชุดที่ ${idx+1}`}) - อื่นๆ`, photo: hv.other.photo, note: hv.other.note });
+    // hv.other แสดงรูปในตาราง ๒.๑.๓ อื่นๆ โดยตรง (ไม่ซ้ำท้ายเล่ม)
   });
 
   transformers.forEach((tf, idx) => {
     Object.entries(tf.items || {}).forEach(([k, v]) => {
+      if (k === 'other') return; // แสดงรูปในตาราง ๒.๒.๑๒ อื่นๆ โดยตรง
       if (v?.photo) photos.push({ label: `หม้อแปลงลูกที่ ${tf.no || idx+1} - ${k}`, photo: v.photo, note: v.note });
     });
   });
@@ -276,7 +277,16 @@ export default function ElecReport({ data }) {
                 <td className="c"><StatusMark status={msb.other?.status} target="pass" /></td>
                 <td className="c"><StatusMark status={msb.other?.status} target="improve" /></td>
                 <td className="c"><StatusMark status={msb.other?.status} target="fix" /></td>
-                <td className="note-cell">{msb.other?.note || ''}</td>
+                <td className="note-cell">
+                  {msb.other?.note && <div>{msb.other.note}</div>}
+                  {msb.other?.photo && (
+                    <img
+                      src={msb.other.photo}
+                      alt={`ภาพประกอบ ตู้เมนสวิตช์ ${msb.no || mIdx + 1} - อื่นๆ`}
+                      className="inline-note-photo"
+                    />
+                  )}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -383,7 +393,16 @@ export default function ElecReport({ data }) {
                   <td className="c"><StatusMark status={mc.other?.status} target="pass" /></td>
                   <td className="c"><StatusMark status={mc.other?.status} target="improve" /></td>
                   <td className="c"><StatusMark status={mc.other?.status} target="fix" /></td>
-                  <td className="note-cell">{mc.other?.note || ''}</td>
+                  <td className="note-cell">
+                    {mc.other?.note && <div>{mc.other.note}</div>}
+                    {mc.other?.photo && (
+                      <img
+                        src={mc.other.photo}
+                        alt={`ภาพประกอบ วงจรเมน ${mc.title || cIdx + 1} - อื่นๆ`}
+                        className="inline-note-photo"
+                      />
+                    )}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -536,7 +555,16 @@ export default function ElecReport({ data }) {
                     <td className="c"><StatusMark status={sp.other?.status} target="pass" /></td>
                     <td className="c"><StatusMark status={sp.other?.status} target="improve" /></td>
                     <td className="c"><StatusMark status={sp.other?.status} target="fix" /></td>
-                    <td className="note-cell">{sp.other?.note || ''}</td>
+                    <td className="note-cell">
+                      {sp.other?.note && <div>{sp.other.note}</div>}
+                      {sp.other?.photo && (
+                        <img
+                          src={sp.other.photo}
+                          alt={`ภาพประกอบ แผงย่อย ${sp.no || sIdx + 1} - อื่นๆ`}
+                          className="inline-note-photo"
+                        />
+                      )}
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -951,7 +979,16 @@ export default function ElecReport({ data }) {
                   <td className="c"><StatusMark status={hv0.other?.status} target="pass" /></td>
                   <td className="c"><StatusMark status={hv0.other?.status} target="improve" /></td>
                   <td className="c"><StatusMark status={hv0.other?.status} target="fix" /></td>
-                  <td className="note-cell">{hv0.other?.note || ''}</td>
+                  <td className="note-cell">
+                    {hv0.other?.note && <div>{hv0.other.note}</div>}
+                    {hv0.other?.photo && (
+                      <img
+                        src={hv0.other.photo}
+                        alt="ภาพประกอบ ระบบแรงสูง - อื่นๆ"
+                        className="inline-note-photo"
+                      />
+                    )}
+                  </td>
                 </tr>
 
                 {/* ๒.๒ หม้อแปลงลูกที่ ๑ (เฉพาะเมื่อมีระบบแรงสูง ๑ ชุด จึงรวมไว้ในหน้านี้ตามต้นฉบับ) */}
@@ -1093,7 +1130,16 @@ export default function ElecReport({ data }) {
                 <td className="c"><StatusMark status={hv.other?.status} target="pass" /></td>
                 <td className="c"><StatusMark status={hv.other?.status} target="improve" /></td>
                 <td className="c"><StatusMark status={hv.other?.status} target="fix" /></td>
-                <td className="note-cell">{hv.other?.note || ''}</td>
+                <td className="note-cell">
+                  {hv.other?.note && <div>{hv.other.note}</div>}
+                  {hv.other?.photo && (
+                    <img
+                      src={hv.other.photo}
+                      alt={`ภาพประกอบ ระบบแรงสูง ${hIdx + 1} - อื่นๆ`}
+                      className="inline-note-photo"
+                    />
+                  )}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -1330,7 +1376,16 @@ export default function ElecReport({ data }) {
                   <td className="c"><StatusMark status={it.other?.status} target="pass" /></td>
                   <td className="c"><StatusMark status={it.other?.status} target="improve" /></td>
                   <td className="c"><StatusMark status={it.other?.status} target="fix" /></td>
-                  <td className="note-cell">{it.other?.note || ''}</td>
+                  <td className="note-cell">
+                    {it.other?.note && <div>{it.other.note}</div>}
+                    {it.other?.photo && (
+                      <img
+                        src={it.other.photo}
+                        alt="ภาพประกอบ หม้อแปลง - อื่นๆ"
+                        className="inline-note-photo"
+                      />
+                    )}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -1575,7 +1630,16 @@ export default function ElecReport({ data }) {
                     <td className="c"><StatusMark status={it.other?.status} target="pass" /></td>
                     <td className="c"><StatusMark status={it.other?.status} target="improve" /></td>
                     <td className="c"><StatusMark status={it.other?.status} target="fix" /></td>
-                    <td className="note-cell">{it.other?.note || ''}</td>
+                    <td className="note-cell">
+                      {it.other?.note && <div>{it.other.note}</div>}
+                      {it.other?.photo && (
+                        <img
+                          src={it.other.photo}
+                          alt={`ภาพประกอบ หม้อแปลง ${tf.no || tIdx + 1} - อื่นๆ`}
+                          className="inline-note-photo"
+                        />
+                      )}
+                    </td>
                   </tr>
                 </tbody>
               </table>
